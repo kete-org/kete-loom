@@ -1,0 +1,18 @@
+{
+  "should_trigger": [
+    "Publish this design doc to our Confluence space under the Architecture page",
+    "Update the Confluence runbook page with the new deploy steps from this PR",
+    "Our script gets a version conflict when it updates a Confluence page, fix it",
+    "Find the Confluence page that documents the billing API and tell me if it's out of date",
+    "Move our docs sync script from the Confluence v1 content API to REST API v2",
+    "Add labels to these Confluence pages from code so the team can find them"
+  ],
+  "should_not_trigger": [
+    "Create a Jira issue for this bug with the right priority",
+    "Write a README for this repository with a quick start",
+    "Set up a local markdown knowledge base for our research notes",
+    "Update the README and changelog that this change made stale",
+    "Write an architecture decision record for choosing a queue",
+    "Read this Google Doc and summarise the action items"
+  ]
+}
