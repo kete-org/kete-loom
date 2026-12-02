@@ -113,10 +113,10 @@ Neighbours this skill must point to, not restate: `prd-writing` (Given/When/Then
 
 Files: modify `skills/azure-devops-integration/references/api.md`, `skills/azure-devops-integration/SKILL.md` (version bump only)
 
-- [ ] Add a section `## Story fields by process` after `## Useful WIQL patterns`: the work item type per process (Basic: Issue; Agile: User Story; Scrum: Product Backlog Item; CMMI: Requirement), and the fields `System.Title`, `System.Description`, `Microsoft.VSTS.Common.AcceptanceCriteria`, `Microsoft.VSTS.Scheduling.StoryPoints` (Agile) or `Microsoft.VSTS.Scheduling.Effort` (Scrum). Say to read the project's process and the type's fields (`GET /{org}/{project}/_apis/wit/workitemtypes/{type}/fields?api-version=7.1`) before writing, because custom processes rename or remove them. **Stop point:** check each field and type name against Microsoft's process template docs; mark anything unverified.
-- [ ] Bump `kete-loom/version` in `skills/azure-devops-integration/SKILL.md`.
-- [ ] Run `npm run lint`. Expect: no errors.
-- [ ] Commit: `docs(azure-devops-integration): story fields by process template`
+- [x] Add a section `## Story fields by process` after `## Useful WIQL patterns`: the work item type per process (Basic: Issue; Agile: User Story; Scrum: Product Backlog Item; CMMI: Requirement), and the fields `System.Title`, `System.Description`, `Microsoft.VSTS.Common.AcceptanceCriteria`, `Microsoft.VSTS.Scheduling.StoryPoints` (Agile) or `Microsoft.VSTS.Scheduling.Effort` (Scrum). Say to read the project's process and the type's fields (`GET /{org}/{project}/_apis/wit/workitemtypes/{type}/fields?api-version=7.1`) before writing, because custom processes rename or remove them. **Stop point:** check each field and type name against Microsoft's process template docs; mark anything unverified.
+- [x] Bump `kete-loom/version` in `skills/azure-devops-integration/SKILL.md`.
+- [x] Run `npm run lint`. Expect: no errors.
+- [x] Commit: `docs(azure-devops-integration): story fields by process template`
 
 Task 7 was removed (agent-security already covers these injection paths).
 

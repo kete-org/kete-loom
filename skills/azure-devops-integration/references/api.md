@@ -50,6 +50,22 @@ ORDER BY [System.ChangedDate] DESC
 - Link queries: `FROM WorkItemLinks WHERE ([Source].[System.WorkItemType] = 'Feature') AND ([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Forward') MODE (Recursive)`.
 - Build queries from validated values; escape single quotes by doubling them.
 
+## Story fields by process
+
+The backlog work item type and its sizing field depend on the project's process:
+
+| Process | Backlog item type | Size field |
+|---|---|---|
+| Agile | User Story | `Microsoft.VSTS.Scheduling.StoryPoints` |
+| Scrum | Product Backlog Item | `Microsoft.VSTS.Scheduling.Effort` |
+| CMMI | Requirement | `Microsoft.VSTS.Scheduling.Size` (unverified) |
+| Basic | Issue | `Microsoft.VSTS.Scheduling.Effort` (unverified) |
+
+- Title and description: `System.Title`, and `System.Description` (HTML).
+- Acceptance criteria: `Microsoft.VSTS.Common.AcceptanceCriteria` (HTML). Microsoft's field reference lists it on Bug, Epic, Feature and the Scrum Product Backlog Item; not every type has it. When the type lacks it, put the criteria under an "Acceptance criteria" heading in `System.Description`.
+- Inherited and custom processes rename, hide or add fields. Before writing, read the project's process (the project properties endpoint, `GET /{org}/_apis/projects/{projectId}/properties?api-version=7.1-preview.1`, names it; check the property names in the response) and the type's fields (`GET /{org}/{project}/_apis/wit/workitemtypes/{type}/fields?api-version=7.1`), and only send fields that exist.
+- Parent a story under its Feature or Epic with a `System.LinkTypes.Hierarchy-Reverse` relation in the create patch.
+
 ## Service hooks (webhooks)
 
 Project settings or `POST /_apis/hooks/subscriptions` deliver events (work item updated, PR created, build completed) to your URL. Protect the receiver with basic auth or a secret header configured on the subscription, acknowledge quickly, and dedupe on the event `id`; payloads can be stale, so re-fetch the resource if you need current state.

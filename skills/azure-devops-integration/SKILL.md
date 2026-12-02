@@ -4,7 +4,7 @@ description: Drives Azure DevOps Services (dev.azure.com) from scripts and servi
 license: MIT
 compatibility: Any Agent Skills host. Needs network access to dev.azure.com, and the Azure CLI with the azure-devops extension for CLI use. Azure DevOps Server (on-premises) has the same API shapes under its own collection URL but supports different api-versions and auth.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/requires: "az, curl"
