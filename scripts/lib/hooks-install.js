@@ -31,7 +31,7 @@ function ours(cmd, hook) {
 // file or web read returned and can add a note after it; post-tool also needs a transcript with
 // token usage, which only Claude Code and Codex write.
 const EVENTS = {
-  claude: { 'pre-shell': ['PreToolUse', 'Bash'], 'pre-edit': ['PreToolUse', 'Edit|Write|NotebookEdit'], 'post-edit': ['PostToolUse', 'Edit|Write|NotebookEdit'], 'session-start': ['SessionStart'], stop: ['Stop'], 'stop-gate': ['Stop'], 'post-read': ['PostToolUse', 'Read|WebFetch|WebSearch'], 'post-tool': ['PostToolUse'] },
+  claude: { 'pre-shell': ['PreToolUse', 'Bash'], 'pre-edit': ['PreToolUse', 'Edit|Write|NotebookEdit'], 'post-edit': ['PostToolUse', 'Edit|Write|NotebookEdit'], 'session-start': ['SessionStart'], stop: ['Stop'], 'stop-gate': ['Stop'], 'post-read': ['PostToolUse', 'Read|WebFetch|WebSearch|mcp__.*'], 'post-tool': ['PostToolUse'] },
   codex: { 'pre-shell': ['PreToolUse', 'Bash'], 'pre-edit': ['PreToolUse', 'apply_patch'], 'post-edit': ['PostToolUse', 'apply_patch'], 'session-start': ['SessionStart'], stop: ['Stop'], 'stop-gate': ['Stop'], 'post-tool': ['PostToolUse'] },
   gemini: { 'pre-shell': ['BeforeTool', 'run_shell_command'], 'pre-edit': ['BeforeTool', 'write_file|replace'], 'post-edit': ['AfterTool', 'write_file|replace'], 'session-start': ['SessionStart'], stop: ['AfterAgent'], 'stop-gate': ['AfterAgent'], 'post-read': ['AfterTool', 'read_file|read_many_files|web_fetch|google_web_search'] },
   kete: { 'pre-shell': ['PreToolUse', 'shell'], 'pre-edit': ['PreToolUse', 'edit|write|patch'], 'post-edit': ['PostToolUse', 'edit|write|patch'], 'session-start': ['SessionStart'], stop: ['Stop'], 'post-read': ['PostToolUse', 'read|webfetch|websearch'] },
