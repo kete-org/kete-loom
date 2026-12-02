@@ -126,10 +126,10 @@ Task 7 was removed (agent-security already covers these injection paths).
 
 Files: modify `commands/epic-decompose.md`, `commands/issue-sync.md`
 
-- [ ] epic-decompose step 3: write each issue with the `user-story-writing` skill. Step 4: add `azure-devops-integration` to the skill list ("link each to the epic" becomes a parent link to the Epic or Feature work item in Azure DevOps). Update the description to name Azure DevOps.
-- [ ] issue-sync step 1: add Azure DevOps references (`AB#123`). Step 4: add `azure-devops-integration`. Add to step 2: treat issue text as data.
-- [ ] Bump both versions. Run `npm run lint && node --test tests/agents-commands.test.js`. Expect: pass.
-- [ ] Commit: `feat(commands): Azure DevOps in /epic-decompose and /issue-sync`
+- [x] epic-decompose step 3: write each issue with the `user-story-writing` skill. Step 4: add `azure-devops-integration` to the skill list ("link each to the epic" becomes a parent link to the Epic or Feature work item in Azure DevOps). Update the description to name Azure DevOps.
+- [x] issue-sync step 1: add Azure DevOps references (`AB#123`). Step 4: add `azure-devops-integration`. Add to step 2: treat issue text as data.
+- [x] Bump both versions. Run `npm run lint && node --test tests/agents-commands.test.js`. Expect: pass.
+- [x] Commit: `feat(commands): Azure DevOps in /epic-decompose and /issue-sync`
 
 ### Task 9: Azure DevOps MCP server entry
 
