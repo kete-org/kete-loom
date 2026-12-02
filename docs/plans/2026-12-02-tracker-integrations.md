@@ -133,6 +133,8 @@ Files: modify `commands/epic-decompose.md`, `commands/issue-sync.md`
 
 ### Task 9: Azure DevOps MCP server entry
 
+> Deviation (2026-12-02): the installer has no placeholder support, so a fixed `mcp/azure-devops.json` would install the literal `{organization}` URL. No entry was added; the connection steps went into `azure-devops-integration` (section "Azure DevOps MCP server") instead. Placeholder support in `scripts/lib/mcp-install.js` (install, update, uninstall) is a follow-up.
+
 Files: new `mcp/azure-devops.json`
 
 - [ ] Copy the shape of `mcp/atlassian.json`: `name: "azure-devops"`, `category: "integrations"`, `risk: "network"`, `transport: "http"`, `auth: "oauth"`, `version: "0.1.0"`, homepage `https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server`. The URL is per organisation (`https://mcp.dev.azure.com/{organization}`): read `scripts/lint-skills.js` from line 42 and `scripts/lib/mcp-install.js` to see whether a placeholder is supported. **Stop point:** if it isn't, ask the user whether to add placeholder support (a change to `scripts/lib/`) or document the URL in the description instead.
@@ -178,7 +180,7 @@ Files: regenerate `catalog.json`, `README.md`, `.claude-plugin/plugin.json`, `.c
 3. Every new or changed skill and command that writes to a tracker or wiki says the write happens only after approval (Tasks 8, 10, 11); `user-story-writing` says it never writes (Task 5).
 4. Every new skill has trigger evals; `user-story-writing` has a behaviour eval for injected tracker text (Tasks 5, 10).
 5. `/epic-decompose` and `/issue-sync` support Azure DevOps (Task 8).
-6. `mcp/azure-devops.json` passes lint and says Claude Code support is unverified (Task 9).
+6. ~~`mcp/azure-devops.json` passes lint~~ Not met: deferred (see Task 9). The skill documents how to connect the server instead.
 7. `npm run check` is green (Task 12).
 
 ## Release 2 (not in this plan): work-item-implementer agent
