@@ -162,7 +162,7 @@ hooks/<name>/
 | `stop` | `{ cwd, again }` when the agent ends its turn | nothing; it can't block | all but OpenCode |
 | `stop-gate` | `{ cwd, again }` when the agent ends its turn; `again` is true when this turn was itself continued by a stop hook | `{ block, reason }`: the agent keeps working with `reason` as its next prompt. Return no block when `again` is true, or it can loop | Claude Code, Codex, Gemini CLI, Cursor, Copilot (Kete Code's and OpenCode's stop hooks can't continue the agent) |
 
-| `post-read` | `{ source, target, content, cwd }` after a file read (`source: "file"`) or a web fetch or search (`"web"`); `content` is what came back | `{ context }`, a note added after the tool's result; it can't block | Claude Code, Gemini CLI, Kete Code (Codex reads through the shell; Cursor, Copilot and OpenCode can't add a note after a read) |
+| `post-read` | `{ source, target, content, cwd }` after a file read (`source: "file"`), a web fetch or search (`"web"`), or an MCP tool call (`"mcp"`, with `target` set to the tool name; Claude Code and Gemini CLI only); `content` is what came back | `{ context }`, a note added after the tool's result; it can't block | Claude Code, Gemini CLI, Kete Code (Codex reads through the shell; Cursor, Copilot and OpenCode can't add a note after a read) |
 | `post-tool` | `{ tool, transcript, cwd }` after any tool call; `transcript` is the session transcript's path | `{ context }`, as for `post-read` | Claude Code, Codex (the only hosts whose transcripts record token usage) |
 
 Every event also carries `session`, the host's session id, when the host sends one.

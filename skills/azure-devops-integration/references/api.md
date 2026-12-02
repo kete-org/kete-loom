@@ -62,7 +62,7 @@ The backlog work item type and its sizing field depend on the project's process:
 | Basic | Issue | `Microsoft.VSTS.Scheduling.Effort` (unverified) |
 
 - Title and description: `System.Title`, and `System.Description` (HTML).
-- Acceptance criteria: `Microsoft.VSTS.Common.AcceptanceCriteria` (HTML). Microsoft's field reference lists it on Bug, Epic, Feature and the Scrum Product Backlog Item; not every type has it. When the type lacks it, put the criteria under an "Acceptance criteria" heading in `System.Description`.
+- Acceptance criteria: `Microsoft.VSTS.Common.AcceptanceCriteria` (HTML). Not every work item type has it, and custom processes can remove it; check the type's fields. When the type lacks it, put the criteria under an "Acceptance criteria" heading in `System.Description`.
 - Inherited and custom processes rename, hide or add fields. Before writing, read the project's process (the project properties endpoint, `GET /{org}/_apis/projects/{projectId}/properties?api-version=7.1-preview.1`, names it; check the property names in the response) and the type's fields (`GET /{org}/{project}/_apis/wit/workitemtypes/{type}/fields?api-version=7.1`), and only send fields that exist.
 - Parent a story under its Feature or Epic with a `System.LinkTypes.Hierarchy-Reverse` relation in the create patch.
 
