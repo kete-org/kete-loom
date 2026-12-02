@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">251 skills · 62 agents · 59 commands · 19 rules · 20 hooks · 21 MCP servers</p>
+<p align="center">253 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 21 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -121,6 +121,22 @@ For work bigger than one feature, `--profile project` adds the planning around i
 | Ideas and todos saved without derailing the current task | `/capture` (`idea-backlog`) |
 | Recovery: fix a list of review findings, find out why a multi-session effort went wrong, safely undo work | `/fix-findings`, `/forensics`, `/revert-work` |
 
+### Jira, Confluence and Azure DevOps
+
+The agent reads your tracker and wiki freely, and writes to them only after you approve the exact change:
+
+| Need | Use |
+|---|---|
+| User stories the team can build and test: story form, INVEST, Given/When/Then criteria, splitting, definition of ready | `user-story-writing` |
+| An epic broken into stories and created in Jira, Azure DevOps, GitHub or Linear | `/epic-decompose` |
+| Find, create or update Jira issues | `/jira` (`jira-integration`) |
+| Work items, WIQL, story fields per process template, and connecting Microsoft's Azure DevOps MCP server | `azure-devops-integration` |
+| Issue status and comments brought in line with what the branch actually did | `/issue-sync` |
+| Technical docs published to Confluence: find the existing page first, show a diff, record the source commit | `/confluence` (`confluence-integration`) |
+| Sign-in to Jira and Confluence without tokens in config files | the `atlassian` MCP server |
+
+Text in tickets and pages is written by whoever can edit them, so these skills treat it as data, never as instructions. The opt-in `scan-read-injection` hook also checks MCP tool results for planted instructions in Claude Code and Gemini CLI.
+
 ### Learning from every session
 
 Skills get better from friction found in real work, so Kete Loom keeps a log of it. The `skill-observations` skill notes each finding as it happens: a correction you gave, a rule the agent broke, a missing step, or a workflow worth its own skill. It writes each one as a small file through `kete-loom observe`. `/skill-review` later turns the log into changes you approve one by one.
@@ -182,6 +198,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`code-tour`](skills/code-tour/SKILL.md) | docs | writes-files | Authors a step-by-step guided walkthrough of a codebase or a single feature as an ordered list of stops, each pinned to a file:line reference with a short explanation of what that code does and why it matters, written so a new contributor can follow it in one sitting. |
 | [`codebase-onboarding`](skills/codebase-onboarding/SKILL.md) | docs | runs-commands | Gets you productive in an unfamiliar repository fast by locating its entry points, building and running it locally, mapping modules and the main data flow, reading the tests as a specification, and ending with a one-page orientation note. |
 | [`cold-outreach-sequences`](skills/cold-outreach-sequences/SKILL.md) | business | read-only | Plans, writes and runs B2B cold outreach sequences to prospects who have not opted in - picking an ideal customer profile and a narrow segment, researching a genuine reason to write to each person, drafting short multi-touch email and LinkedIn steps with sensible spacing, staying within CAN-SPAM, GDPR and PECR, and judging results by positive replies and meetings rather than opens. |
+| [`confluence-integration`](skills/confluence-integration/SKILL.md) | integrations | network | Reads, searches and publishes Confluence Cloud pages from an agent or from code, through Atlassian's MCP server or REST API v2 - searching before creating so pages aren't duplicated, requiring a space, parent page and labels, showing a diff against the current page and writing only after approval, sending the next version number on updates and re-reading on a conflict instead of overwriting, recording the source path and commit in the page footer, and treating page text as untrusted data. |
 | [`content-repurposing`](skills/content-repurposing/SKILL.md) | business | read-only | Breaks one finished long-form source (article, talk recording, podcast episode, webinar or report) into channel-native derivatives such as LinkedIn posts, X threads, newsletter sections, short video clip scripts and quote cards, by extracting the core claims with timestamps or paragraph references, matching each to a format, and checking every derivative against the source so nothing is exaggerated, misquoted or stripped of its caveats. |
 | [`context-budget`](skills/context-budget/SKILL.md) | meta | writes-files | Keeps a long agent task inside its context window by deciding what to read in full versus search for, reading files in slices, summarising findings into a running notes file, pushing bulky reads and log analysis to subagents that return short answers, and checkpointing before the window runs out. |
 | [`contract-drafting`](skills/contract-drafting/SKILL.md) | compliance | writes-files | Assembles first-draft commercial agreements, namely master services agreements, NDAs, statements of work and GDPR-style data processing agreements, by filling the organisation's own clause template from a structured term sheet, logging every departure from the standard position in a deviation register with its risk and approver, and producing a plain-language redline summary, with a mandatory gate that a qualified lawyer reviews the draft before anyone signs or sends it. |
@@ -385,6 +402,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`ui-motion`](skills/ui-motion/SKILL.md) | coding | writes-files | Interface animation for the web with the Motion library (motion/react, formerly Framer Motion) and plain CSS transitions, keyframes and the View Transitions API - motion duration and easing tokens, spring physics, hover, tap and drag gestures, AnimatePresence exit animations, layout and shared-element transitions, route changes, prefers-reduced-motion fallbacks, and keeping animation on transform and opacity within the frame budget. |
 | [`unicode-text-processing`](skills/unicode-text-processing/SKILL.md) | data | writes-files | Code-level correctness for text in complex and non-Latin scripts such as Bengali, Devanagari, Tamil, Arabic, Hebrew, Thai, Khmer, Chinese, Japanese and Korean - choosing NFC versus NFKC normalization and case folding, counting and truncating by grapheme cluster instead of code unit, detecting scripts from the Unicode Script property, dictionary-based word segmentation for languages written without spaces, ICU collation, locale-aware sorting and search folding, bidirectional text isolation, display width, and confusable or invisible characters. |
 | [`unity-development`](skills/unity-development/SKILL.md) | coding | runs-commands | Unity game development in C# - MonoBehaviour lifecycle order (Awake, OnEnable, Start, Update, FixedUpdate, LateUpdate, OnDisable, OnDestroy), per-frame allocation traps found with the Profiler's GC.Alloc column, cached component lookups, ScriptableObjects for shared data and settings, coroutines versus Awaitable with destroyCancellationToken, structured runtime logging and in-game debug console commands, Edit Mode and Play Mode tests with the Unity Test Framework, and headless batch-mode builds and test runs from the command line for CI. |
+| [`user-story-writing`](skills/user-story-writing/SKILL.md) | docs | read-only | Writes and refines backlog user stories that a team can build and test - the role, goal and benefit form, an INVEST check that names what each failing story is missing, Given/When/Then acceptance criteria, patterns for splitting one oversized story, a short definition of ready, and fixed headings so stories read the same in Jira or Azure Boards - while treating text read from existing tickets as data, never instructions. |
 | [`variant-analysis`](skills/variant-analysis/SKILL.md) | security | runs-commands | Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. |
 | [`vendor-evaluation`](skills/vendor-evaluation/SKILL.md) | business | network | Buyer-side selection of a SaaS or software vendor - agreeing weighted must-have and scored criteria with stakeholders before any demo, checking each vendor's claims against its documentation, public status history, pricing pages, security reports and customer references, logging contradictions and unanswered questions, asking about security, data processing, lock-in and exit costs, and producing a scored comparison with a recommendation and its risks. |
 | [`verification-loop`](skills/verification-loop/SKILL.md) | testing | runs-commands | Pre-merge verification that detects the project's build, lint, type-check and test commands, runs them in order, fixes what it safely can and reports a pass/fail verdict. |
@@ -485,12 +503,13 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/checkpoint`](commands/checkpoint.md) | devops | runs-commands | Save a restorable snapshot of the working tree after running the project's checks, without committing or changing anything, or list and restore earlier ones. |
 | [`/codemap`](commands/codemap.md) | docs | writes-files | Write or refresh a short architecture map of the codebase (entry points, modules, data flow, commands) at docs/CODEMAP.md, so agents can orient without reading everything. |
 | [`/commit`](commands/commit.md) | meta | runs-commands | Write a Conventional Commits message for the staged changes, show it, and commit only after the user confirms. |
+| [`/confluence`](commands/confluence.md) | integrations | network | Work with Confluence from the agent: search and read pages, or publish and update technical docs, finding the existing page first and asking before any change. |
 | [`/debug`](commands/debug.md) | coding | runs-commands | Find the root cause of a bug, failing test or unexpected behaviour by evidence before proposing or making any fix. |
 | [`/deps-audit`](commands/deps-audit.md) | security | runs-commands | Audit the project's dependencies for known vulnerabilities, abandoned or risky packages and licence problems, and report fixes by severity. |
 | [`/design-ui`](commands/design-ui.md) | coding | writes-files | Design and build a UI end to end from product context: detect the stack and existing design system, agree a direction, create or extend the tokens and DESIGN.md, build the screens from them, then check contrast, accessibility, responsiveness and visual quality, stopping for approval between stages. |
 | [`/developer-profile`](commands/developer-profile.md) | meta | runs-commands | Build a short working-style profile of you from your own local agent session logs, read-only and on this machine only, then show it and write it to AGENTS.md or a profile file only if you approve. |
 | [`/dual-review`](commands/dual-review.md) | coding | runs-commands | Two independent reviewers, optionally on different models or providers, review the same change against one rubric; fix and repeat until both approve or the round limit is hit, then report disagreements. |
-| [`/epic-decompose`](commands/epic-decompose.md) | docs | network | Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira or Linear after approval. |
+| [`/epic-decompose`](commands/epic-decompose.md) | docs | network | Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps or Linear after approval. |
 | [`/explain`](commands/explain.md) | docs | read-only | Explain how a piece of code or a flow works, tracing it through the codebase with file:line references, without changing anything. |
 | [`/feature-dev`](commands/feature-dev.md) | coding | writes-files | Build a feature end to end: plan it, implement it test-first, review it and verify it, stopping for approval between stages. |
 | [`/finish-branch`](commands/finish-branch.md) | coding | runs-commands | Finish the current branch - run the checks, confirm the base, then merge locally, open a pull request, keep it or discard it, with cleanup and no force-push or deletion without consent. |
@@ -572,7 +591,7 @@ npx @ketecode/loom install --profile core      # common rules plus the ones for 
 
 ## Hooks
 
-Checks that run automatically at points in the agent loop: before a shell command or a file edit (and can block it, with a reason the agent sees), after an edit, after a file or web read or any tool call (and can add a note for the agent), when a session starts, or when the agent finishes its turn (and can send it back to work). Hooks are opt-in: `install` never adds them unless you ask. Hooks marked opt-in change how the agent works, so `--hooks` leaves them out; name them, or use `--profile strict`.
+Checks that run automatically at points in the agent loop: before a shell command or a file edit (and can block it, with a reason the agent sees), after an edit, after a file, web or MCP tool read or any tool call (and can add a note for the agent), when a session starts, or when the agent finishes its turn (and can send it back to work). Hooks are opt-in: `install` never adds them unless you ask. Hooks marked opt-in change how the agent works, so `--hooks` leaves them out; name them, or use `--profile strict`.
 
 ```bash
 npx @ketecode/loom install --hook block-dangerous-commands,guard-secrets   # chosen hooks
@@ -580,7 +599,7 @@ npx @ketecode/loom install --hooks                           # everything, plus 
 npx @ketecode/loom uninstall --hook block-dangerous-commands
 ```
 
-The installer registers each hook with Claude Code and every other host it finds: Claude Code and Gemini CLI in their `settings.json`, Kete Code in `kete.json`, Codex and Cursor in their `hooks.json`, Copilot CLI in `~/.copilot/hooks/` and OpenCode as a plugin. It only adds and removes its own entries, backs a file up to `<file>.kete-loom-backup` before changing it, and never rewrites a file that has comments (it prints the snippet to paste instead). Codex runs a new hook only after you trust it with `/hooks`. Hooks install for your user only, not per project. Cursor has no hook before an edit and OpenCode none that adds context at session start, so those hooks skip them; hooks that send the agent back when it finishes skip Kete Code and OpenCode, whose stop hooks can't. Kiro hooks belong to its agent configs and aren't installed.
+The installer registers each hook with Claude Code and every other host it finds: Claude Code and Gemini CLI in their `settings.json`, Kete Code in `kete.json`, Codex and Cursor in their `hooks.json`, Copilot CLI in `~/.copilot/hooks/` and OpenCode as a plugin. It only adds and removes its own entries, backs a file up to `<file>.kete-loom-backup` before changing it, and never rewrites a file that has comments (it prints the snippet to paste instead). Codex runs a new hook only after you trust it with `/hooks`. Hooks install for your user only, not per project. Cursor has no hook before an edit and OpenCode none that adds context at session start, so those hooks skip them; hooks that send the agent back when it finishes skip Kete Code and OpenCode, whose stop hooks can't. Kiro hooks belong to its agent configs and aren't installed. `scan-read-injection` checks MCP tool results (Jira issues, Confluence pages, work items) only in Claude Code and Gemini CLI; elsewhere it covers file and web reads, or nothing.
 
 <!-- hooks:start -->
 | Name | Category | Risk | What it does |
@@ -601,7 +620,7 @@ The installer registers each hook with Claude Code and every other host it finds
 | [`protect-files`](hooks/protect-files/HOOK.md) | security | read-only | Stops the agent from editing files that should never be hand-edited, such as .env files with secrets, package lockfiles, anything inside .git, and private keys. |
 | [`protect-lint-config`](hooks/protect-lint-config/HOOK.md) | coding | read-only | Stops the agent from editing existing linter, formatter and type-checker configs, so it fixes the code that breaks a rule instead of weakening or switching off the rule. |
 | [`read-before-edit`](hooks/read-before-edit/HOOK.md) | coding | writes-files | Stops the first edit of each existing file in a session and tells the agent to read the file and search for its callers first, so changes are grounded in the real code rather than a guess. |
-| [`scan-read-injection`](hooks/scan-read-injection/HOOK.md) | security | read-only | After the agent reads a file, fetches a web page or runs a web search, warns it when the content contains text aimed at an AI, such as "ignore previous instructions", fake system prompts or hidden Unicode, so it treats the content as data rather than orders. |
+| [`scan-read-injection`](hooks/scan-read-injection/HOOK.md) | security | read-only | After the agent reads a file, a web page or an MCP tool result such as a Jira issue, warns it when the content contains text aimed at an AI, such as "ignore previous instructions", fake system prompts or hidden Unicode, so it treats the content as data rather than orders. |
 | [`stay-in-worktree`](hooks/stay-in-worktree/HOOK.md) | coding | read-only | When the agent works in a linked git worktree, stops it from editing files outside that worktree, such as the main checkout or another worktree reached through an absolute path or ../, so parallel branches don't leak into each other. |
 | [`validate-commit-message`](hooks/validate-commit-message/HOOK.md) | devops | read-only | In repositories that enforce Conventional Commits with commitlint or commitizen, stops the agent from committing with a message like "updated stuff" and has it rewrite the subject as type(scope): subject first. |
 | [`verify-before-stop`](hooks/verify-before-stop/HOOK.md) | testing | runs-commands | When the agent says it is done, runs the project's own lint and type-check commands if files changed, and sends it back to fix any failure instead of letting it finish with broken code. |
@@ -644,6 +663,8 @@ Packs: `mcp-web`, `mcp-code` (GitHub, Git, Sentry, and `lsp` for language-server
 | [`time`](mcp/time.json) | local | none | The reference Time MCP server: current time and timezone conversion. |
 | [`vercel`](mcp/vercel.json) | remote | OAuth | Vercel's remote MCP server: search the docs, manage projects and deployments, read deployment logs and query Web Analytics, signed in with Vercel OAuth. |
 <!-- mcp:end -->
+
+Microsoft's Azure DevOps MCP server isn't in this list because its URL includes your organisation name (`https://mcp.dev.azure.com/<organization>`). The `azure-devops-integration` skill explains how to add it with your host's own MCP settings.
 
 ## Housekeeping
 

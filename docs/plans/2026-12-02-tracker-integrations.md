@@ -168,10 +168,10 @@ Files: new `commands/confluence.md`
 
 Files: regenerate `catalog.json`, `README.md`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`
 
-- [ ] Run `npm run catalog`. Expect: counts up by 2 skills, 1 command, 1 MCP server.
-- [ ] Run `node --test tests/i18n.test.js`. If translated READMEs must list new items, follow the failure message.
-- [ ] Run `npm run check`. Expect: all tests pass, 0 eval problems.
-- [ ] Commit: `chore: regenerate catalog for tracker integrations`
+- [x] Run `npm run catalog`. Expect: counts up by 2 skills, 1 command, 1 MCP server.
+- [x] Run `node --test tests/i18n.test.js`. If translated READMEs must list new items, follow the failure message.
+- [x] Run `npm run check`. Expect: all tests pass, 0 eval problems.
+- [x] Commit: `chore: regenerate catalog for tracker integrations`
 
 ## Acceptance criteria
 
