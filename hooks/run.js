@@ -15,8 +15,8 @@
 // their JSON verdict. stop-gate blocks by making the agent continue with the reason as its next
 // prompt (exit 2 on Claude Code, Codex and Gemini CLI; JSON on Cursor and Copilot); `again` is true
 // when this turn was itself continued by a stop hook, so a gate can let it end instead of looping.
-// post-read { source: 'file' | 'web', target, content, cwd } after the agent reads a file or fetches
-// or searches the web, and post-tool { tool, transcript, cwd } after any tool call; both can return
+// post-read { source: 'file' | 'web' | 'mcp', target, content, cwd } after the agent reads a file,
+// fetches or searches the web, or gets an MCP tool result (target is then the tool name), and post-tool { tool, transcript, cwd } after any tool call; both can return
 // { context }, a note added after the tool's result, and never block. Internal errors fail OPEN (exit 0): Copilot and Kete Code deny on a crashed hook,
 // so a runner bug must never block every tool call. post-edit and session-start never block.
 
@@ -79,6 +79,7 @@ function normalize(host, event, j) {
     const input = j.tool_input || {};
     const content = asText(j.tool_response !== undefined ? j.tool_response : j.tool_result && (j.tool_result.output !== undefined ? j.tool_result.output : j.tool_result.error));
     if (!content) return null;
+    if (/^mcp__/.test(tool || '')) return { cwd, session, tool, source: 'mcp', target: tool, content };
     return { cwd, session, tool, source: /fetch|search|web/i.test(tool || '') ? 'web' : 'file', target: pick(input, 'file_path', 'path', 'filePath', 'absolute_path', 'url', 'query') || '', content };
   }
   if (SHELL_TOOLS[host] && event === 'pre-shell' && tool && !SHELL_TOOLS[host].includes(tool)) return null;
