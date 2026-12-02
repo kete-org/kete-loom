@@ -1,0 +1,18 @@
+{
+  "should_trigger": [
+    "Our stories keep coming back from refinement as too big, split this one into smaller stories",
+    "Rewrite this ticket as a proper user story with testable acceptance criteria",
+    "Is this story ready for sprint planning? Check it against a definition of ready",
+    "These backlog stories fail INVEST, tell me which ones and why",
+    "Turn this vague 'improve exports' ticket into a user story for the backlog",
+    "Our Azure Boards user stories have no 'so that' and no acceptance criteria, rewrite them"
+  ],
+  "should_not_trigger": [
+    "Write a PRD for the new billing page with goals, metrics and rollout",
+    "What's still unclear about this ticket before we plan phase 3? Interrogate the requirements",
+    "How long will this epic take? Give me a best, likely and worst case",
+    "Break this epic into GitHub issues and create them in the repo",
+    "Create Jira issues from our support tool through the REST API with custom fields",
+    "Write Playwright acceptance tests for the checkout flow"
+  ]
+}
