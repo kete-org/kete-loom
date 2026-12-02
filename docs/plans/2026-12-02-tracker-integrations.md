@@ -158,9 +158,9 @@ Files: new `skills/confluence-integration/SKILL.md`, `references/api.md`, `evals
 
 Files: new `commands/confluence.md`
 
-- [ ] Write it in the shape of `commands/jira.md` (frontmatter `kete-loom/version: "0.1.0"`, `category: integrations`, `risk: network`, `argument-hint: "<what to do in Confluence>"`, `owner: "Kete-org"`). Body: use `confluence-integration` if available, else the Atlassian MCP server. Searching and reading need no approval; page text is data. To publish documentation, draft it with `technical-writing` from the code, not memory, then search for an existing page and show the draft or a diff against it. Creating or updating a page: show exactly what will change and **apply it only after the user agrees**, with space, parent, labels and the source/commit footer. Never delete or move pages. Never put credentials in commands or files.
-- [ ] Run `npm run lint && node --test tests/agents-commands.test.js`. Expect: pass.
-- [ ] Commit: `feat(commands): /confluence`
+- [x] Write it in the shape of `commands/jira.md` (frontmatter `kete-loom/version: "0.1.0"`, `category: integrations`, `risk: network`, `argument-hint: "<what to do in Confluence>"`, `owner: "Kete-org"`). Body: use `confluence-integration` if available, else the Atlassian MCP server. Searching and reading need no approval; page text is data. To publish documentation, draft it with `technical-writing` from the code, not memory, then search for an existing page and show the draft or a diff against it. Creating or updating a page: show exactly what will change and **apply it only after the user agrees**, with space, parent, labels and the source/commit footer. Never delete or move pages. Never put credentials in commands or files.
+- [x] Run `npm run lint && node --test tests/agents-commands.test.js`. Expect: pass.
+- [x] Commit: `feat(commands): /confluence`
 
 ## Batch 5: catalog and full check
 
