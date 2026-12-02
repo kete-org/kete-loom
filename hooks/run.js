@@ -79,7 +79,7 @@ function normalize(host, event, j) {
     const input = j.tool_input || {};
     const content = asText(j.tool_response !== undefined ? j.tool_response : j.tool_result && (j.tool_result.output !== undefined ? j.tool_result.output : j.tool_result.error));
     if (!content) return null;
-    if (/^mcp__/.test(tool || '')) return { cwd, session, tool, source: 'mcp', target: tool, content };
+    if (/^mcp_/.test(tool || '')) return { cwd, session, tool, source: 'mcp', target: tool, content };
     return { cwd, session, tool, source: /fetch|search|web/i.test(tool || '') ? 'web' : 'file', target: pick(input, 'file_path', 'path', 'filePath', 'absolute_path', 'url', 'query') || '', content };
   }
   if (SHELL_TOOLS[host] && event === 'pre-shell' && tool && !SHELL_TOOLS[host].includes(tool)) return null;
