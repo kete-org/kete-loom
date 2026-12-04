@@ -75,6 +75,16 @@ test('plain install registers no hooks; --hook does, keeping existing settings',
   assert.ok(!fs.existsSync(path.join(home, '.kete-loom')));
 });
 
+test('uninstall keeps the runtime when a settings file has comments it cannot rewrite', () => {
+  const home = tmp();
+  run(['install', '--home', home, '--target', 'claude', '--hook', HOOK]);
+  const settings = path.join(home, '.claude', 'settings.json');
+  fs.writeFileSync(settings, '// mine\n' + fs.readFileSync(settings, 'utf8'));
+  const out = spawnSync(process.execPath, [CLI, 'uninstall', '--home', home, '--target', 'claude'], { encoding: 'utf8' });
+  assert.ok(fs.existsSync(path.join(home, '.kete-loom', 'hooks', 'run.js')), 'runtime kept while the settings file still calls it');
+  assert.match(out.stdout + out.stderr, /comments/);
+});
+
 test('detected hosts get hooks in their own format', () => {
   const home = tmp();
   for (const d of ['.codex', '.gemini', '.cursor', '.copilot', '.config/opencode', '.config/kete']) fs.mkdirSync(path.join(home, d), { recursive: true });

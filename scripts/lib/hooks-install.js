@@ -11,6 +11,8 @@
 const fs = require('fs');
 const path = require('path');
 
+// The same command as it appears inside raw JSON text (escaped quotes and backslashes).
+const RUNNER_TEXT_RE = /\.kete-loom[\\/]+hooks[\\/]+run\.js\\?"?\s+[a-z]+\s+([a-z0-9-]+)/g;
 const RUNNER_RE = /\.kete-loom[\\/]hooks[\\/]run\.js"?\s+([a-z]+)\s+([a-z0-9-]+)(?:\s+([a-z-]+))?\s*$/;
 // Seconds. A formatter run after an edit gets longer than a check before one.
 const TIMEOUT_S = { 'pre-shell': 10, 'pre-edit': 10, 'post-edit': 60, 'session-start': 10, stop: 10, 'stop-gate': 180, 'post-read': 10, 'post-tool': 10 };
@@ -260,7 +262,9 @@ function unregister(host, hook, { home, dryRun = false, names = [] }) {
   let data;
   try {
     data = readJson(file);
-  } catch {
+  } catch (e) {
+    // A commented file still calls the runtime; report it so uninstall keeps run.js for it.
+    if (e instanceof CommentedFileError) return [{ name: hook || 'hooks', dest: file, action: 'skipped', reason: `${e.message}; remove the kete-loom entries yourself` }];
     return []; // not ours to fix
   }
   const before = registered(host, { home });
@@ -281,8 +285,11 @@ function registered(host, { home, names = [] }) {
   let data;
   try {
     data = readJson(h.file(home));
-  } catch {
-    return [];
+  } catch (e) {
+    if (!(e instanceof CommentedFileError)) return [];
+    // Can't parse it, but the raw text still shows which hooks it calls.
+    const text = fs.readFileSync(h.file(home), 'utf8');
+    return [...new Set([...text.matchAll(RUNNER_TEXT_RE)].map((m) => m[1]))];
   }
   const found = new Set();
   (function walk(v) {
