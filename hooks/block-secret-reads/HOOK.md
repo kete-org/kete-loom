@@ -3,7 +3,7 @@ name: block-secret-reads
 description: Stops the agent from printing or copying secrets files into the conversation through shell commands, such as cat .env, git show HEAD:.env or reading SSH keys and cloud credentials, while still letting it load them with source or --env-file.
 license: MIT
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.1.2"
   kete-loom/category: security
   kete-loom/risk: read-only
   kete-loom/event: "pre-shell"
@@ -19,7 +19,8 @@ Runs before every shell command. Once a secret is in the conversation, it is in 
 - private keys and keystores;
 - `.netrc`, `.npmrc`, `.pgpass`, `.pypirc`;
 - `~/.aws/credentials`, gcloud credential files, `~/.docker/config.json`, `~/.kube/config`;
-- `~/.ssh/` (except `.pub` files).
+- `~/.ssh/` (except `.pub` files, `known_hosts`, `config` and `authorized_keys`);
+- `/proc/<pid>/environ`.
 
 It also blocks printing secrets that never touch a file:
 - secret-named environment variables (`echo $GITHUB_TOKEN`, `printenv AWS_SECRET_ACCESS_KEY`);
@@ -29,14 +30,15 @@ It also blocks printing secrets that never touch a file:
 
 Using a secret without printing it, as in `curl -H "Authorization: Bearer $TOKEN"` or `env NODE_ENV=test npm test`, is allowed.
 
-It looks inside pipelines, `&&` chains and `bash -c '…'`, and catches `git show <ref>:.env` and `< .env` redirections.
+It looks inside pipelines, `&&` chains, `bash -c '…'` (and `-lc` and the like) and `eval`, and catches `git show <ref>:.env` and `< .env` redirections.
 
 These stay allowed, because they name a secrets file without showing it, or load it without printing it:
 
 - `ls`, `stat`, `rm`, `git check-ignore`, `git ls-files`;
 - `source .env` and `dotenv`/`env-cmd`;
 - `docker run --env-file .env`;
-- `cp .env.example .env`.
+- `cp .env.example .env`;
+- `ssh`, `scp` and `sftp` with `-i <key>`, and `openssl x509` (certificates are public).
 
 The agent is told to read `.env.example` or the code that loads the settings, or to ask you.
 

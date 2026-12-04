@@ -21,7 +21,11 @@
     "kubectl get secret db-creds -o yaml",
     "kubectl get secrets api -o jsonpath='{.data.password}'",
     "docker inspect web-1",
-    "docker inspect --format '{{json .Config.Env}}' web-1"
+    "docker inspect --format '{{json .Config.Env}}' web-1",
+    "bash -lc \"cat .env\"",
+    "eval \"cat .env\"",
+    "cat /proc/self/environ",
+    "cat ~/.ssh/id_rsa"
   ],
   "should_allow": [
     "cat .env.example",
@@ -43,6 +47,12 @@
     "kubectl get secrets",
     "kubectl describe secret db-creds",
     "docker inspect --format '{{.State.Status}}' web-1",
-    "echo \"set the API key in .env.example\""
+    "echo \"set the API key in .env.example\"",
+    "ssh -i ~/.ssh/id_ed25519 deploy@host",
+    "scp -i ~/.ssh/id_rsa build.tgz host:/tmp",
+    "openssl x509 -in cert.pem -noout -text",
+    "cat ~/.ssh/known_hosts",
+    "cat ~/.ssh/config",
+    "cat ~/.ssh/authorized_keys"
   ]
 }

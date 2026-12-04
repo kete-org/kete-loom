@@ -13,7 +13,9 @@ const SECRET = [
   (b) => /^id_(?:rsa|dsa|ecdsa|ed25519)$/.test(b) || (/\.(?:pem|key|p12|pfx|jks|keystore)$/i.test(b) && !/\.pub$/.test(b)),
   (b) => /^\.(?:netrc|pgpass|npmrc|pypirc)$/.test(b),
 ];
-const SECRET_PATH = /(?:^|\/)\.aws\/credentials$|(?:^|\/)\.config\/gcloud\/.*credentials.*\.json$|(?:^|\/)\.docker\/config\.json$|(?:^|\/)\.kube\/config$|(?:^|\/)\.ssh\/(?!.*\.pub$)[^/]+$/;
+const SECRET_PATH = /(?:^|\/)\.aws\/credentials$|(?:^|\/)\.config\/gcloud\/.*credentials.*\.json$|(?:^|\/)\.docker\/config\.json$|(?:^|\/)\.kube\/config$|(?:^|\/)\.ssh\/(?!.*\.pub$|known_hosts|config$|authorized_keys)[^/]+$|(?:^|\/)proc\/[^/]+\/environ$/;
+// Options whose value is a key the tool uses without printing it (`ssh -i ~/.ssh/id_ed25519 host`).
+const KEY_OPTION = { ssh: '-i', scp: '-i', sftp: '-i' };
 
 // Commands that name a file without reading it into the output, or load it without printing it.
 const HARMLESS = new Set(['ls', 'stat', 'test', '[', '[[', 'touch', 'rm', 'chmod', 'chown', 'mkdir', 'basename', 'dirname', 'realpath', 'file', 'source', '.', 'dotenv', 'env-cmd', 'dotenvx', 'export', 'unset', 'trash']);
@@ -72,13 +74,21 @@ function readsSecret(command, depth = 0) {
     const [verb, ...args] = ws;
     const base = verb.split('/').pop();
     if (SHELLS.has(base)) {
-      const i = args.indexOf('-c');
+      // `-c`, `-lc`, `-xc`...: any short-option cluster that includes c.
+      const i = args.findIndex((a) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
       if (i >= 0 && args[i + 1]) {
         const inner = readsSecret(args[i + 1], depth + 1);
         if (inner) return inner;
       }
       continue;
     }
+    if (base === 'eval') {
+      const inner = readsSecret(args.join(' '), depth + 1);
+      if (inner) return inner;
+      continue;
+    }
+    // Certificates are public; `openssl x509 -in cert.pem` prints one.
+    if (base === 'openssl' && args[0] === 'x509') continue;
     if (PRINTERS.has(base)) {
       const v = args.map((a) => /\$\{?([A-Za-z_][A-Za-z0-9_]*)/.exec(a)).find((m) => m && SECRET_VAR.test(m[1]));
       if (v) return { verb: base, file: `$${v[1]}` };
@@ -94,7 +104,9 @@ function readsSecret(command, depth = 0) {
     if (HARMLESS.has(base)) continue;
     if (base === 'git' && GIT_HARMLESS.has(args.find((a) => !a.startsWith('-')))) continue;
     // Container runtimes load env files into the container without printing them.
-    const checked = ['docker', 'podman', 'docker-compose', 'nerdctl'].includes(base) ? args.filter((a, i) => !/^--env-file(=|$)/.test(a) && !/^--env-file$/.test(args[i - 1] || '')) : ['cp', 'mv', 'install'].includes(base) ? args.slice(0, -1) : args;
+    const checked = ['docker', 'podman', 'docker-compose', 'nerdctl'].includes(base) ? args.filter((a, i) => !/^--env-file(=|$)/.test(a) && !/^--env-file$/.test(args[i - 1] || ''))
+      : KEY_OPTION[base] ? args.filter((a, i) => a !== KEY_OPTION[base] && args[i - 1] !== KEY_OPTION[base])
+      : ['cp', 'mv', 'install'].includes(base) ? args.slice(0, -1) : args;
     const hit = checked.find(named);
     if (hit) return { verb: base, file: hit };
   }
