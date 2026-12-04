@@ -351,9 +351,14 @@ test('check-tools detects which scanner categories apply and gives install comma
   fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'on: push\n');
   fs.writeFileSync(path.join(root, 'app.py'), 'print(1)\n');
   fs.writeFileSync(path.join(root, 'Dockerfile'), 'FROM node:22\n');
-  const r = spawnSync(process.execPath, [path.join(CS, 'check-tools.js'), root, '--json'], { encoding: 'utf8' });
+  // An empty PATH and a temp home: the developer's real scanners must not run or write to their home.
+  const home = tmp();
+  const env = { ...process.env, PATH: tmp(), HOME: home, USERPROFILE: home };
+  const r = spawnSync(process.execPath, [path.join(CS, 'check-tools.js'), root, '--json'], { encoding: 'utf8', env });
   assert.strictEqual(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
+  assert.deepStrictEqual(out.tools.filter((t) => t.installed).map((t) => t.name), [], 'nothing found on an empty PATH');
+  assert.deepStrictEqual(fs.readdirSync(home), [], 'nothing written to the home folder');
   const applies = Object.fromEntries(out.tools.map((t) => [t.name, t.applies]));
   assert.deepStrictEqual([applies.bandit, applies.hadolint, applies.zizmor, applies.gosec, applies.checkov], [true, true, true, false, false]);
   for (const t of out.tools) assert.deepStrictEqual(Object.keys(t.install).sort(), ['linux', 'macos', 'windows']);
