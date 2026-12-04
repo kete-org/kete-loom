@@ -75,6 +75,16 @@ test('plain install registers no hooks; --hook does, keeping existing settings',
   assert.ok(!fs.existsSync(path.join(home, '.kete-loom')));
 });
 
+test('the backup holds the settings as they were before kete-loom first changed them', () => {
+  const home = tmp();
+  const settings = path.join(home, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(settings), { recursive: true });
+  fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }));
+  run(['install', '--home', home, '--target', 'claude', '--hook', `${HOOK},block-no-verify,guard-secrets`]);
+  run(['install', '--home', home, '--target', 'claude', '--hook', 'protect-files']);
+  assert.deepStrictEqual(readJson(`${settings}.kete-loom-backup`), { theme: 'dark' });
+});
+
 test('uninstall keeps the runtime when a settings file has comments it cannot rewrite', () => {
   const home = tmp();
   run(['install', '--home', home, '--target', 'claude', '--hook', HOOK]);

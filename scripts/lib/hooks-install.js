@@ -206,7 +206,8 @@ function readJson(file) {
 
 function writeAtomic(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  if (fs.existsSync(file)) fs.copyFileSync(file, `${file}.kete-loom-backup`);
+  // Only the first change backs up: later writes would back up kete-loom's own entries instead of yours.
+  if (fs.existsSync(file) && !fs.existsSync(`${file}.kete-loom-backup`)) fs.copyFileSync(file, `${file}.kete-loom-backup`);
   const tmp = `${file}.kete-loom-tmp`;
   fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
