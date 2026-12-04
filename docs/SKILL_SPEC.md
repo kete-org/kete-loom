@@ -63,7 +63,7 @@ No other top-level keys are allowed. Host-specific settings go under `metadata` 
 }
 ```
 
-`npm run eval` checks structure offline. `npm run eval:live` asks a model to pick a skill from all descriptions, the same way hosts route, and fails if a prompt picks the wrong skill.
+`npm run eval` checks structure offline. `npm run eval:live` asks a model to pick a skill from all descriptions, the same way hosts route, and fails when fewer than 90% of prompts are routed right overall, or fewer than 75% for any single item (`--min-pass`, `--item-min`).
 
 ## Behaviour evals
 

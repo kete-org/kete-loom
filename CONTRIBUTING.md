@@ -5,7 +5,7 @@ Kete Loom prefers a small number of excellent skills to a large number of untest
 1. Solves a task coding agents do often, and that isn't already covered by an existing skill (extend that one instead).
 2. Follows [`docs/SKILL_SPEC.md`](docs/SKILL_SPEC.md).
 3. Ships `evals/triggers.json` with at least 3 should-trigger and 3 near-miss should-not-trigger prompts.
-4. Passes `npm run check`, and live routing evals in CI. Skills that ask for discipline also ship `evals/behavior.json` (see Behaviour evals below).
+4. Passes `npm run check`, and the live routing evals (a maintainer runs them: pull requests from forks get no API key, so that CI job skips). Skills that ask for discipline also ship `evals/behavior.json` (see Behaviour evals below).
 5. Has been tried in at least two hosts (say which in the PR).
 
 ## Workflow
@@ -28,7 +28,7 @@ Or ask your agent to use the `skill-authoring` skill.
 
 ## Live evals
 
-Live evals ask a model to route every trigger prompt the way a host does, and check that the right skill or agent is picked (and the near misses aren't). Prompts are routed in batches of 25 against the full catalog, which is sent as a cached block, so a full run of all skills and agents is under 100 calls.
+Live evals ask a model to route every trigger prompt the way a host does, and check that the right skill or agent is picked (and the near misses aren't). Prompts are routed in batches of 25 against the full catalog, which is sent as a cached block, so a full run of all skills and agents is about 130 calls (`npm run eval:estimate` prints the exact number).
 
 ```bash
 npm install                                   # live evals use the Anthropic SDK (a dev dependency only)
