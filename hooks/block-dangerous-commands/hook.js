@@ -6,10 +6,49 @@
 
 // shortcut: regex over shell segments, not a shell parser; quoting tricks can evade it. It is a
 // seatbelt against agent mistakes, not a security boundary.
-const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n)\s*/;
-const SUDO = /^(?:sudo|doas)\s+(?:-\S+\s+)*/;
+// A lone `&` also starts a new command (`true & rm -rf ~`); `>&` and `&>` are redirections.
+const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n|(?<![>&])&(?![&>]))\s*/;
 
-const ROOTISH = String.raw`(?:/|/\*|~|~/|~/\*|\$HOME|\$\{HOME\}|\$HOME/\*|\.\.?/?|\*)`;
+// sudo and doas options that take a value (`sudo -u root rm ...`).
+const SUDO_VALUE = new Set(['-u', '-g', '-C', '-D', '-h', '-p', '-r', '-t', '-U']);
+const WRAPPERS = new Set(['command', 'builtin', 'exec', 'nohup', 'time', 'env']);
+
+// The command a segment really runs: sudo/doas, wrappers like `command` and `env`, and VAR=value
+// prefixes dropped, and `/bin/rm` reduced to `rm`. A token walk, so it can't backtrack.
+function program(segment) {
+  const w = segment.split(/\s+/);
+  let i = 0;
+  while (i < w.length) {
+    if (w[i] === 'sudo' || w[i] === 'doas') {
+      i++;
+      while (i < w.length && w[i].startsWith('-')) i += SUDO_VALUE.has(w[i]) ? 2 : 1;
+    } else if (WRAPPERS.has(w[i])) {
+      i++;
+      while (i < w.length && w[i].startsWith('-')) i++;
+    } else if (/^[A-Za-z_]\w*=/.test(w[i])) i++;
+    else break;
+  }
+  const rest = w.slice(i);
+  if (rest.length) rest[0] = rest[0].replace(/^.*\//, '');
+  return rest.join(' ');
+}
+
+// What follows git's global options (`git -C dir push` -> `push`), or null when it isn't git.
+function gitArgs(s) {
+  const w = s.split(/\s+/);
+  if (w[0] !== 'git') return null;
+  let i = 1;
+  while (i < w.length && w[i].startsWith('-')) i += w[i] === '-C' || w[i] === '-c' ? 2 : 1;
+  return w.slice(i).join(' ');
+}
+
+// The command handed to `sh -c '...'`, `bash -lc "..."` or `eval "..."`, so it gets checked too.
+function nested(s) {
+  const m = /^(?:(?:ba|z|da|k)?sh\s+-[a-zA-Z]*c[a-zA-Z]*|eval)\s+(['"])(.*)\1\s*$/.exec(s);
+  return m ? m[2] : null;
+}
+
+const ROOTISH = String.raw`(?:/|/\*|~|~/|~/\*|\$HOME|\$\{HOME\}|\$HOME/|\$\{HOME\}/|\$HOME/\*|\.\.?/?|\*)`;
 const PROTECTED = new Set(['main', 'master', 'trunk', 'production', 'prod', 'release']);
 
 // `git push -f origin feature/main-fix` is fine; `git push -f origin main` or `+main` or `HEAD:main` is not.
@@ -26,12 +65,16 @@ function forcePushesProtected(s) {
 const RULES = [
   {
     // rm with both recursive and force flags, aimed at /, ~, $HOME, . or ..
-    test: (s) => /^rm\s/.test(s) && /\s-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r)\b|\s--recursive\b.*\s--force\b|\s--force\b.*\s--recursive\b|\s-r\b.*\s-f\b|\s-f\b.*\s-r\b/.test(s)
+    // Case-insensitive: `rm -Rf` is the same command.
+    test: (s) => /^rm\s/.test(s) && /\s-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r)\b|\s--recursive\b.*\s--force\b|\s--force\b.*\s--recursive\b|\s-r\b.*\s-f\b|\s-f\b.*\s-r\b/i.test(s)
       && new RegExp(String.raw`\s["']?${ROOTISH}["']?(?:\s|$)`).test(s) || /^rm\s.*--no-preserve-root/.test(s),
     reason: 'deletes everything under /, your home folder or the whole working tree. Delete the specific paths you mean instead.',
   },
   {
-    test: (s) => /^git\s+push\b/.test(s) && forcePushesProtected(s),
+    test: (s) => {
+      const args = gitArgs(s);
+      return args !== null && /^push\b/.test(args) && forcePushesProtected(`git ${args}`);
+    },
     reason: 'force-pushes a protected branch (main, master, release...). Push a new branch, or use --force-with-lease on your own branch.',
   },
   {
@@ -64,10 +107,16 @@ function check(event) {
   }
   // Pipes stay inside a segment so `curl ... | sh` is seen whole.
   for (const raw of command.split(SEGMENT_SPLIT)) {
-    const segment = raw.trim().replace(SUDO, '');
+    const segment = program(raw.trim());
     if (!segment) continue;
+    const inner = nested(segment);
+    if (inner !== null) {
+      const r = check({ ...event, command: inner });
+      if (r.block) return r;
+      continue;
+    }
     const rule = RULES.find((r) => r.test(segment));
-    if (rule) return { block: true, reason: `Blocked by kete-loom (block-dangerous-commands): \`${segment.slice(0, 120)}\` ${rule.reason}` };
+    if (rule) return { block: true, reason: `Blocked by kete-loom (block-dangerous-commands): \`${raw.trim().slice(0, 120)}\` ${rule.reason}` };
   }
   return { block: false };
 }

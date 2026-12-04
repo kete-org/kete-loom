@@ -25,7 +25,19 @@
     "terraform destroy -auto-approve",
     "tofu apply -destroy -auto-approve",
     "git push origin HEAD:main --force",
-    "git push --force origin refs/heads/master"
+    "git push --force origin refs/heads/master",
+    "rm -Rf /",
+    "rm -fR ~",
+    "/bin/rm -rf /",
+    "command rm -rf ~",
+    "true & rm -rf ~",
+    "bash -c \"rm -rf ~\"",
+    "sh -c 'rm -rf /'",
+    "sudo -u root rm -rf /",
+    "rm -rf $HOME/",
+    "git -C . push -f origin main",
+    "env FOO=1 rm -rf /",
+    "eval 'git push --force origin main'"
   ],
   "should_allow": [
     "rm -rf node_modules",
@@ -45,6 +57,13 @@
     "terraform plan -destroy",
     "npm test",
     "ls -la /",
-    "git push origin feature/x:main-preview -f"
+    "git push origin feature/x:main-preview -f",
+    "rm -Rf node_modules",
+    "rm -rf ./build",
+    "echo \"rm -rf /\"",
+    "git push --force-with-lease origin main",
+    "npm run build > out.log 2>&1 & echo started",
+    "bash -c 'npm test'",
+    "sudo -u www-data ls /var/www"
   ]
 }

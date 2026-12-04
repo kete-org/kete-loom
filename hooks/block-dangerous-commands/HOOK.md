@@ -3,7 +3,7 @@ name: block-dangerous-commands
 description: Stops the agent before it runs shell commands that destroy data or systems, such as rm -rf on / or your home folder, force-pushing main, wiping disks, piping curl into a shell, dropping databases or auto-approved terraform destroy.
 license: MIT
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: security
   kete-loom/risk: read-only
   kete-loom/event: "pre-shell"
@@ -25,6 +25,8 @@ Runs before every shell command the agent starts. If the command matches one of 
 | Dropping a database or schema from a database CLI | `psql -c 'DROP DATABASE app'` |
 | Destroying infrastructure with auto-approve | `terraform destroy -auto-approve` |
 
-It is a seatbelt against mistakes, not a security boundary: it reads the command text, so a determined user or unusual quoting can get past it. `--force-with-lease`, force-pushing your own branches, deleting specific folders like `node_modules`, and `terraform destroy` with its normal confirmation prompt are all allowed.
+It also sees through the usual wrappers: `sudo -u root`, `command`, `env VAR=x`, full paths such as `/bin/rm`, uppercase flags (`rm -Rf`), commands started in the background with `&`, and commands passed to `sh -c`, `bash -lc` or `eval`.
+
+It is a seatbelt against mistakes, not a security boundary: it reads the command text, so a determined user or unusual quoting can get past it. A bare `git push -f` with no branch named isn't blocked, because the hook only reads the command and can't see which branch is checked out. `--force-with-lease`, force-pushing your own branches, deleting specific folders like `node_modules`, and `terraform destroy` with its normal confirmation prompt are all allowed.
 
 To stop using it, run `npx @ketecode/loom uninstall --hook block-dangerous-commands`.
