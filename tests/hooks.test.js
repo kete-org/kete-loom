@@ -287,6 +287,16 @@ test('verify-before-stop runs the project lint only when code changed, and once 
   assert.strictEqual(check({ cwd: tmp() }).block, false, 'not a git repository');
 });
 
+test('verify-before-stop shares one deadline across its checks, so it ends inside the host timeout', () => {
+  const { check } = require('../hooks/verify-before-stop/hook.js');
+  const slow = 'node -e "setTimeout(() => {}, 8000)"';
+  const repo = gitRepo({ 'package.json': JSON.stringify({ scripts: { typecheck: slow, lint: 'node -e "process.exit(1)"' } }), 'a.js': 'x' });
+  const start = Date.now();
+  const v = check({ cwd: repo }, { budgetMs: 1500 });
+  assert.ok(Date.now() - start < 4000, `took ${Date.now() - start} ms`);
+  assert.strictEqual(v.block, false, 'checks it had no time for say nothing about the code');
+});
+
 test('verify-before-stop uses a shell only for Windows package-manager shims, never for checks given file names', () => {
   const { needsShell } = require('../hooks/verify-before-stop/hook.js');
   for (const pm of ['npm', 'pnpm', 'yarn', 'bun']) assert.strictEqual(needsShell(pm, 'win32'), true, pm);

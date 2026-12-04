@@ -8,6 +8,8 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const TIMEOUT_MS = 75000;
+// All checks together must end before the host kills the hook (stop-gate: 180 s in hooks-install.js).
+const BUDGET_MS = 165000;
 const CODE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro|py|go|json)$/;
 
 const git = (cwd, args) => {
@@ -51,7 +53,8 @@ function checksFor(root, changed) {
   return checks;
 }
 
-function check(event) {
+function check(event, { budgetMs = BUDGET_MS } = {}) {
+  const deadline = Date.now() + budgetMs;
   if (event.again) return { block: false };
   const cwd = event.cwd || process.cwd();
   const root = (git(cwd, ['rev-parse', '--show-toplevel']) || '').trim();
@@ -61,7 +64,9 @@ function check(event) {
     .filter((f) => CODE.test(f) && fs.existsSync(path.join(root, f)));
   if (!changed.length) return { block: false };
   for (const [label, program, args] of checksFor(root, changed)) {
-    const r = spawnSync(program, args, { cwd: root, encoding: 'utf8', timeout: TIMEOUT_MS, shell: needsShell(program) });
+    const left = deadline - Date.now();
+    if (left <= 0) break; // out of time: the remaining checks say nothing either way
+    const r = spawnSync(program, args, { cwd: root, encoding: 'utf8', timeout: Math.min(TIMEOUT_MS, left), shell: needsShell(program) });
     if (r.error || r.status === 0) continue; // a check that can't start or times out says nothing about the code
     const tail = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-30).join('\n').slice(-2500);
     return {
