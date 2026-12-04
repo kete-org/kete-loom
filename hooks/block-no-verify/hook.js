@@ -3,16 +3,26 @@
 // Blocks shell commands that skip the project's git hooks (pre-commit, commit-msg, pre-push).
 
 const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n)\s*/;
-// git's global options, including the ones that take a value (`-C dir`, `-c key=value`).
-const GIT = String.raw`^git\s+(?:(?:-C|-c)\s+\S+\s+|--?[\w-]+(?:=\S+)?\s+)*`;
+// What follows git's global options (`-C dir`, `-c key=value`, `--no-pager`), or null when the
+// segment isn't git. A token walk, not a regex: a repeated optional group backtracks exponentially.
+function gitArgs(s) {
+  const words = s.split(/\s+/);
+  if (words[0] !== 'git') return null;
+  let i = 1;
+  while (i < words.length && words[i].startsWith('-')) i += words[i] === '-C' || words[i] === '-c' ? 2 : 1;
+  return words.slice(i).join(' ');
+}
 // Quoted text (commit messages) can mention --no-verify without using it.
 const unquote = (s) => s.replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, "''");
 
 const RULES = [
   {
     // --no-verify on any git subcommand that runs hooks; `-n` means --no-verify only for commit.
-    test: (s) => new RegExp(GIT + String.raw`(?:commit|push|merge|rebase|am|cherry-pick|revert)\b.*\s--no-verify\b`).test(s)
-      || new RegExp(GIT + String.raw`commit\b(?:\s+\S+)*\s-(?!-)[a-zA-Z]*n[a-zA-Z]*(?:\s|$)`).test(s),
+    test: (s) => {
+      const args = gitArgs(s);
+      return args !== null && (/^(?:commit|push|merge|rebase|am|cherry-pick|revert)\b.*\s--no-verify\b/.test(args)
+        || /^commit\b(?:\s+\S+)*\s-(?!-)[a-zA-Z]*n[a-zA-Z]*(?:\s|$)/.test(args));
+    },
     reason: 'skips the git hooks with --no-verify. Fix what the hook reports instead.',
   },
   {

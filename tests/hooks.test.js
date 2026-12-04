@@ -75,6 +75,14 @@ test('plain install registers no hooks; --hook does, keeping existing settings',
   assert.ok(!fs.existsSync(path.join(home, '.kete-loom')));
 });
 
+test('block-no-verify answers a long run of git options quickly', () => {
+  const { check } = require('../hooks/block-no-verify/hook.js');
+  const start = process.hrtime.bigint();
+  const r = check({ event: 'pre-shell', command: 'git ' + '-c -c '.repeat(40) + 'status', cwd: '/tmp' });
+  assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 50, 'no catastrophic backtracking');
+  assert.strictEqual(r.block, false);
+});
+
 test('the backup holds the settings as they were before kete-loom first changed them', () => {
   const home = tmp();
   const settings = path.join(home, '.claude', 'settings.json');
