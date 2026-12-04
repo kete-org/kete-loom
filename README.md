@@ -713,7 +713,7 @@ Project installs (`--project`) use the same folders inside the repo (`.github/ag
 
 ## Contributing
 
-Read [`docs/SKILL_SPEC.md`](docs/SKILL_SPEC.md) (skills, agents and commands) and [`CONTRIBUTING.md`](CONTRIBUTING.md). Every pull request must pass:
+Read [`docs/SKILL_SPEC.md`](docs/SKILL_SPEC.md) (skills, agents and commands) and [`CONTRIBUTING.md`](CONTRIBUTING.md), and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [`SECURITY.md`](SECURITY.md) describes. Every pull request must pass:
 
 ```bash
 npm run lint      # frontmatter, length, references, evals, manifest versions
