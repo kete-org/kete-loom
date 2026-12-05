@@ -93,6 +93,18 @@ test('the backup holds the settings as they were before kete-loom first changed 
   assert.deepStrictEqual(readJson(`${settings}.kete-loom-backup`), { theme: 'dark' });
 });
 
+test('uninstalling the last hook drops the backup and keeps the edits made since install', () => {
+  const home = tmp();
+  const settings = path.join(home, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(settings), { recursive: true });
+  fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }));
+  run(['install', '--home', home, '--target', 'claude', '--hook', HOOK]);
+  fs.writeFileSync(settings, JSON.stringify({ ...readJson(settings), theme: 'light' }));
+  run(['uninstall', '--home', home, '--hook', HOOK]);
+  assert.deepStrictEqual(readJson(settings), { theme: 'light' });
+  assert.ok(!fs.existsSync(`${settings}.kete-loom-backup`), 'a stale backup would undo your later edits if restored');
+});
+
 test('uninstall keeps the runtime when a settings file has comments it cannot rewrite', () => {
   const home = tmp();
   run(['install', '--home', home, '--target', 'claude', '--hook', HOOK]);

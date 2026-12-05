@@ -5,11 +5,12 @@
 const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n)\s*/;
 // What follows git's global options (`-C dir`, `-c key=value`, `--no-pager`), or null when the
 // segment isn't git. A token walk, not a regex: a repeated optional group backtracks exponentially.
+const GIT_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix']);
 function gitArgs(s) {
   const words = s.split(/\s+/);
   if (words[0] !== 'git') return null;
   let i = 1;
-  while (i < words.length && words[i].startsWith('-')) i += words[i] === '-C' || words[i] === '-c' ? 2 : 1;
+  while (i < words.length && words[i].startsWith('-')) i += GIT_VALUE.has(words[i]) ? 2 : 1;
   return words.slice(i).join(' ');
 }
 // Quoted text (commit messages) can mention --no-verify without using it.

@@ -18,7 +18,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { readJson, writeAtomic, CommentedFileError } = require('./hooks-install');
+const { readJson, writeAtomic, dropBackup, CommentedFileError } = require('./hooks-install');
 
 const MCP_DIR = path.join(__dirname, '..', '..', 'mcp');
 const listMcp = (dir = MCP_DIR) =>
@@ -109,6 +109,8 @@ function jsonUnregister(host, servers, { file, dryRun }) {
   if (!dryRun) {
     if (JSON_HOSTS[host].standalone && !Object.keys(data).length) fs.rmSync(file);
     else writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
+    const oursLeft = listMcp().some((s) => holder[s.dir] && RENDER[host](s) && same(holder[s.dir], RENDER[host](s)));
+    if (!oursLeft && !JSON.stringify(data).includes('kete-loom')) dropBackup(file);
   }
   return gone.map((s) => ({ name: s.dir, action: 'removed', dest: file }));
 }
@@ -129,6 +131,7 @@ function codexWrite(file, text, names, all, dryRun) {
   if (dryRun || next === text) return;
   if (next) writeAtomic(file, next);
   else fs.rmSync(file);
+  if (!next.includes('kete-loom')) dropBackup(file);
 }
 
 function codexRegister(servers, all, { file, dryRun }) {

@@ -72,6 +72,7 @@ test('MCP servers register in each host format, keep your own servers, and unins
   assert.deepStrictEqual(stub.servers(), {});
   assert.strictEqual(fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8'), 'model = "gpt-6"\n');
   assert.deepStrictEqual(readJson(home, '.cursor', 'mcp.json'), { mcpServers: { github: { url: 'https://example.com/my-own-github' } } }, 'only our entries removed');
+  for (const f of ['.cursor/mcp.json', '.codex/config.toml']) assert.ok(!fs.existsSync(path.join(home, `${f}.kete-loom-backup`)), `${f} backup removed`);
   for (const f of ['.gemini/settings.json', '.copilot/mcp-config.json', '.config/opencode/opencode.json', '.config/kete/kete.json', '.kete-loom']) {
     const p = path.join(home, f);
     assert.ok(!fs.existsSync(p) || Object.keys(JSON.parse(fs.readFileSync(p, 'utf8'))).length === 0, f);

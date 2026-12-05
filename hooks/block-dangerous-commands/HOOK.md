@@ -3,7 +3,7 @@ name: block-dangerous-commands
 description: Stops the agent before it runs shell commands that destroy data or systems, such as rm -rf on / or your home folder, force-pushing main, wiping disks, piping curl into a shell, dropping databases or auto-approved terraform destroy.
 license: MIT
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: security
   kete-loom/risk: read-only
   kete-loom/event: "pre-shell"

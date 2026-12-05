@@ -213,6 +213,10 @@ function writeAtomic(file, text) {
   fs.renameSync(tmp, file);
 }
 
+// Once kete-loom has left a file, the file itself is yours again; a backup from before the first
+// install would only undo the edits you made since, if restored.
+const dropBackup = (file) => fs.rmSync(`${file}.kete-loom-backup`, { force: true });
+
 function snippet(host, cmd, hook, event) {
   const data = {};
   HOSTS[host].add(data, cmd, hook, event);
@@ -273,8 +277,12 @@ function unregister(host, hook, { home, dryRun = false, names = [] }) {
   prune(data);
   if (!dryRun) {
     // A standalone hooks file holding nothing but its version is deleted rather than left behind.
+    const text = JSON.stringify(data, null, 2) + '\n';
     if (h.standalone && !Object.keys(data).filter((k) => k !== 'version').length) fs.rmSync(file);
-    else writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
+    else writeAtomic(file, text);
+    // shortcut: our MCP entries carry no marker, so a file shared with them (Gemini settings.json) loses
+    // its backup once the hooks are gone; the next MCP write backs it up again.
+    if (!fs.existsSync(file) || !text.includes('kete-loom')) dropBackup(file);
   }
   return before.filter((name) => !hook || name === hook).map((name) => ({ name, dest: file }));
 }
@@ -314,4 +322,4 @@ function installRuntime(hooks, { home, dryRun = false, sourceDir }) {
   }
 }
 
-module.exports = { HOSTS, HOOK_HOSTS, EVENTS, pluginHooks, supports, register, unregister, registered, installRuntime, runtimeDir, command, ours, readJson, writeAtomic, CommentedFileError };
+module.exports = { HOSTS, HOOK_HOSTS, EVENTS, pluginHooks, supports, register, unregister, registered, installRuntime, runtimeDir, command, ours, readJson, writeAtomic, dropBackup, CommentedFileError };

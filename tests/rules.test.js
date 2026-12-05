@@ -62,6 +62,7 @@ test('rules install into Claude Code by default, and into every detected host', 
   assert.strictEqual(read(home, '.config', 'kete', 'AGENTS.md'), '# My global notes\n\nAlways answer in British English.\n', 'uninstall restores your file');
   assert.deepStrictEqual(JSON.parse(read(home, '.config', 'opencode', 'opencode.json')), { theme: 'dark' });
   for (const f of ['.gemini/GEMINI.md', '.codex/AGENTS.md', '.claude/rules/kete-loom/common.md', '.config/kete/kete-loom']) assert.ok(!fs.existsSync(path.join(home, f)), f);
+  for (const f of ['.config/kete/AGENTS.md', '.config/opencode/opencode.json']) assert.ok(!fs.existsSync(path.join(home, `${f}.kete-loom-backup`)), `${f} backup removed`);
 });
 
 test('Cursor gets rules per project only', () => {

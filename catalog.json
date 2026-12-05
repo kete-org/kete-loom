@@ -4429,7 +4429,7 @@
   "hooks": [
     {
       "name": "block-dangerous-commands",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "category": "security",
       "risk": "read-only",
       "requires": [],
@@ -4449,7 +4449,7 @@
     },
     {
       "name": "block-no-verify",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "category": "security",
       "risk": "read-only",
       "requires": [],
@@ -4459,7 +4459,7 @@
     },
     {
       "name": "block-secret-reads",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "security",
       "risk": "read-only",
       "requires": [],
@@ -4619,7 +4619,7 @@
     },
     {
       "name": "verify-before-stop",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [],

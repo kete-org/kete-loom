@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { render } = require('./render');
-const { readJson, writeAtomic, CommentedFileError } = require('./hooks-install');
+const { readJson, writeAtomic, dropBackup, CommentedFileError } = require('./hooks-install');
 
 const START = '<!-- kete-loom:rules:start (managed by kete-loom: edit outside this block) -->';
 const END = '<!-- kete-loom:rules:end -->';
@@ -57,6 +57,7 @@ function sync(host, home, dryRun) {
     if (!dryRun) {
       if (Object.keys(data).length) writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
       else if (fs.existsSync(file)) fs.rmSync(file);
+      if (!names.length) dropBackup(file);
     }
     return null;
   }
@@ -71,6 +72,7 @@ function sync(host, home, dryRun) {
   if (!dryRun && next !== old) {
     if (next) writeAtomic(file, next);
     else fs.rmSync(file);
+    if (!names.length) dropBackup(file);
   }
   return null;
 }

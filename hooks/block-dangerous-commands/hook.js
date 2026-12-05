@@ -6,12 +6,17 @@
 
 // shortcut: regex over shell segments, not a shell parser; quoting tricks can evade it. It is a
 // seatbelt against agent mistakes, not a security boundary.
-// A lone `&` also starts a new command (`true & rm -rf ~`); `>&` and `&>` are redirections.
-const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n|(?<![>&])&(?![&>]))\s*/;
+// A lone `&` between spaces also starts a new command (`true & rm -rf ~`); one inside a word is
+// part of it (`https://x/i?a=1&b=2`), and `>&` and `&>` are redirections.
+const SEGMENT_SPLIT = /\s*(?:&&|\|\||;|\n|(?<=\s)&(?=\s|$))\s*/;
 
 // sudo and doas options that take a value (`sudo -u root rm ...`).
 const SUDO_VALUE = new Set(['-u', '-g', '-C', '-D', '-h', '-p', '-r', '-t', '-U']);
 const WRAPPERS = new Set(['command', 'builtin', 'exec', 'nohup', 'time', 'env']);
+// Wrapper options that take a value (`env -u NAME rm ...`, `time -o file rm ...`).
+const WRAPPER_VALUE = new Set(['-u', '-C', '-o', '-f']);
+// git global options that take a value in the next word (`git --git-dir .git push`).
+const GIT_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix']);
 
 // The command a segment really runs: sudo/doas, wrappers like `command` and `env`, and VAR=value
 // prefixes dropped, and `/bin/rm` reduced to `rm`. A token walk, so it can't backtrack.
@@ -24,7 +29,7 @@ function program(segment) {
       while (i < w.length && w[i].startsWith('-')) i += SUDO_VALUE.has(w[i]) ? 2 : 1;
     } else if (WRAPPERS.has(w[i])) {
       i++;
-      while (i < w.length && w[i].startsWith('-')) i++;
+      while (i < w.length && w[i].startsWith('-')) i += WRAPPER_VALUE.has(w[i]) ? 2 : 1;
     } else if (/^[A-Za-z_]\w*=/.test(w[i])) i++;
     else break;
   }
@@ -38,7 +43,7 @@ function gitArgs(s) {
   const w = s.split(/\s+/);
   if (w[0] !== 'git') return null;
   let i = 1;
-  while (i < w.length && w[i].startsWith('-')) i += w[i] === '-C' || w[i] === '-c' ? 2 : 1;
+  while (i < w.length && w[i].startsWith('-')) i += GIT_VALUE.has(w[i]) ? 2 : 1;
   return w.slice(i).join(' ');
 }
 
@@ -67,7 +72,7 @@ const RULES = [
     // rm with both recursive and force flags, aimed at /, ~, $HOME, . or ..
     // Case-insensitive: `rm -Rf` is the same command.
     test: (s) => /^rm\s/.test(s) && /\s-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r)\b|\s--recursive\b.*\s--force\b|\s--force\b.*\s--recursive\b|\s-r\b.*\s-f\b|\s-f\b.*\s-r\b/i.test(s)
-      && new RegExp(String.raw`\s["']?${ROOTISH}["']?(?:\s|$)`).test(s) || /^rm\s.*--no-preserve-root/.test(s),
+      && new RegExp(String.raw`\s["']?${ROOTISH}["']?(?:/\*?)?(?:\s|$)`).test(s) || /^rm\s.*--no-preserve-root/.test(s),
     reason: 'deletes everything under /, your home folder or the whole working tree. Delete the specific paths you mean instead.',
   },
   {

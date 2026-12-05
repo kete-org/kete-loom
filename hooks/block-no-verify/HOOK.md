@@ -3,7 +3,7 @@ name: block-no-verify
 description: Stops the agent from skipping the project's git hooks with git commit --no-verify, -n, HUSKY=0, SKIP= or a swapped core.hooksPath, so pre-commit checks keep running.
 license: MIT
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.1.2"
   kete-loom/category: security
   kete-loom/risk: read-only
   kete-loom/event: "pre-shell"
