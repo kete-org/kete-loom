@@ -1,10 +1,10 @@
 ---
 name: jira-integration
-description: Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas. Use when building a Jira sync, bot or importer, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits.
+description: Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, creating epics with stories under them through the parent field and linking dependencies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas, plus every Jira tool on Atlassian's MCP server: sprints, releases, worklogs, comments, attachments, watchers, remote links and boards. Use when building a Jira sync, bot or importer, creating an epic and its user stories from code, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits, or driving Jira from an agent through the Atlassian MCP server.
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to <site>.atlassian.net or api.atlassian.com. Covers Jira Cloud only; Jira Data Center and Server have a different API surface and auth.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/requires: "curl"
@@ -22,6 +22,7 @@ Build a Jira integration that authenticates with the right credential, finds iss
 3. **Never hard-code IDs** for custom fields, issue types or transitions. They differ per site and per project; look them up and cache them.
 4. **People are account IDs.** Set assignee and reporter with `accountId`; usernames and email lookups are not reliable in Cloud.
 5. **Text fields in v3 are ADF** (Atlassian Document Format) JSON, not plain strings or wiki markup.
+6. **From an agent, prefer Atlassian's MCP server** (`mcp/atlassian.json`) when it is configured: it handles sign-in. Read `references/atlassian-mcp.md` for every Jira tool it offers, the approval level of each, and the flows for epics, sprints and releases. The REST sections below are for code, and for anything the server doesn't do.
 
 ## Choose the auth
 
@@ -60,6 +61,32 @@ Use a dedicated service account for shared integrations, not a person's token. S
 6. Make creates idempotent yourself: Jira has no idempotency key. Store your external ID in an issue property or a label and search for it before creating.
 7. Read the 400 response `errors` object; it names each field that failed.
 
+## Epics, stories and links
+
+Create the parent before its children, then point each child at it.
+
+1. **Find the types by level, not by name.** The issue types from `createmeta/{project}/issuetypes` carry a `hierarchyLevel`: `1` is the epic level (usually named Epic), `0` the standard types (Story, Task, Bug), `-1` sub-tasks. If the project has no Story type at level 0 (many team-managed and business projects only have Task), say so and offer the level-0 type it has; don't invent one.
+2. **Create the epic** (or ask for the key of an existing one) with `POST /rest/api/3/issue`. Read its createmeta first: some company-managed sites still require an **Epic Name** field; when it is listed as required, fill it with the summary. Don't send it when it isn't listed.
+3. **Create each story under it** with `"parent": { "key": "ABC-1" }` in `fields`. The `parent` field links a story to its epic and a sub-task to its story, in both company-managed and team-managed projects. The old **Epic Link** custom field is deprecated; use it only if the story type's createmeta has no `parent` field and does list Epic Link, and tell the user. Bulk create (`/issue/bulk`) works for the stories once the epic key exists.
+4. **Lay out the story** so it reads like the `user-story-writing` output. Acceptance criteria go in the description unless createmeta shows a field named for them (some sites add one; look it up by name in `/rest/api/3/field`). A description in ADF:
+
+```json
+{"type":"doc","version":1,"content":[
+  {"type":"heading","attrs":{"level":3},"content":[{"type":"text","text":"Story"}]},
+  {"type":"paragraph","content":[{"type":"text","text":"As a finance lead, I want to export last month's invoices so that I can close the month."}]},
+  {"type":"heading","attrs":{"level":3},"content":[{"type":"text","text":"Acceptance criteria"}]},
+  {"type":"bulletList","content":[
+    {"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Given 120 invoices, when they export March, then a CSV with 120 rows downloads."}]}]}
+  ]}
+]}
+```
+
+5. **Estimates**: the story points field is named "Story Points" in company-managed projects and "Story point estimate" in team-managed ones. Look it up by name, and set it only if it appears in that type's createmeta. Don't turn S/M/L sizes into points unless the team gives the mapping; otherwise put the size in a label or the description.
+6. **Dependencies**: list link types with `GET /rest/api/3/issueLinkType`, then `POST /rest/api/3/issueLink` with `{ "type": { "name": "Blocks" }, "inwardIssue": { "key": "ABC-3" }, "outwardIssue": { "key": "ABC-2" } }`. The inward and outward sides are easy to get backwards: create the first link, read it back (`GET /rest/api/3/issue/ABC-2?fields=issuelinks`) and check it says what you meant before creating the rest.
+7. **Check the result**: search `parent = ABC-1` and compare the keys returned with the stories you created.
+
+Through Atlassian's MCP server, the same steps map to `listJiraProjectIssueTypesMetadata` and `getJiraIssueTypeMetaWithFields` (createmeta), `createJiraIssue`, `listJiraIssueLinkTypes` and `createJiraIssueLink`; see `references/atlassian-mcp.md`.
+
 ## Transitions
 
 1. `GET /rest/api/3/issue/{key}/transitions` lists transitions available **now** for that issue and user (add `expand=transitions.fields` to see screen fields).
@@ -84,9 +111,11 @@ Use a dedicated service account for shared integrations, not a person's token. S
 ## Stop and ask the user
 
 - Before bulk edits, bulk transitions or deletes on more than a handful of issues; show the JQL and the count first.
+- Before creating an epic and its stories: show the epic, every story (summary, description, parent, estimate) and the links, then create them only after the user agrees.
+- Before any delete, sprint close, version release or project, workflow or screen change; these follow the approval levels in `references/atlassian-mcp.md`.
 - Before creating webhooks, custom fields or workflow changes on a production site.
 - If required fields or the workflow make the requested change impossible, rather than guessing values.
 
 ## Before you finish
 
-Test against a sandbox site or a throwaway project: a search that spans more than one page, a create with every required custom field, a transition that needs a screen field, a duplicate create (no second issue), a webhook with a bad signature (rejected), and a forced 429 handled with backoff. Atlassian's REST v3 reference at developer.atlassian.com is the final word on endpoints and payloads.
+Test against a sandbox site or a throwaway project: a search that spans more than one page, a create with every required custom field, an epic with two stories whose `parent = <epic>` search returns both, a Blocks link read back in the right direction, a transition that needs a screen field, a duplicate create (no second issue), a webhook with a bad signature (rejected), and a forced 429 handled with backoff. Atlassian's REST v3 reference at developer.atlassian.com is the final word on endpoints and payloads.

@@ -5,7 +5,10 @@
     "Our script gets a version conflict when it updates a Confluence page, fix it",
     "Find the Confluence page that documents the billing API and tell me if it's out of date",
     "Move our docs sync script from the Confluence v1 content API to REST API v2",
-    "Add labels to these Confluence pages from code so the team can find them"
+    "Add labels to these Confluence pages from code so the team can find them",
+    "Through the Atlassian MCP server, show me what changed on the Billing runbook page since last Friday",
+    "Tick off the action items on yesterday's retro page in Confluence that are done and resolve the inline comments we addressed",
+    "Move our old API design page in Confluence under the Archive section and make it public so partners can read it"
   ],
   "should_not_trigger": [
     "Create a Jira issue for this bug with the right priority",
@@ -13,6 +16,7 @@
     "Set up a local markdown knowledge base for our research notes",
     "Update the README and changelog that this change made stale",
     "Write an architecture decision record for choosing a queue",
-    "Read this Google Doc and summarise the action items"
+    "Read this Google Doc and summarise the action items",
+    "Write a runbook for restarting the billing workers when the queue backs up"
   ]
 }

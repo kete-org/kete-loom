@@ -5,13 +5,22 @@
     "Move a Jira ticket to Done through the REST API when the related PR merges",
     "Set up OAuth 2.0 3LO so customers can connect their Jira Cloud site to our app",
     "The Jira importer keeps getting 429 with RateLimit-Reason jira-burst-based, add proper backoff",
-    "Verify the X-Hub-Signature on webhooks coming from our Jira Cloud admin webhook"
+    "Verify the X-Hub-Signature on webhooks coming from our Jira Cloud admin webhook",
+    "Our script creates the Jira epic fine but the stories never show under it, how do we set the parent through the REST API",
+    "Create an epic and its five user stories in Jira Cloud from our planning tool, with the acceptance criteria in the description",
+    "The Epic Link custom field stopped working when we create stories through the Jira API, what replaced it",
+    "Use the Atlassian MCP server to create next sprint on the PAY board and move the top eight backlog issues into it",
+    "Release version 2.4 in Jira through the Atlassian MCP tools, but first show me which issues in it are still open",
+    "Log 3 hours on PAY-212 for yesterday and link it to the design page in Confluence using the Atlassian MCP"
   ],
   "should_not_trigger": [
     "Create Linear issues from our error tracker using the GraphQL API",
     "Write a JQL filter in the Jira UI that shows my team's overdue bugs",
     "Estimate how many sprints the checkout rewrite will take",
     "Open a GitHub issue automatically when the nightly job fails",
-    "Write the incident postmortem for last night's outage"
+    "Write the incident postmortem for last night's outage",
+    "Write five user stories with Given/When/Then acceptance criteria for the invoice export feature",
+    "Create an epic in Azure Boards and add three user stories under it from a script",
+    "Plan the next sprint for the team: who works on what and how much fits in two weeks"
   ]
 }

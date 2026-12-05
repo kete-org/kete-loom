@@ -372,13 +372,13 @@
     },
     {
       "name": "confluence-integration",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "integrations",
       "risk": "network",
       "requires": [
         "curl"
       ],
-      "description": "Reads, searches and publishes Confluence Cloud pages from an agent or from code, through Atlassian's MCP server or REST API v2 - searching before creating so pages aren't duplicated, requiring a space, parent page and labels, showing a diff against the current page and writing only after approval, sending the next version number on updates and re-reading on a conflict instead of overwriting, recording the source path and commit in the page footer, and treating page text as untrusted data. Use when publishing or updating technical docs in Confluence, finding the page that documents something, syncing docs to Confluence from code, or fixing Confluence API version conflicts, paging or labels.",
+      "description": "Reads, searches and publishes Confluence Cloud pages from an agent or from code, through Atlassian's MCP server or REST API v2 - searching before creating so pages aren't duplicated, requiring a space, parent page and labels, showing a diff against the current page and writing only after approval, sending the next version number on updates and re-reading on a conflict instead of overwriting, recording the source path and commit in the page footer, treating page text as untrusted data, and every Confluence tool on Atlassian's MCP server - comments, tasks, versions and diffs, templates, attachments, labels, watching, and moves, archiving, permissions and public links only when asked. Use when publishing or updating technical docs in Confluence, finding the page that documents something, syncing docs to Confluence from code, or fixing Confluence API version conflicts, paging or labels.",
       "path": "skills/confluence-integration"
     },
     {
@@ -1197,13 +1197,13 @@
     },
     {
       "name": "jira-integration",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "integrations",
       "risk": "network",
       "requires": [
         "curl"
       ],
-      "description": "Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas. Use when building a Jira sync, bot or importer, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits.",
+      "description": "Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, creating epics with stories under them through the parent field and linking dependencies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas, plus every Jira tool on Atlassian's MCP server: sprints, releases, worklogs, comments, attachments, watchers, remote links and boards. Use when building a Jira sync, bot or importer, creating an epic and its user stories from code, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits, or driving Jira from an agent through the Atlassian MCP server.",
       "path": "skills/jira-integration"
     },
     {
@@ -3689,11 +3689,11 @@
     },
     {
       "name": "confluence",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "integrations",
       "risk": "network",
       "requires": [],
-      "description": "Work with Confluence from the agent: search and read pages, or publish and update technical docs, finding the existing page first and asking before any change.",
+      "description": "Work with Confluence from the agent: search and read pages, publish and update technical docs, and handle comments, tasks, labels, attachments and page history, finding the existing page first and asking before any change.",
       "path": "commands/confluence.md"
     },
     {
@@ -3745,7 +3745,7 @@
     },
     {
       "name": "epic-decompose",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "docs",
       "risk": "network",
       "requires": [],
@@ -3847,11 +3847,11 @@
     },
     {
       "name": "jira",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
-      "description": "Work with Jira from the agent: find, read, create or update issues with JQL and transitions, asking before any change.",
+      "description": "Work with Jira from the agent: find, read, create or update issues, epics and their user stories, sprints, releases, worklogs and links, asking before any change.",
       "path": "commands/jira.md"
     },
     {
