@@ -8,7 +8,7 @@ Base URL: `https://<site>.atlassian.net/wiki`. REST API v2 lives under `/wiki/ap
 |---|---|---|
 | Script or bot | `Authorization: Basic base64(email:api_token)` | API token from id.atlassian.com, read from the environment |
 | App acting for users | `Authorization: Bearer <token>` | OAuth 2.0 (3LO); call `https://api.atlassian.com/ex/confluence/{cloudId}/wiki/...` |
-| Agent | Atlassian MCP server | Sign-in handled by the host (`mcp/atlassian.json`) |
+| Agent | Atlassian MCP server | Sign-in handled by the host (`atlassian`, declared by this plugin) |
 
 ## Pages (v2)
 

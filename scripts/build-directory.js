@@ -47,6 +47,18 @@ function frontmatter(fields) {
 const SECRET_NAME = /(^|_)(TOKEN|KEY|SECRET|PASSWORD|AUTH|PAT|CREDENTIALS?)(_|$)/;
 const placeholders = (text) => text.replace(/\$\{?([A-Z][A-Z0-9_]*)\}?/g, (m, name) => (SECRET_NAME.test(name) ? `YOUR_${name}` : m));
 
+// Sections a source item marks with <!-- directory:omit-start --> ... <!-- directory:omit-end --> (for
+// example a local MCP server, which the directory refuses from unverified publishers) stay out of the copy.
+const omit = (text) => text.replace(/<!-- directory:omit-start[^>]*-->[\s\S]*?<!-- directory:omit-end -->\n?/g, '');
+
+// The directory refuses text that sends people to an MCP server the plugin doesn't declare, so each plugin
+// declares the catalogue's remote servers its text uses, and repo paths like `mcp/atlassian.json` are reworded.
+const REMOTE_MCP = fs.readdirSync(path.join(REPO_ROOT, 'mcp')).sort()
+  .map((f) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'mcp', f), 'utf8')))
+  .filter((s) => s.transport === 'http');
+const usedServers = (text) => REMOTE_MCP.filter((s) => text.includes(s.url) || text.includes(`mcp/${s.name}.json`));
+const mcpRefs = (text) => text.replace(/`?mcp\/([a-z0-9-]+)\.json`?/g, '`$1`, declared by this plugin');
+
 // Windows checkouts can have CRLF line endings; the build is byte-identical everywhere.
 const lf = (text) => text.replace(/\r\n/g, '\n');
 const body = (item) => lf(item.body).replace(/^\s*\n/, '');
@@ -98,7 +110,7 @@ Source: https://github.com/Kete-org/kete-loom. License: ${pkg.license}.
 `;
 }
 
-function manifest(name, group) {
+function manifest(name, group, servers) {
   return JSON.stringify({
     name,
     version: pkg.version,
@@ -112,6 +124,7 @@ function manifest(name, group) {
     termsOfServiceUrl: `${pkg.homepage}/terms`,
     license: pkg.license,
     keywords: ['kete-loom', 'agent-skills', group],
+    mcpServers: servers.length ? Object.fromEntries(servers.map((sv) => [sv.name, { type: 'http', url: sv.url }])) : undefined,
   }, null, 2) + '\n';
 }
 
@@ -147,9 +160,11 @@ function plan() {
       const name = `kete-loom-${g}${i ? `-${i + 1}` : ''}`;
       const items = part.map((u) => u.item);
       const files = Object.assign({}, ...part.map((u) => u.files));
-      for (const rel of Object.keys(files)) files[rel] = placeholders(files[rel]);
+      for (const rel of Object.keys(files)) files[rel] = omit(files[rel]);
+      const servers = usedServers(Object.values(files).join('\n'));
+      for (const rel of Object.keys(files)) files[rel] = placeholders(mcpRefs(files[rel]));
       files['README.md'] = readme(name, g, items, scripted);
-      files['.claude-plugin/plugin.json'] = manifest(name, g);
+      files['.claude-plugin/plugin.json'] = manifest(name, g, servers);
       files.LICENSE = license;
       // The portal takes the listing icon only the first time a plugin is saved, so it must be here from the start.
       files['.claude-plugin/icon.png'] = icon;

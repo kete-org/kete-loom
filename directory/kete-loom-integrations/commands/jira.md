@@ -3,7 +3,7 @@ description: "Work with Jira from the agent: find, read, create or update issues
 argument-hint: "<what to do in Jira>"
 ---
 
-Use the `jira-integration` skill if it is available; it covers authentication, JQL, transitions and custom fields. Otherwise use the Atlassian MCP server (`mcp/atlassian.json`) or the Jira Cloud REST API.
+Use the `jira-integration` skill if it is available; it covers authentication, JQL, transitions and custom fields. Otherwise use the Atlassian MCP server (`atlassian`, declared by this plugin) or the Jira Cloud REST API.
 
 - Reading and searching need no approval: run the JQL, and show results as key, summary, status and assignee.
 - Creating issues, commenting, transitioning or editing fields: show exactly what will change and **apply it only after the user agrees**.

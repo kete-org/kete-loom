@@ -2,7 +2,7 @@
 name: "jira-service-management"
 description: "Works with Jira Service Management (JSM) service desks, customer requests, request types, queues, SLAs, approvals and Operations alerts and on-call schedules, through Atlassian's Rovo MCP server or the /rest/servicedeskapi REST API, keeping internal notes separate from public replies that email the customer, filling request-type fields from metadata instead of guessing, and treating alert acknowledge, close and escalate as actions that page people. Use when triaging or answering a service desk queue, creating a request on a customer's behalf, approving or declining a JSM approval, checking SLA breaches, acknowledging or escalating an alert, finding who is on call, or building a JSM integration in code."
 license: "MIT"
-compatibility: "Any Agent Skills host. Needs the Atlassian MCP server (mcp/atlassian.json, v2 endpoint) or network access to <site>.atlassian.net. Covers Jira Service Management Cloud only."
+compatibility: "Any Agent Skills host. Needs the Atlassian MCP server (`atlassian`, declared by this plugin, v2 endpoint) or network access to <site>.atlassian.net. Covers Jira Service Management Cloud only."
 ---
 
 # Jira Service Management
@@ -21,7 +21,7 @@ Help a service team work its requests and alerts without ever surprising a custo
 
 ## Through Atlassian's MCP server
 
-The Rovo MCP server (`mcp/atlassian.json`, `https://mcp.atlassian.com/v2/mcp`) has JSM tools in the `read_jsm` and `write_jsm` groups. Read `references/jsm-mcp.md` for every tool, what it needs and its approval level, before the first JSM call in a session. Call `getAccessibleAtlassianResources` for the `cloudId`; if the tools don't appear, the connection may be on the old v1 endpoint or the admin hasn't granted the JSM groups. Say which, don't work around it.
+The Rovo MCP server (`atlassian`, declared by this plugin, `https://mcp.atlassian.com/v2/mcp`) has JSM tools in the `read_jsm` and `write_jsm` groups. Read `references/jsm-mcp.md` for every tool, what it needs and its approval level, before the first JSM call in a session. Call `getAccessibleAtlassianResources` for the `cloudId`; if the tools don't appear, the connection may be on the old v1 endpoint or the admin hasn't granted the JSM groups. Say which, don't work around it.
 
 The server has no tool for internal comments or queue contents. For those, use the Jira comment tool only if its schema offers an internal or visibility option; otherwise tell the user and use REST, or write the note for them to paste.
 

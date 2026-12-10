@@ -16,7 +16,7 @@ Build a Jira integration that authenticates with the right credential, finds iss
 3. **Never hard-code IDs** for custom fields, issue types or transitions. They differ per site and per project; look them up and cache them.
 4. **People are account IDs.** Set assignee and reporter with `accountId`; usernames and email lookups are not reliable in Cloud.
 5. **Text fields in v3 are ADF** (Atlassian Document Format) JSON, not plain strings or wiki markup.
-6. **From an agent, prefer Atlassian's MCP server** (`mcp/atlassian.json`) when it is configured: it handles sign-in. Read `references/atlassian-mcp.md` for every Jira tool it offers, the approval level of each, and the flows for epics, sprints and releases. The REST sections below are for code, and for anything the server doesn't do.
+6. **From an agent, prefer Atlassian's MCP server** (`atlassian`, declared by this plugin) when it is configured: it handles sign-in. Read `references/atlassian-mcp.md` for every Jira tool it offers, the approval level of each, and the flows for epics, sprints and releases. The REST sections below are for code, and for anything the server doesn't do.
 7. **Service desk requests** (customer replies, request types, SLAs, approvals, alerts) follow `jira-service-management`; a public comment there emails the customer.
 
 ## Choose the auth

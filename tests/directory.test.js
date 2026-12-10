@@ -76,6 +76,27 @@ test('each script-free skill, agent and command is in exactly one directory plug
   for (const p of plugins) for (const s of scripted) assert.ok(p.files['README.md'].includes(s), `${p.name} README names the left-out ${s}`);
 });
 
+test('plugins declare each catalogue MCP server their text points to, and never ask for a local one', () => {
+  const remote = fs.readdirSync(path.join(__dirname, '..', 'mcp')).map((f) => require(`../mcp/${f}`)).filter((s) => s.transport === 'http');
+  let declared = 0;
+  for (const p of plugins) {
+    const text = Object.values(p.files).filter((c) => typeof c === 'string').join('\n');
+    const manifest = JSON.parse(p.files['.claude-plugin/plugin.json']);
+    for (const s of remote) {
+      if (!text.includes(s.url)) continue;
+      declared++;
+      assert.deepStrictEqual((manifest.mcpServers || {})[s.name], { type: 'http', url: s.url }, `${p.name} declares the ${s.name} server its text uses`);
+    }
+    for (const [name, entry] of Object.entries(manifest.mcpServers || {})) {
+      assert.deepStrictEqual(Object.keys(entry).sort(), ['type', 'url'], `${p.name} ${name} is a plain remote entry`);
+      assert.match(entry.url, /^https:\/\//);
+    }
+    assert.doesNotMatch(text, /\bmcp\/[a-z0-9-]+\.json\b/, `${p.name} points at a repo path that isn't in the plugin`);
+    assert.doesNotMatch(text, /@azure-devops\/mcp|directory:omit/, `${p.name} sets up a local MCP server or leaks a build marker`);
+  }
+  assert.ok(declared >= 2, 'the Atlassian and Trello servers are declared somewhere');
+});
+
 test('secret-style shell variables become YOUR_ placeholders and other variables stay', () => {
   assert.strictEqual(placeholders('curl -u "$BITBUCKET_EMAIL:${BITBUCKET_API_TOKEN}" $JIRA_AUTH $API_KEY'), 'curl -u "$BITBUCKET_EMAIL:YOUR_BITBUCKET_API_TOKEN" YOUR_JIRA_AUTH YOUR_API_KEY');
   assert.strictEqual(placeholders('$LOAD_PATH $HOME $ARGUMENTS $KEYBOARD process.env.STRIPE_SECRET_KEY'), '$LOAD_PATH $HOME $ARGUMENTS $KEYBOARD process.env.STRIPE_SECRET_KEY');

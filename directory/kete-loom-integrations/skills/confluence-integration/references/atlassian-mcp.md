@@ -1,6 +1,6 @@
 # Confluence through Atlassian's MCP server
 
-Atlassian's remote MCP server (`mcp/atlassian.json`, v2) exposes Confluence as tools. Tool names and groups below are from Atlassian's supported-tools page (support.atlassian.com, Atlassian Rovo MCP server), read in December 2026. Input schemas aren't published there: read each tool's schema in the host before calling it, and never guess parameter names.
+Atlassian's remote MCP server (`atlassian`, declared by this plugin, v2) exposes Confluence as tools. Tool names and groups below are from Atlassian's supported-tools page (support.atlassian.com, Atlassian Rovo MCP server), read in December 2026. Input schemas aren't published there: read each tool's schema in the host before calling it, and never guess parameter names.
 
 ## How the server works
 

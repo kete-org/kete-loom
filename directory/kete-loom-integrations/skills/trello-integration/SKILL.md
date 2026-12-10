@@ -2,7 +2,7 @@
 name: "trello-integration"
 description: "Works with Trello boards, lists, cards, checklists, labels, comments and due dates, either through Atlassian's official Trello MCP server (OAuth sign-in, ARI ids, archive but never delete) or from code through the REST API at api.trello.com/1 with an API key and user token, covering card links found in branches and PRs, an explicit convention for epics since Trello has no parent field, cursor and per-route rate limits (300 per 10 seconds per key, 100 per token, API_TOKEN_LIMIT_EXCEEDED), and webhooks. Use when creating or moving Trello cards from an agent or script, syncing a branch or PR to its Trello card, breaking a feature into Trello cards, connecting the Trello MCP server, or fixing Trello auth and 429 problems."
 license: "MIT"
-compatibility: "Any Agent Skills host. Needs the Trello MCP server (mcp/trello.json) or network access to api.trello.com. Covers Trello only; Jira, Confluence and Bitbucket have their own skills."
+compatibility: "Any Agent Skills host. Needs the Trello MCP server (`trello`, declared by this plugin) or network access to api.trello.com. Covers Trello only; Jira, Confluence and Bitbucket have their own skills."
 ---
 
 # Trello integration
@@ -11,7 +11,7 @@ Read and change Trello boards without guessing ids, without inventing structure 
 
 ## Ground rules
 
-1. **Prefer the Trello MCP server from an agent** (`mcp/trello.json`, `https://mcp.trello.com/v1`, OAuth sign-in). It acts as the signed-in user, inside the workspaces they picked on the consent screen. Use REST only from code, or for something the server doesn't offer.
+1. **Prefer the Trello MCP server from an agent** (`trello`, declared by this plugin, `https://mcp.trello.com/v1`, OAuth sign-in). It acts as the signed-in user, inside the workspaces they picked on the consent screen. Use REST only from code, or for something the server doesn't offer.
 2. **Read the tool list; don't guess it.** The server's tools are action-dispatched (`trelloReadBoard` with `action: "get"`, `trelloWriteCard` with `action: "create"`) and the actions offered vary by server version and plan. Read `references/trello-mcp.md` for the tools known so far, then check the host's live tool schemas before each call. Unused fields are rejected.
 3. **Ids come from reads.** MCP ids are ARIs (`ari:cloud:trello::card/workspace/...`), REST ids are 24-character hex strings. Never build either by hand, and never reuse a REST id as an ARI. A card or board URL can be passed to the read tools to resolve it.
 4. **Archive, never delete.** The MCP server can't delete permanently, and from REST use `closed: true` (archive) rather than `DELETE` unless the user asks for that specific deletion and confirms it can't be undone.

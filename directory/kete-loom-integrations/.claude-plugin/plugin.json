@@ -18,5 +18,15 @@
     "kete-loom",
     "agent-skills",
     "integrations"
-  ]
+  ],
+  "mcpServers": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
+    "trello": {
+      "type": "http",
+      "url": "https://mcp.trello.com/v1"
+    }
+  }
 }
