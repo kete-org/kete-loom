@@ -76,7 +76,7 @@ test('the committed directory/ folder matches what the build produces', () => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory()) walk(path.join(dir, e.name), r);
-      else onDisk[r] = fs.readFileSync(path.join(dir, e.name), 'utf8');
+      else onDisk[r] = fs.readFileSync(path.join(dir, e.name), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts may use CRLF
     }
   };
   assert.ok(fs.existsSync(OUT_DIR), "directory/ exists (run 'npm run catalog')");

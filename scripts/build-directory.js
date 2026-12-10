@@ -46,7 +46,9 @@ function frontmatter(fields) {
   return `---\n${lines.join('\n')}\n---\n\n`;
 }
 
-const body = (item) => item.body.replace(/^\s*\n/, '');
+// Windows checkouts can have CRLF line endings; the build is byte-identical everywhere.
+const lf = (text) => text.replace(/\r\n/g, '\n');
+const body = (item) => lf(item.body).replace(/^\s*\n/, '');
 
 function skillFiles(s) {
   const files = {
@@ -65,7 +67,7 @@ function skillFiles(s) {
         if (!(rel === '' && (e.name === 'evals' || e.name === 'scripts'))) walk(path.join(dir, e.name), r);
       } else if (r !== '/SKILL.md') {
         if (!e.name.endsWith('.md')) throw new Error(`${s.dir}${r}: only Markdown can ship to the directory`);
-        files[`skills/${s.dir}${r}`] = fs.readFileSync(path.join(dir, e.name), 'utf8');
+        files[`skills/${s.dir}${r}`] = lf(fs.readFileSync(path.join(dir, e.name), 'utf8'));
       }
     }
   };
@@ -124,7 +126,7 @@ function plan() {
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(u);
   }
-  const license = fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8');
+  const license = lf(fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8'));
   const plugins = [];
   for (const g of [...groups.keys()].sort()) {
     const parts = [[]];
