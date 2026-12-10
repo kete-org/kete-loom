@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "description": "Kete Loom coding pack: language and framework patterns, reviewers and build fixers. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
-    "name": "Kete-org",
+    "name": "ketecode",
     "email": "support@ketecode.ai",
     "url": "https://ketecode.ai"
   },

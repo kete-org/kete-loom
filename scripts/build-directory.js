@@ -103,7 +103,7 @@ function manifest(name, group) {
     name,
     version: pkg.version,
     description: `Kete Loom ${group} pack: ${BLURB[group] || group}. Markdown skills, subagents and commands; no hooks or scripts.`,
-    author: { name: 'Kete-org', email: 'support@ketecode.ai', url: pkg.homepage },
+    author: { name: 'ketecode', email: 'support@ketecode.ai', url: pkg.homepage },
     homepage: pkg.homepage,
     repository: 'https://github.com/Kete-org/kete-loom',
     documentationUrl: 'https://github.com/Kete-org/kete-loom#readme',

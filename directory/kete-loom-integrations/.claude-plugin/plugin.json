@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "description": "Kete Loom integrations pack: Jira, Confluence, Trello, Bitbucket, payments and other third-party APIs. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
-    "name": "Kete-org",
+    "name": "ketecode",
     "email": "support@ketecode.ai",
     "url": "https://ketecode.ai"
   },

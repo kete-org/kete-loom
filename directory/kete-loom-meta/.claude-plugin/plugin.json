@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "description": "Kete Loom meta pack: skill authoring and working with coding agents. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
-    "name": "Kete-org",
+    "name": "ketecode",
     "email": "support@ketecode.ai",
     "url": "https://ketecode.ai"
   },

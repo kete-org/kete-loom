@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "description": "Kete Loom testing pack: test-first work, test design, end-to-end and acceptance testing. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
-    "name": "Kete-org",
+    "name": "ketecode",
     "email": "support@ketecode.ai",
     "url": "https://ketecode.ai"
   },
