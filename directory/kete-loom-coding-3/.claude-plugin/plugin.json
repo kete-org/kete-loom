@@ -9,6 +9,10 @@
   },
   "homepage": "https://ketecode.ai",
   "repository": "https://github.com/Kete-org/kete-loom",
+  "documentationUrl": "https://github.com/Kete-org/kete-loom#readme",
+  "supportUrl": "https://github.com/Kete-org/kete-loom/issues",
+  "privacyPolicyUrl": "https://ketecode.ai/privacy",
+  "termsOfServiceUrl": "https://ketecode.ai/terms",
   "license": "MIT",
   "keywords": [
     "kete-loom",

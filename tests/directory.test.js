@@ -45,6 +45,8 @@ test('every directory plugin stays inside the directory limits for unverified or
     const manifest = JSON.parse(p.files['.claude-plugin/plugin.json']);
     assert.strictEqual(manifest.name, p.name);
     assert.ok(manifest.license && manifest.version && manifest.description && manifest.author);
+    // The portal asks for these on the listing page before a submission can complete.
+    for (const k of ['privacyPolicyUrl', 'termsOfServiceUrl', 'supportUrl', 'documentationUrl']) assert.match(manifest[k] || '', /^https:\/\//, `${p.name} plugin.json has ${k}`);
   }
 });
 

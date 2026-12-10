@@ -106,6 +106,10 @@ function manifest(name, group) {
     author: { name: 'Kete-org', email: 'support@ketecode.ai', url: pkg.homepage },
     homepage: pkg.homepage,
     repository: 'https://github.com/Kete-org/kete-loom',
+    documentationUrl: 'https://github.com/Kete-org/kete-loom#readme',
+    supportUrl: 'https://github.com/Kete-org/kete-loom/issues',
+    privacyPolicyUrl: `${pkg.homepage}/privacy`,
+    termsOfServiceUrl: `${pkg.homepage}/terms`,
     license: pkg.license,
     keywords: ['kete-loom', 'agent-skills', group],
   }, null, 2) + '\n';
