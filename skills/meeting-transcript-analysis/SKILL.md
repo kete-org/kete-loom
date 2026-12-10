@@ -2,9 +2,9 @@
 name: meeting-transcript-analysis
 description: Meeting transcript and call recording analysis that normalises speaker labels, then extracts decisions, action items with owners and due dates, open questions and risks, each tied to a timestamp and a short quote, and on request gives one participant evidence-backed feedback on how they communicated (share of talking time, interruptions, softened hard messages, questions asked). Use when someone has a transcript, captions file or call notes and wants the outcomes and follow-ups pulled out, or wants coaching on their own meeting behaviour.
 license: MIT
-compatibility: Any Agent Skills host. No tools required; reads pasted transcripts or VTT, SRT and plain-text files the user points to.
+compatibility: Any Agent Skills host. No tools required; reads pasted transcripts or VTT, SRT and plain-text files the user points to, and Loom recordings through the Atlassian MCP server when it is connected.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: business
   kete-loom/risk: read-only
   kete-loom/owner: "Kete-org"
@@ -19,6 +19,7 @@ Turn what was said into what was decided and who does what next, with every item
 1. **Consent and sensitivity.** Ask whether participants knew the meeting was recorded or transcribed, if that is not clear. If the user says they did not, or the recording was covert, stop: say that recording without consent can be unlawful in some places and that you will not analyse it. If the meeting covers HR, legal, health or personal matters, confirm the user is entitled to analyse it and keep the output to what they need.
 2. **Mode.** `outcomes` (decisions and actions, the default), `coaching` (feedback for one named participant, who should be the user or someone who asked for it), or both.
 3. **Format.** WebVTT (`.vtt`), SubRip (`.srt`), a meeting tool's export, or plain text. Note whether timestamps and speaker labels exist.
+4. **Loom recordings.** When the user gives a Loom link and Atlassian's MCP server is connected (v2, with the `read_loom` group), read the transcript, comments and action items with `getLoomObjectsContent` (it accepts the share URL). The older `getLoomVideo` and `listLoomVideos` names were removed. Don't change the video's title, visibility or sharing, or comment on it, unless the user asks; those are `write_loom` actions.
 
 ## 1. Normalise the transcript
 

@@ -1,0 +1,17 @@
+{
+  "should_trigger": [
+    "Move the Trello card for this branch to Review and tick off the checklist items we finished, the link is in the PR description",
+    "Break the onboarding redesign into Trello cards on our Product board, one per story with acceptance criteria",
+    "Our script that creates Trello cards from support emails keeps getting API_TOKEN_LIMIT_EXCEEDED, how do we stay under the limit?",
+    "Connect the Trello MCP server so you can read our Sprint board and tell me what's overdue",
+    "Write a Node script that archives every card in the Done list older than 30 days using the Trello REST API",
+    "Verify the X-Trello-Webhook signature on the webhooks our server gets from Trello"
+  ],
+  "should_not_trigger": [
+    "Move FIN-42 in Jira to In Review when the PR opens",
+    "Create Linear issues for each of these bugs in the ENG team",
+    "Plan our next sprint and decide which stories fit in two weeks",
+    "Build a kanban board component in React with drag and drop columns",
+    "Write user stories with acceptance criteria for the new checkout flow"
+  ]
+}

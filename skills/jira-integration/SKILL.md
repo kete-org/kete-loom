@@ -4,7 +4,7 @@ description: Connects code to Jira Cloud through the REST API v3, from picking b
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to <site>.atlassian.net or api.atlassian.com. Covers Jira Cloud only; Jira Data Center and Server have a different API surface and auth.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/requires: "curl"
@@ -23,6 +23,7 @@ Build a Jira integration that authenticates with the right credential, finds iss
 4. **People are account IDs.** Set assignee and reporter with `accountId`; usernames and email lookups are not reliable in Cloud.
 5. **Text fields in v3 are ADF** (Atlassian Document Format) JSON, not plain strings or wiki markup.
 6. **From an agent, prefer Atlassian's MCP server** (`mcp/atlassian.json`) when it is configured: it handles sign-in. Read `references/atlassian-mcp.md` for every Jira tool it offers, the approval level of each, and the flows for epics, sprints and releases. The REST sections below are for code, and for anything the server doesn't do.
+7. **Service desk requests** (customer replies, request types, SLAs, approvals, alerts) follow `jira-service-management`; a public comment there emails the customer.
 
 ## Choose the auth
 

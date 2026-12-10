@@ -239,6 +239,18 @@
       "path": "skills/bioinformatics-workflows"
     },
     {
+      "name": "bitbucket-integration",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "requires": [
+        "git",
+        "curl"
+      ],
+      "description": "Works with Bitbucket Cloud pull requests, reviews, branches, commits, build statuses and Pipelines, through Atlassian's Rovo MCP server or the REST API 2.0 at api.bitbucket.org/2.0, covering API tokens with scopes (sent with the Atlassian account email, replacing app passwords), creating and describing PRs, inline and general comments, tasks, approve and request changes, merge strategies, reading failed pipeline step logs, values/next pagination, hourly rate limits, and Jira smart commits. Use when the repo's remote is bitbucket.org and the user wants to open, review, merge or decline a pull request, find out why a pipeline failed, rerun a pipeline, link commits to Jira issues, or script Bitbucket from code.",
+      "path": "skills/bitbucket-integration"
+    },
+    {
       "name": "blender-automation",
       "version": "0.1.0",
       "category": "coding",
@@ -1197,7 +1209,7 @@
     },
     {
       "name": "jira-integration",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "integrations",
       "risk": "network",
       "requires": [
@@ -1205,6 +1217,17 @@
       ],
       "description": "Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, creating epics with stories under them through the parent field and linking dependencies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas, plus every Jira tool on Atlassian's MCP server: sprints, releases, worklogs, comments, attachments, watchers, remote links and boards. Use when building a Jira sync, bot or importer, creating an epic and its user stories from code, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits, or driving Jira from an agent through the Atlassian MCP server.",
       "path": "skills/jira-integration"
+    },
+    {
+      "name": "jira-service-management",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "requires": [
+        "curl"
+      ],
+      "description": "Works with Jira Service Management (JSM) service desks, customer requests, request types, queues, SLAs, approvals and Operations alerts and on-call schedules, through Atlassian's Rovo MCP server or the /rest/servicedeskapi REST API, keeping internal notes separate from public replies that email the customer, filling request-type fields from metadata instead of guessing, and treating alert acknowledge, close and escalate as actions that page people. Use when triaging or answering a service desk queue, creating a request on a customer's behalf, approving or declining a JSM approval, checking SLA breaches, acknowledging or escalating an alert, finding who is on call, or building a JSM integration in code.",
+      "path": "skills/jira-service-management"
     },
     {
       "name": "jpa-hibernate",
@@ -1409,7 +1432,7 @@
     },
     {
       "name": "meeting-transcript-analysis",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "business",
       "risk": "read-only",
       "requires": [],
@@ -2371,6 +2394,17 @@
       "requires": [],
       "description": "Application code that sends one-to-one system email (sign-up confirmation, password reset, receipts, alerts) through a provider HTTP API such as Postmark, Amazon SES, Resend, Mailtrap or SendGrid, with versioned templates rendered from a typed model, sends queued and made idempotent by a stored message key, test inboxes and simulator addresses instead of real recipients, verified bounce, complaint and delivery webhooks, and a suppression check before every send. Use when wiring a provider SDK into a backend, building the email-sending service or queue worker, testing email flows without mailing real users, or handling a provider's bounce and complaint events in code.",
       "path": "skills/transactional-email"
+    },
+    {
+      "name": "trello-integration",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "requires": [
+        "curl"
+      ],
+      "description": "Works with Trello boards, lists, cards, checklists, labels, comments and due dates, either through Atlassian's official Trello MCP server (OAuth sign-in, ARI ids, archive but never delete) or from code through the REST API at api.trello.com/1 with an API key and user token, covering card links found in branches and PRs, an explicit convention for epics since Trello has no parent field, cursor and per-route rate limits (300 per 10 seconds per key, 100 per token, API_TOKEN_LIMIT_EXCEEDED), and webhooks. Use when creating or moving Trello cards from an agent or script, syncing a branch or PR to its Trello card, breaking a feature into Trello cards, connecting the Trello MCP server, or fixing Trello auth and 429 problems.",
+      "path": "skills/trello-integration"
     },
     {
       "name": "typescript-patterns",
@@ -3745,11 +3779,11 @@
     },
     {
       "name": "epic-decompose",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "docs",
       "risk": "network",
       "requires": [],
-      "description": "Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps or Linear after approval.",
+      "description": "Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps, Linear or Trello after approval.",
       "path": "commands/epic-decompose.md"
     },
     {
@@ -3836,7 +3870,7 @@
     },
     {
       "name": "issue-sync",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "devops",
       "risk": "network",
       "requires": [
@@ -4631,12 +4665,12 @@
   "mcp": [
     {
       "name": "atlassian",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "integrations",
       "risk": "network",
       "transport": "http",
       "auth": "oauth",
-      "description": "Atlassian's remote MCP server for Jira and Confluence: issues, pages and search, signed in with Atlassian OAuth.",
+      "description": "Atlassian's remote MCP server for Jira, Jira Service Management, Confluence, Bitbucket and Loom: issues, requests, pages, pull requests and search, signed in with Atlassian OAuth.",
       "homepage": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
       "path": "mcp/atlassian.json"
     },
@@ -4848,6 +4882,17 @@
       "description": "The reference Time MCP server: current time and timezone conversion.",
       "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
       "path": "mcp/time.json"
+    },
+    {
+      "name": "trello",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Atlassian's official Trello MCP server: boards, lists, cards, checklists and search, signed in with Trello OAuth. Archives but never deletes.",
+      "homepage": "https://support.atlassian.com/trello/docs/connect-trello-to-ai-assistants-with-trello-mcp/",
+      "path": "mcp/trello.json"
     },
     {
       "name": "vercel",

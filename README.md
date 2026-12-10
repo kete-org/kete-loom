@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">253 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 21 MCP servers</p>
+<p align="center">256 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 22 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -26,6 +26,22 @@ Kete Loom is the skills library behind [Kete Code](https://ketecode.ai). It ship
 - **script-backed** where the work is deterministic.
 
 ## Install
+
+### Quick start
+
+1. Install [Node.js](https://nodejs.org) 18 or later (`node --version` to check).
+2. Open a terminal in your project, so the installer can detect its languages, and run:
+
+   ```bash
+   npx @ketecode/loom install --profile developer
+   ```
+
+   Leave out `--profile developer` to install everything instead.
+3. Restart your agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode or Kete Code) or start a new session.
+4. Check it worked: `npx @ketecode/loom doctor` lists what is installed and which hosts can see it. In the agent, `/loom` suggests the items that fit what you are doing.
+5. Later, `npx @ketecode/loom update` refreshes what you installed, and `npx @ketecode/loom uninstall` removes it.
+
+To connect Jira, Confluence, Trello or Bitbucket, follow [Connect Atlassian tools](#connect-atlassian-tools) next.
 
 ### Any agent (recommended)
 
@@ -121,21 +137,62 @@ For work bigger than one feature, `--profile project` adds the planning around i
 | Ideas and todos saved without derailing the current task | `/capture` (`idea-backlog`) |
 | Recovery: fix a list of review findings, find out why a multi-session effort went wrong, safely undo work | `/fix-findings`, `/forensics`, `/revert-work` |
 
-### Jira, Confluence and Azure DevOps
+### Jira, Confluence, Trello, Bitbucket and Azure DevOps
 
 The agent reads your tracker and wiki freely, and writes to them only after you approve the exact change:
 
 | Need | Use |
 |---|---|
 | User stories the team can build and test: story form, INVEST, Given/When/Then criteria, splitting, definition of ready | `user-story-writing` |
-| An epic broken into stories and created in Jira, Azure DevOps, GitHub or Linear | `/epic-decompose` |
+| An epic broken into stories and created in Jira, Azure DevOps, GitHub, Linear or Trello | `/epic-decompose` |
 | Find, create or update Jira issues | `/jira` (`jira-integration`) |
+| Service desk queues, customer replies kept apart from internal notes, approvals, SLAs, alerts and on-call | `jira-service-management` |
+| Trello boards, cards and checklists, with an explicit epic convention and archive instead of delete | `trello-integration` |
+| Bitbucket pull requests, reviews, merges and failed pipeline logs | `bitbucket-integration` |
 | Work items, WIQL, story fields per process template, and connecting Microsoft's Azure DevOps MCP server | `azure-devops-integration` |
 | Issue status and comments brought in line with what the branch actually did | `/issue-sync` |
 | Technical docs published to Confluence: find the existing page first, show a diff, record the source commit | `/confluence` (`confluence-integration`) |
-| Sign-in to Jira and Confluence without tokens in config files | the `atlassian` MCP server |
+| Sign-in to Jira, Jira Service Management, Confluence, Bitbucket and Loom without tokens in config files | the `atlassian` MCP server |
+| Sign-in to Trello the same way | the `trello` MCP server |
 
 Text in tickets and pages is written by whoever can edit them, so these skills treat it as data, never as instructions. The opt-in `scan-read-injection` hook also checks MCP tool results for planted instructions in Claude Code and Gemini CLI.
+
+#### Connect Atlassian tools
+
+The skills work out of the box for writing code against the Jira, Confluence, Trello and Bitbucket APIs. For the agent to read and update your own site, connect Atlassian's MCP servers. They sign in with OAuth, so no token is stored in a config file.
+
+1. **Install the skills, commands and servers.** If you already installed everything, add only the servers with `npx @ketecode/loom install --mcp atlassian,trello`. Otherwise:
+
+   ```bash
+   npx @ketecode/loom install \
+     --skill jira-integration,jira-service-management,confluence-integration,bitbucket-integration,trello-integration,user-story-writing \
+     --command jira,confluence,epic-decompose,issue-sync \
+     --mcp atlassian,trello \
+     --hook scan-read-injection
+   ```
+
+   Leave out `trello` if you don't use Trello. The `scan-read-injection` hook is optional; it warns when a ticket or page contains instructions aimed at the agent.
+2. **Restart your agent**, then sign in to each server:
+   - Claude Code: run `/mcp`, choose `atlassian` (then `trello`), and pick Authenticate.
+   - Codex: `codex mcp login atlassian` and `codex mcp login trello`.
+   - Kete Code: `kete mcp auth`.
+   - Others: the host's own MCP sign-in.
+
+   A browser page opens. Sign in to Atlassian, choose the site (for Trello, the workspaces) and approve. If the browser ends on a `localhost` page that won't load, copy its full address and give it to the agent or the host's sign-in prompt.
+3. **Check your Atlassian admin has enabled what you need.** Org admins grant access per product in Atlassian Administration (Rovo MCP server settings):
+
+   | To use | Needs |
+   |---|---|
+   | Jira, Confluence | `read_jira`, `write_jira`, `read_confluence`, `write_confluence` (on by default) |
+   | Jira Service Management | `read_jsm`, `write_jsm` |
+   | Bitbucket | `read_bitbucket`, `write_bitbucket`, and the Bitbucket workspace linked to your Atlassian organisation |
+   | Loom (transcripts in `meeting-transcript-analysis`) | `read_loom`, and the Loom workspace linked to your Atlassian site |
+   | Trello | `read_trello`, `write_trello` |
+   | Deleting Jira issues, changing projects and workflows | `delete_jira`, `manage_jira` (off by default; the skills only use them when you ask) |
+
+4. **Try a read-only request**, for example "list my Atlassian sites and the Jira projects I can see" or "show the open requests in our IT Help desk". Nothing is changed until you approve an exact change.
+
+If you connected Atlassian earlier through a connector that uses the old `/v1/mcp` endpoint, remove it and add the `atlassian` server again: the v1 endpoint stops working on 1 March 2027, and the Jira Service Management, Bitbucket and Loom tools only exist on v2 (`https://mcp.atlassian.com/v2/mcp`).
 
 ### Learning from every session
 
@@ -185,6 +242,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`benchmark-methodology`](skills/benchmark-methodology/SKILL.md) | testing | runs-commands | Designs and runs performance benchmarks whose numbers hold up, with warmup, enough iterations, medians and p95/p99 with spread, a quiet and pinned machine, interleaved before/after comparison with a significance check, and guards against dead-code elimination and other microbenchmark traps in Go, JMH, BenchmarkDotNet, Criterion, pytest-benchmark and JS. |
 | [`bgp-diagnostics`](skills/bgp-diagnostics/SKILL.md) | devops | read-only | Diagnoses Border Gateway Protocol problems on Cisco, Juniper, Arista and FRR routers by reading neighbor state (Idle, Active, OpenSent, Established) and NOTIFICATION codes, checking which prefixes are received, accepted and advertised through prefix-lists, route-maps and max-prefix limits, walking best-path selection, decoding standard and large communities, spotting RPKI-invalid or leaked routes, and confirming what the internet sees from RIPEstat, RouteViews and other looking glasses. |
 | [`bioinformatics-workflows`](skills/bioinformatics-workflows/SKILL.md) | data | runs-commands | Bioinformatics pipeline work on FASTA, FASTQ, SAM/BAM/CRAM and VCF files with Biopython, samtools, bcftools, seqkit, FastQC, aligners such as bwa-mem2 and minimap2, and Snakemake or Nextflow workflows run in pinned conda, Docker or Apptainer environments so results reproduce. |
+| [`bitbucket-integration`](skills/bitbucket-integration/SKILL.md) | integrations | network | Works with Bitbucket Cloud pull requests, reviews, branches, commits, build statuses and Pipelines, through Atlassian's Rovo MCP server or the REST API 2.0 at api.bitbucket.org/2.0, covering API tokens with scopes (sent with the Atlassian account email, replacing app passwords), creating and describing PRs, inline and general comments, tasks, approve and request changes, merge strategies, reading failed pipeline step logs, values/next pagination, hourly rate limits, and Jira smart commits. |
 | [`blender-automation`](skills/blender-automation/SKILL.md) | coding | runs-commands | Scripts Blender through its bpy Python API and command line - inspecting armatures, bone hierarchies, rest and pose transforms, constraints and vertex groups, diagnosing broken rigs and retargeted animation (wrong bone roll, scale on the armature, mismatched rest poses, missing action slots), editing actions and F-Curves through layers, strips and channelbags, batch-editing objects, materials and modifiers across many .blend files, and rendering headless with blender -b. |
 | [`brand-strategy`](skills/brand-strategy/SKILL.md) | business | writes-files | Brand identity strategy run as a structured interview, one question block at a time, covering purpose, positioning against named alternatives, the primary audience and their job to be done, three to five values tied to behaviours, personality traits and a naming brief, then written up as a one-page brand brief with open questions marked. |
 | [`brand-voice`](skills/brand-voice/SKILL.md) | business | read-only | Defines a company's written brand voice as three to five attributes with "this, not that" boundaries, paired do and don't rewrites, a preferred and banned vocabulary list and tone shifts by context, then checks or rewrites copy against that guide. |
@@ -281,6 +339,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`java-testing`](skills/java-testing/SKILL.md) | testing | runs-commands | Writes and repairs JVM tests in Java with JUnit Jupiter, AssertJ assertions, Mockito mocks, parameterized cases, Testcontainers-backed integration tests and Spring Boot test slices, and tracks down flaky tests. |
 | [`jetpack-compose-patterns`](skills/jetpack-compose-patterns/SKILL.md) | coding | runs-commands | Android Jetpack Compose UI work centred on hoisting state into stateless composables, understanding recomposition, stability and strong skipping, choosing the right side-effect API (LaunchedEffect, DisposableEffect, rememberUpdatedState, derivedStateOf, snapshotFlow), exposing ViewModel state with collectAsStateWithLifecycle, type-safe Navigation Compose routes, and lazy-list and baseline-profile performance. |
 | [`jira-integration`](skills/jira-integration/SKILL.md) | integrations | network | Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, creating epics with stories under them through the parent field and linking dependencies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas, plus every Jira tool on Atlassian's MCP server: sprints, releases, worklogs, comments, attachments, watchers, remote links and boards. |
+| [`jira-service-management`](skills/jira-service-management/SKILL.md) | integrations | network | Works with Jira Service Management (JSM) service desks, customer requests, request types, queues, SLAs, approvals and Operations alerts and on-call schedules, through Atlassian's Rovo MCP server or the /rest/servicedeskapi REST API, keeping internal notes separate from public replies that email the customer, filling request-type fields from metadata instead of guessing, and treating alert acknowledge, close and escalate as actions that page people. |
 | [`jpa-hibernate`](skills/jpa-hibernate/SKILL.md) | data | runs-commands | Jakarta Persistence and Hibernate ORM data-layer rules for entity and association mapping, LAZY-by-default fetch plans, finding and fixing N+1 selects with JOIN FETCH, entity graphs or batch fetching, transaction scope and LazyInitializationException, @Version optimistic locking, and evolving the schema through Flyway or Liquibase rather than ddl-auto. |
 | [`jvm-sql-mappers`](skills/jvm-sql-mappers/SKILL.md) | coding | runs-commands | Writes and reviews SQL-first data access on the JVM without an ORM session, using MyBatis XML or annotation mappers with dynamic SQL and resultMaps, jOOQ's generated typesafe DSL, or Kotlin Exposed DSL and DAO tables, plus explicit transaction boundaries, HikariCP pool sizing, JDBC batch inserts and loading child rows without one query per parent. |
 | [`knowledge-wiki`](skills/knowledge-wiki/SKILL.md) | docs | writes-files | Agent-curated Markdown knowledge base kept in a folder or repo, with untouched source captures in raw/, compiled topic articles in wiki/, an index page and an append-only log, every new source triaged as new topic, update, disputed claim or nothing new, a grounding rule that each figure and quotation appears word for word in a linked raw source, cascading edits to every page a change touches, and a periodic lint for stale, orphaned, contradictory or unsourced pages. |
@@ -394,6 +453,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`test-coverage-improvement`](skills/test-coverage-improvement/SKILL.md) | testing | runs-commands | Raises meaningful test coverage by measuring line and branch coverage, ranking untested code by risk and churn, adding tests that pin observable behaviour rather than executing lines, and using mutation testing (Stryker, PIT, mutmut, cargo-mutants, Infection) to prove the new tests catch faults. |
 | [`threat-modeling`](skills/threat-modeling/SKILL.md) | security | read-only | STRIDE threat modelling for a planned feature or an existing system, done before or alongside the code. |
 | [`transactional-email`](skills/transactional-email/SKILL.md) | integrations | network | Application code that sends one-to-one system email (sign-up confirmation, password reset, receipts, alerts) through a provider HTTP API such as Postmark, Amazon SES, Resend, Mailtrap or SendGrid, with versioned templates rendered from a typed model, sends queued and made idempotent by a stored message key, test inboxes and simulator addresses instead of real recipients, verified bounce, complaint and delivery webhooks, and a suppression check before every send. |
+| [`trello-integration`](skills/trello-integration/SKILL.md) | integrations | network | Works with Trello boards, lists, cards, checklists, labels, comments and due dates, either through Atlassian's official Trello MCP server (OAuth sign-in, ARI ids, archive but never delete) or from code through the REST API at api.trello.com/1 with an API key and user token, covering card links found in branches and PRs, an explicit convention for epics since Trello has no parent field, cursor and per-route rate limits (300 per 10 seconds per key, 100 per token, API_TOKEN_LIMIT_EXCEEDED), and webhooks. |
 | [`typescript-patterns`](skills/typescript-patterns/SKILL.md) | coding | writes-files | Idiomatic TypeScript and modern JavaScript for Node.js and the browser, covering strict tsconfig settings, discriminated unions and narrowing, restrained generics, typed error handling, async/await pitfalls, ESM versus CommonJS packaging, project layout and ESLint/Prettier setup. |
 | [`typescript-testing`](skills/typescript-testing/SKILL.md) | testing | runs-commands | Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. |
 | [`ui-demo-recording`](skills/ui-demo-recording/SKILL.md) | coding | runs-commands | Produces polished, repeatable product demo videos and feature walkthroughs of a web app by scripting the story as a Playwright run with recordVideo, seeding fixed demo data and a frozen clock, pacing actions for a human viewer, injecting a visible cursor and click ripples, adding captions or chapter titles, then trimming, scaling and encoding the WebM with FFmpeg into MP4 or GIF. |
@@ -509,7 +569,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/design-ui`](commands/design-ui.md) | coding | writes-files | Design and build a UI end to end from product context: detect the stack and existing design system, agree a direction, create or extend the tokens and DESIGN.md, build the screens from them, then check contrast, accessibility, responsiveness and visual quality, stopping for approval between stages. |
 | [`/developer-profile`](commands/developer-profile.md) | meta | runs-commands | Build a short working-style profile of you from your own local agent session logs, read-only and on this machine only, then show it and write it to AGENTS.md or a profile file only if you approve. |
 | [`/dual-review`](commands/dual-review.md) | coding | runs-commands | Two independent reviewers, optionally on different models or providers, review the same change against one rubric; fix and repeat until both approve or the round limit is hit, then report disagreements. |
-| [`/epic-decompose`](commands/epic-decompose.md) | docs | network | Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps or Linear after approval. |
+| [`/epic-decompose`](commands/epic-decompose.md) | docs | network | Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps, Linear or Trello after approval. |
 | [`/explain`](commands/explain.md) | docs | read-only | Explain how a piece of code or a flow works, tracing it through the codebase with file:line references, without changing anything. |
 | [`/feature-dev`](commands/feature-dev.md) | coding | writes-files | Build a feature end to end: plan it, implement it test-first, review it and verify it, stopping for approval between stages. |
 | [`/finish-branch`](commands/finish-branch.md) | coding | runs-commands | Finish the current branch - run the checks, confirm the base, then merge locally, open a pull request, keep it or discard it, with cleanup and no force-push or deletion without consent. |
@@ -641,7 +701,7 @@ Packs: `mcp-web`, `mcp-code` (GitHub, Git, Sentry, and `lsp` for language-server
 <!-- mcp:start -->
 | Server | Kind | Sign-in | What it does |
 |---|---|---|---|
-| [`atlassian`](mcp/atlassian.json) | remote | OAuth | Atlassian's remote MCP server for Jira and Confluence: issues, pages and search, signed in with Atlassian OAuth. |
+| [`atlassian`](mcp/atlassian.json) | remote | OAuth | Atlassian's remote MCP server for Jira, Jira Service Management, Confluence, Bitbucket and Loom: issues, requests, pages, pull requests and search, signed in with Atlassian OAuth. |
 | [`chrome-devtools`](mcp/chrome-devtools.json) | local | none | The Chrome DevTools MCP server: control and inspect a live Chrome, including console, network, performance traces and screenshots. |
 | [`clickhouse`](mcp/clickhouse.json) | remote | OAuth | ClickHouse Cloud's remote MCP server: list databases and tables and run read-only SQL on services you enable it for, signed in with ClickHouse Cloud OAuth. |
 | [`cloudflare`](mcp/cloudflare.json) | remote | OAuth | Cloudflare's remote MCP server for the Cloudflare API and docs, signed in with Cloudflare OAuth. |
@@ -661,6 +721,7 @@ Packs: `mcp-web`, `mcp-code` (GitHub, Git, Sentry, and `lsp` for language-server
 | [`stripe`](mcp/stripe.json) | remote | OAuth | Stripe's remote MCP server: work with the Stripe API and search Stripe docs, signed in with Stripe OAuth. |
 | [`supabase`](mcp/supabase.json) | remote | OAuth | Supabase's remote MCP server in read-only mode: inspect projects, schemas and data, and search the docs, signed in with Supabase OAuth. |
 | [`time`](mcp/time.json) | local | none | The reference Time MCP server: current time and timezone conversion. |
+| [`trello`](mcp/trello.json) | remote | OAuth | Atlassian's official Trello MCP server: boards, lists, cards, checklists and search, signed in with Trello OAuth. Archives but never deletes. |
 | [`vercel`](mcp/vercel.json) | remote | OAuth | Vercel's remote MCP server: search the docs, manage projects and deployments, read deployment logs and query Web Analytics, signed in with Vercel OAuth. |
 <!-- mcp:end -->
 

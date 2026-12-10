@@ -236,11 +236,12 @@
     ]
   },
   "mcp-team": {
-    "description": "MCP pack for team tools: Linear, Notion and Atlassian (Jira and Confluence).",
+    "description": "MCP pack for team tools: Linear, Notion, Atlassian (Jira, Confluence, Bitbucket) and Trello.",
     "mcp": [
       "linear",
       "notion",
-      "atlassian"
+      "atlassian",
+      "trello"
     ]
   },
   "mcp-cloud": {

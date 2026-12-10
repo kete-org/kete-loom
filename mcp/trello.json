@@ -1,0 +1,11 @@
+{
+  "name": "trello",
+  "description": "Atlassian's official Trello MCP server: boards, lists, cards, checklists and search, signed in with Trello OAuth. Archives but never deletes.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.trello.com/v1",
+  "auth": "oauth",
+  "homepage": "https://support.atlassian.com/trello/docs/connect-trello-to-ai-assistants-with-trello-mcp/"
+}

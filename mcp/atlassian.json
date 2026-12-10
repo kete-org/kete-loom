@@ -1,7 +1,7 @@
 {
   "name": "atlassian",
-  "description": "Atlassian's remote MCP server for Jira and Confluence: issues, pages and search, signed in with Atlassian OAuth.",
-  "version": "0.1.0",
+  "description": "Atlassian's remote MCP server for Jira, Jira Service Management, Confluence, Bitbucket and Loom: issues, requests, pages, pull requests and search, signed in with Atlassian OAuth.",
+  "version": "0.2.0",
   "category": "integrations",
   "risk": "network",
   "transport": "http",

@@ -1,0 +1,17 @@
+{
+  "should_trigger": [
+    "Go through the IT Help service desk queue and tell me which requests are about to breach SLA, draft replies for the top five",
+    "Reply to the customer on HELP-1432 that the VPN fix is deployed and resolve the request",
+    "Raise a JSM request in the Facilities desk on behalf of Ama for a broken badge reader, use the right request type",
+    "Who is on call for the payments team right now and acknowledge the open checkout alert",
+    "I'm the approver on CHG-88, approve the change request in Jira Service Management",
+    "Our script posts comments to service desk requests and customers are getting emails for internal notes, fix it"
+  ],
+  "should_not_trigger": [
+    "Create a Jira epic with three stories in project FIN",
+    "Write the postmortem for last night's checkout outage",
+    "Write a runbook for restarting the billing workers",
+    "Set up PagerDuty escalation policies for our new service",
+    "Draft a reply to this angry customer email about a late refund"
+  ]
+}

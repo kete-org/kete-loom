@@ -1,0 +1,17 @@
+{
+  "should_trigger": [
+    "Open a pull request on Bitbucket from this branch into develop with the default reviewers",
+    "Why did the Bitbucket pipeline fail on PR #214? Read the failed step log and tell me the real error",
+    "Our script calls api.bitbucket.org with an app password and it stopped working, switch it to an API token",
+    "Merge PR 87 in our Bitbucket repo with squash once the checks are green",
+    "Review the diff of Bitbucket PR #52 and leave inline comments on the problems",
+    "Make our commits move the Jira ticket to Done with a smart commit from Bitbucket"
+  ],
+  "should_not_trigger": [
+    "Open a GitHub pull request for this branch with gh",
+    "Write a bitbucket-pipelines.yml from scratch for our Node app",
+    "Review this diff for correctness bugs before I commit",
+    "Rebase my feature branch onto main and fix the conflicts",
+    "Move FIN-42 to In Review in Jira"
+  ]
+}
