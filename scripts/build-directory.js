@@ -32,7 +32,7 @@ const BLURB = {
   meta: 'skill authoring and working with coding agents',
 };
 
-const ICON = path.join(REPO_ROOT, 'assets', 'brand', 'kete-logo-512.png');
+const ICON = path.join(REPO_ROOT, 'assets', 'brand', 'kete-logo-512-transparent.png');
 const q = (s) => JSON.stringify(String(s).replace(/\s+/g, ' ').trim());
 
 // Flat, quoted key: value lines only: the directory reads nested blocks such as metadata differently
