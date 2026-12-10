@@ -71,7 +71,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "release/v$VERSION"
-          git add package.json package-lock.json .claude-plugin .codex-plugin .agents/plugins gemini-extension.json catalog.json README.md
+          git add package.json package-lock.json .claude-plugin .codex-plugin .agents/plugins gemini-extension.json catalog.json README.md directory
           git commit -m "chore(release): v$VERSION"
           git push origin "release/v$VERSION"
           gh pr create --base main --head "release/v$VERSION" --title "chore(release): v$VERSION" --body "$(cat <<EOF

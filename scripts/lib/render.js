@@ -89,4 +89,4 @@ function render(item, target) {
   return table[target] ? table[target](item) : null;
 }
 
-module.exports = { TOOLS, MARKER_RE, render };
+module.exports = { TOOLS, CLAUDE_TOOLS, MARKER_RE, render };

@@ -53,7 +53,7 @@
     "eval:behavior": "node scripts/run-behavior-evals.js",
     "test": "node --test",
     "check": "npm run lint && npm test && npm run eval",
-    "catalog": "node scripts/build-catalog.js",
+    "catalog": "node scripts/build-catalog.js && node scripts/build-directory.js",
     "site": "node scripts/build-site.js",
     "prepublishOnly": "npm run check"
   },

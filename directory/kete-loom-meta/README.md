@@ -1,0 +1,11 @@
+# kete-loom-meta
+
+Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and slash commands for coding agents. This plugin holds the meta part of the library: skill authoring and working with coding agents.
+
+**Skills:** agent-plugin-authoring, autonomous-loops, context-budget, deep-research, idea-backlog, parallel-agent-orchestration, search-first, session-handoff, skill-authoring, skill-observations
+
+**Commands:** /aside, /capture, /changelog, /commit, /developer-profile, /learn, /lint-agent-config, /loom, /loop, /orchestrate, /plan-feature, /postmortem, /prd, /project-init, /resume-session, /rules-review, /save-session, /sessions, /skill-create, /skill-review
+
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, verification-loop), is installed as described at https://github.com/Kete-org/kete-loom#install.
+
+Source: https://github.com/Kete-org/kete-loom. License: MIT.

@@ -1,0 +1,18 @@
+{
+  "name": "kete-loom-coding-3",
+  "version": "0.8.0",
+  "description": "Kete Loom coding pack: language and framework patterns, reviewers and build fixers. Markdown skills, subagents and commands; no hooks or scripts.",
+  "author": {
+    "name": "Kete-org",
+    "email": "support@ketecode.ai",
+    "url": "https://ketecode.ai"
+  },
+  "homepage": "https://ketecode.ai",
+  "repository": "https://github.com/Kete-org/kete-loom",
+  "license": "MIT",
+  "keywords": [
+    "kete-loom",
+    "agent-skills",
+    "coding"
+  ]
+}

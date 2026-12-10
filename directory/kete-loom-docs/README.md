@@ -1,0 +1,13 @@
+# kete-loom-docs
+
+Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and slash commands for coding agents. This plugin holds the docs part of the library: technical writing, diagrams and documentation.
+
+**Skills:** architecture-decision-records, architecture-diagrams, code-tour, codebase-onboarding, estimation-and-scoping, fact-checking, incident-postmortem, knowledge-wiki, office-documents, prd-writing, prose-translation, runbook-writing, slide-decks, technical-writing, user-story-writing
+
+**Agents:** doc-updater
+
+**Commands:** /codemap, /epic-decompose, /explain, /onboard, /pr-describe, /update-docs
+
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, verification-loop), is installed as described at https://github.com/Kete-org/kete-loom#install.
+
+Source: https://github.com/Kete-org/kete-loom. License: MIT.

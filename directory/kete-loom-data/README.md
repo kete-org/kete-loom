@@ -1,0 +1,11 @@
+# kete-loom-data
+
+Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and slash commands for coding agents. This plugin holds the data part of the library: data pipelines, databases, analytics and ML.
+
+**Skills:** bioinformatics-workflows, clickhouse-patterns, data-analysis-notebooks, data-pipelines, database-migrations, dataset-profiling, dbt-patterns, document-processing, jpa-hibernate, literature-review, live-database-queries, metrics-dashboards, mongodb-patterns, mysql-patterns, postgres-patterns, prisma-patterns, recommender-systems, redis-patterns, scientific-simulation, unicode-text-processing, web-scraping
+
+**Agents:** database-reviewer
+
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, verification-loop), is installed as described at https://github.com/Kete-org/kete-loom#install.
+
+Source: https://github.com/Kete-org/kete-loom. License: MIT.
