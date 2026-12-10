@@ -3,9 +3,6 @@ name: "data-pipelines"
 description: "Batch data pipeline engineering for extract-load-transform jobs run by an orchestrator such as Airflow, Dagster or Prefect, built so every task is idempotent and safe to rerun for any past interval, partitioned by logical date, guarded by row-count, freshness and schema checks before data is published, tolerant of late-arriving records, and traceable through lineage. Use when building or fixing a scheduled ingestion or ETL/ELT job, writing an Airflow DAG, Dagster asset or Prefect flow, planning a backfill, or chasing duplicate or missing rows after a rerun."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the project's orchestrator CLI (airflow, dagster or prefect) and warehouse client to run anything; the design rules apply to any batch pipeline."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Batch data pipelines

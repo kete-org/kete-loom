@@ -3,9 +3,6 @@ name: "tdd-workflow"
 description: "Test-first development loop that writes a failing test, makes it pass with the smallest change, then refactors with the suite green. Use when adding a feature, fixing a reproducible bug, or refactoring code in a project that has (or should have) automated tests."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the project's test runner and git."
-metadata:
-  kete-loom/version: "0.2.0"
-  kete-loom/category: "testing"
 ---
 
 # TDD workflow

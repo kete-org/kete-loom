@@ -3,9 +3,6 @@ name: "data-analysis-notebooks"
 description: "Keeps Jupyter and other notebook analyses reproducible from a clean kernel, with a set project layout, a pinned environment, raw data treated as read-only, pandas and polars code free of chained assignment and silent dtype or join errors, honest plots, and statistics that avoid p-hacking, multiple-comparison and leakage traps, then moves code that has settled into tested modules. Use when starting or cleaning up an exploratory analysis notebook, when a notebook gives different results on rerun, when reviewing the statistics or charts in an analysis, or when turning notebook code into a script or package others can run."
 license: "MIT"
 compatibility: "Any Agent Skills host. Examples use Python with Jupyter, pandas or polars, and matplotlib; the rules carry over to R Markdown, Quarto and other notebook tools."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Data analysis notebooks

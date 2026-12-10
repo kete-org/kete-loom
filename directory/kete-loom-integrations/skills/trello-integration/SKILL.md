@@ -3,9 +3,6 @@ name: "trello-integration"
 description: "Works with Trello boards, lists, cards, checklists, labels, comments and due dates, either through Atlassian's official Trello MCP server (OAuth sign-in, ARI ids, archive but never delete) or from code through the REST API at api.trello.com/1 with an API key and user token, covering card links found in branches and PRs, an explicit convention for epics since Trello has no parent field, cursor and per-route rate limits (300 per 10 seconds per key, 100 per token, API_TOKEN_LIMIT_EXCEEDED), and webhooks. Use when creating or moving Trello cards from an agent or script, syncing a branch or PR to its Trello card, breaking a feature into Trello cards, connecting the Trello MCP server, or fixing Trello auth and 429 problems."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the Trello MCP server (mcp/trello.json) or network access to api.trello.com. Covers Trello only; Jira, Confluence and Bitbucket have their own skills."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Trello integration

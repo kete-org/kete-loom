@@ -3,9 +3,6 @@ name: "inventory-demand-planning"
 description: "Inventory and demand planning for stocked SKUs, from cleaning sales history and picking a simple forecast to sizing safety stock for a target service level, setting reorder points and order quantities from lead times, ranking items with ABC analysis, and weighing stockout cost against overstock cost, built as a spreadsheet or a small script. Use when deciding how much stock to hold or when to reorder, building a replenishment model or reorder report, or explaining why a SKU keeps running out or piling up."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works with a spreadsheet, CSV exports or a short script in the project's language; no external services."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Inventory and demand planning

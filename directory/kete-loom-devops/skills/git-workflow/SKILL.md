@@ -3,9 +3,6 @@ name: "git-workflow"
 description: "Everyday team git without an interactive editor - feature branches, choosing rebase or merge, resolving conflicts, tidying commits with fixup and autosquash, recovering lost commits through the reflog, and force-pushing with --force-with-lease so nobody's work is overwritten. Use when a branch has diverged, a rebase or merge hit conflicts, commits need squashing or rewording before review, work seems lost after a reset or bad rebase, or a rewritten branch must be pushed."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git 2.23+ (switch/restore); --force-if-includes needs 2.30+ and --update-refs needs 2.38+."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Git workflow

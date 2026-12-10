@@ -3,9 +3,6 @@ name: "production-scheduling"
 description: "Production and job-shop scheduling for factories, print shops, kitchens and other work centres, covering capacity checks, finding the bottleneck, dispatching rules such as SPT, EDD and Johnson's rule, sequence-dependent changeovers, time and WIP buffers, rescheduling after a breakdown or rush order, and when to move from heuristics to a constraint solver like OR-Tools CP-SAT. Use when building or fixing a production schedule or scheduling tool, deciding job order across machines or lines, or replanning after a disruption."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works in a spreadsheet or code; the solver path assumes Python with the ortools package, installed only if the user agrees."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Production scheduling

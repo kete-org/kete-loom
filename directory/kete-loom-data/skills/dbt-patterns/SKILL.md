@@ -3,9 +3,6 @@ name: "dbt-patterns"
 description: "dbt project conventions for analytics engineering, laying models out in staging, intermediate and marts layers, declaring sources with freshness, using ref and source instead of hard-coded tables, adding data tests, unit tests and enforced model contracts, choosing an incremental strategy, building snapshots for slowly changing history, documenting columns, and running slim CI on only the modified nodes. Use when creating or restructuring a dbt project, writing or refactoring a dbt model, an incremental model gives duplicates, adding dbt tests or snapshots, or setting up dbt CI with state:modified and defer."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs dbt Core or the dbt Fusion/Cloud CLI with the project's adapter installed. Examples assume dbt 1.8 or later."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # dbt patterns

@@ -3,9 +3,6 @@ name: "prospect-research"
 description: "B2B prospect list building and enrichment from public sources such as company websites, filings, job posts, press and public directories, with a written ideal-customer-fit scorecard, a 0-100 fit score and a cited reason per account, buying-committee roles to contact, and warm-introduction paths found in the user's own contacts and investors, while keeping to platform terms and privacy law with no scraping behind logins. Use when a founder or sales team needs a target account list researched, scored and enriched before any outreach is written, or wants to know who in their network can introduce them to a target company."
 license: "MIT"
 compatibility: "Any Agent Skills host. Web access helps for public research; the user supplies their own contact exports. Not legal advice on data protection."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Prospect research

@@ -3,9 +3,6 @@ name: "finishing-a-branch"
 description: "Closes out completed work on a feature branch - re-runs the test suite and stops if it is red, confirms the base branch, then offers exactly four outcomes (merge locally, push and open a pull request, keep the branch for later, or discard it) and carries out the one the user picks, re-testing after a local merge and cleaning up the worktree only when the work has landed or been thrown away. Use when implementation on a branch is finished and the user needs to decide how it gets integrated, or says \"wrap this branch up\"."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's test runner; opening a pull request needs the forge's CLI (gh, glab) or its web page."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Finishing a branch

@@ -3,9 +3,6 @@ name: "flutterwave-integration"
 description: "Builds and reviews Flutterwave v3 payment integrations across African markets, covering Flutterwave Standard hosted checkout, direct charges for mobile money (Ghana, Kenya M-Pesa, Uganda, Francophone) and cards, server-side verification by transaction id, verif-hash webhook checks and fulfilment that runs once per tx_ref. Use when adding Flutterwave payments to an app, handling a Flutterwave webhook or redirect, charging a mobile money wallet through Flutterwave, or debugging why a Flutterwave order was marked paid wrongly or twice."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to api.flutterwave.com. Examples are TypeScript (Node 18+); the rules apply to any backend language."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Flutterwave integration

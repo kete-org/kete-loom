@@ -3,9 +3,6 @@ name: "angular-patterns"
 description: "Modern Angular guidance for standalone components, signal state with input(), output(), model(), computed and effect, RxJS subscriptions that cannot leak, OnPush and zoneless change detection, inject()-based dependency injection, typed reactive or signal forms, and TestBed component tests. Use when writing, migrating or debugging an Angular application, such as moving NgModules to standalone, replacing decorators with signals, fixing a view that does not refresh, or stopping a subscription leak."
 license: "MIT"
 compatibility: "Any Agent Skills host. Targets Angular 17+ and notes where v20, v21 and v22 changed defaults. Needs the Angular CLI (ng) to build and test."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Angular patterns

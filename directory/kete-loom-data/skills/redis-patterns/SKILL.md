@@ -3,9 +3,6 @@ name: "redis-patterns"
 description: "Redis and Valkey design for application code, covering which data structure fits each job, key naming and TTLs, cache-aside with stampede protection, single-instance locks and their limits, Streams consumer groups versus pub/sub, and maxmemory, eviction and persistence settings. Use when adding a Redis cache, rate limiter, queue, leaderboard or lock, reviewing Redis keys and commands for memory or latency problems, or choosing eviction and AOF or RDB settings."
 license: "MIT"
 compatibility: "Any Agent Skills host. Commands are Redis protocol and work with redis-cli; examples apply to any client library. Newer commands (hash field TTLs, DELEX) need a recent server, so check the version first."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Redis patterns

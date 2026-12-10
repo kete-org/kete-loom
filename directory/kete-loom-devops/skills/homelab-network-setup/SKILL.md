@@ -3,9 +3,6 @@ name: "homelab-network-setup"
 description: "Plans and builds a self-hosted home lab network from an address and VLAN plan through inter-VLAN firewall policy, local DNS filtering with Pi-hole or AdGuard Home, WireGuard remote access, configuration backups, and exposing a few services to the internet without opening the whole LAN. Use when someone is designing or rebuilding a home or small-office network, isolating IoT or guest devices, setting up a VPN to reach home from outside, or deciding how to publish a self-hosted app safely."
 license: "MIT"
 compatibility: "Any Agent Skills host. Vendor-neutral; applies to OPNsense, pfSense, OpenWrt, MikroTik, UniFi and similar routers. WireGuard commands need wireguard-tools."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Home lab network setup

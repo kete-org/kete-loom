@@ -3,9 +3,6 @@ name: "spec-clarification"
 description: "Requirements interrogation for one already-scoped phase, feature or ticket before anyone plans it, scoring how ambiguous the goal, boundaries, constraints and acceptance checks still are, listing the gray areas, optionally switching to assumptions mode (stating what would be assumed, with file:line evidence from the codebase, for the user to correct), probing edge cases and \"must never happen\" prohibitions, and locking the answers into a SPEC.md with a short discussion log. Use when the direction is already chosen but the exact behaviour is not - \"before we plan phase 3, nail down what it must do\", \"what's unclear about this ticket\", \"list your assumptions about this change so I can correct them\" - and not for choosing between approaches."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads the codebase; writes one SPEC file and a discussion log."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Spec clarification

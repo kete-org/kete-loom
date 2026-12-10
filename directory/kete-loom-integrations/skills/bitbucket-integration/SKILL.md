@@ -3,9 +3,6 @@ name: "bitbucket-integration"
 description: "Works with Bitbucket Cloud pull requests, reviews, branches, commits, build statuses and Pipelines, through Atlassian's Rovo MCP server or the REST API 2.0 at api.bitbucket.org/2.0, covering API tokens with scopes (sent with the Atlassian account email, replacing app passwords), creating and describing PRs, inline and general comments, tasks, approve and request changes, merge strategies, reading failed pipeline step logs, values/next pagination, hourly rate limits, and Jira smart commits. Use when the repo's remote is bitbucket.org and the user wants to open, review, merge or decline a pull request, find out why a pipeline failed, rerun a pipeline, link commits to Jira issues, or script Bitbucket from code."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git, plus the Atlassian MCP server (mcp/atlassian.json, v2 endpoint) or network access to api.bitbucket.org. Covers Bitbucket Cloud only; Bitbucket Data Center has a different API."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Bitbucket Cloud integration
@@ -24,7 +21,7 @@ Do on Bitbucket what `github-api-automation` and `/pr` do on GitHub: read freely
 
 | Situation | Use |
 |---|---|
-| Script acting as you | API token with only the scopes it needs, as basic auth with your **Atlassian account email** (not the Bitbucket username): `curl -u "$BITBUCKET_EMAIL:$BITBUCKET_API_TOKEN"` |
+| Script acting as you | API token with only the scopes it needs, as basic auth with your **Atlassian account email** (not the Bitbucket username): `curl -u "$BITBUCKET_EMAIL:YOUR_BITBUCKET_API_TOKEN"` |
 | CI or a bot for one repo or workspace | Repository or workspace access token, sent as `Authorization: Bearer <token>` |
 | Git over HTTPS with a token | Username `x-bitbucket-api-token-auth` (API token) or `x-token-auth` (access token) |
 

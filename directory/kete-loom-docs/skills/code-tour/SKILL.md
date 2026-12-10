@@ -3,9 +3,6 @@ name: "code-tour"
 description: "Authors a step-by-step guided walkthrough of a codebase or a single feature as an ordered list of stops, each pinned to a file:line reference with a short explanation of what that code does and why it matters, written so a new contributor can follow it in one sitting. Use when asked to create a code walkthrough, a feature tour, a \"follow the request\" guide, or contributor-facing reading order for part of a project."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git to pin the tour to a commit."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Code tour

@@ -3,9 +3,6 @@ name: "crm-data-hygiene"
 description: "Audits and cleans CRM records in HubSpot, Salesforce or Pipedrive through their APIs - unowned and orphaned records, duplicate contacts, companies and deals with explicit match and survivor rules, unused or overlapping custom properties, broken lifecycle stages and stale pipelines - always taking a before snapshot, producing a dry-run change list for approval, executing in small rate-limited batches with a per-record log, and keeping a rollback path for every change, including merges that cannot be undone. Use when a CRM is full of duplicates or records with no owner, a sales or marketing ops person wants a data quality audit, property cleanup or bulk lifecycle fix, or before migrating or connecting a CRM to another system."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs network access to the CRM's API and a token with read scopes for the audit and write scopes only for approved changes. Examples use curl; any HTTP client works."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # CRM data hygiene

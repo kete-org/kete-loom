@@ -3,9 +3,6 @@ name: "ecommerce-analytics"
 description: "Business health review of an online shop from its order, line-item and customer exports (Shopify, WooCommerce, Amazon seller reports or a custom store database) - net revenue, orders, average order value, new versus returning customers, repeat purchase rate, monthly acquisition cohorts and RFM segments, product and channel mix, and leakage through refunds, discounts and shipping - ending in diagnosed causes and a ranked action plan. Use when a store owner or merchandiser asks how the shop is really doing, why sales or repeat customers dropped, which products and channels make money, or where discounts and returns are eating margin."
 license: "MIT"
 compatibility: "Any Agent Skills host that can run Python with pandas or the DuckDB CLI on exported CSV files."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # E-commerce analytics

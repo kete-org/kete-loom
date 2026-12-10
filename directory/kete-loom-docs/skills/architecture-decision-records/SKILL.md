@@ -3,9 +3,6 @@ name: "architecture-decision-records"
 description: "Writes and maintains Architecture Decision Records (ADRs), deciding whether a choice deserves one, filling a short template (Nygard sections plus options considered) with context, the options weighed, the decision and its consequences, numbering and storing it next to the code, and superseding old records instead of rewriting them. Use when the user wants to record or document a technical decision, start an ADR log in a repo, or update the status of an earlier decision."
 license: "MIT"
 compatibility: "Any Agent Skills host. Writes Markdown files; git is optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Architecture decision records

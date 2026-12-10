@@ -3,9 +3,6 @@ name: "codebase-onboarding"
 description: "Gets you productive in an unfamiliar repository fast by locating its entry points, building and running it locally, mapping modules and the main data flow, reading the tests as a specification, and ending with a one-page orientation note. Use when someone has just cloned or inherited a project, asks \"how does this codebase work\", \"where do I start\", or needs to understand a repo before changing it."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and whatever build tool the project uses."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Codebase onboarding

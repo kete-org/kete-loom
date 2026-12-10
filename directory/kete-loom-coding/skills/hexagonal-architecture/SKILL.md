@@ -3,9 +3,6 @@ name: "hexagonal-architecture"
 description: "Applies ports and adapters (hexagonal, clean or onion architecture) pragmatically, keeping domain rules and use cases free of framework, database and HTTP imports, pointing dependencies inward, and untangling an existing codebase one seam at a time. Use when business logic is mixed into controllers or ORM models, when a core module must be testable without a database, when deciding whether layering is worth it for a project, or when carving a use case out of legacy code."
 license: "MIT"
 compatibility: "Any Agent Skills host. Language neutral; needs the project's test command to verify each step."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Hexagonal architecture (ports and adapters)

@@ -3,9 +3,6 @@ name: "agent-harness-design"
 description: "Architecture for the loop around an LLM agent, covering which tools to give it, how to manage and compact its context window, plan-act-verify cycles, permission tiers and sandboxing, tracing and cost limits, and recovery when steps fail or the agent loops. Use when you are building or debugging the harness of a coding agent, task-automation agent or other tool-calling loop (not tuning your own session), or when the agent you built forgets earlier work, runs dangerous commands, or stops before the job is done."
 license: "MIT"
 compatibility: "Any Agent Skills host. Framework-agnostic; examples are pseudocode."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # Agent harness design

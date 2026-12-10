@@ -3,9 +3,6 @@ name: "internal-communications"
 description: "Short workplace updates that colleagues finish reading, such as weekly progress-plans-problems (3P) notes, project status reports, leadership briefs, team or company newsletters, internal FAQs and change announcements, built by collecting facts from the tracker, chat threads and docs before writing, then fitting each to a fixed, skimmable template with the ask and the bad news up top. Use when someone needs a status update, weekly report, exec summary, staff newsletter, reorg or policy-change announcement, or internal FAQ drafted for people inside their organisation."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works from pasted notes; reads trackers, chat or docs only through tools the host already has connected."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Internal communications

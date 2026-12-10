@@ -3,9 +3,6 @@ name: "browser-qa"
 description: "Exploratory, manual-style QA session on a running web app through a real browser, walking the critical user journeys, abusing forms and validation, spot-checking small screens, keyboard use and contrast, and watching the console and network panel, then filing reproducible bug reports. Use when someone wants a site or staging build clicked through and checked before a release, demo or handover, rather than automated tests written."
 license: "MIT"
 compatibility: "Any Agent Skills host with a browser-control capability (a browser automation tool or MCP server). Without one, produce the test plan and ask the user to run it."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "testing"
 ---
 
 # Browser QA pass

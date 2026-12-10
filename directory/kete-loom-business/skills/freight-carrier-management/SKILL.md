@@ -3,9 +3,6 @@ name: "freight-carrier-management"
 description: "Truckload, LTL and intermodal carrier sourcing and governance for shippers and brokers, covering FMCSA operating authority and safety record checks on SAFER and SMS, certificates of insurance and cargo cover, double-brokering and identity fraud red flags, lane rate benchmarking against spot and contract indices, carrier scorecards for on-time, tender acceptance and claims, routing-guide tendering, and contract and rate negotiation. Use when onboarding or vetting a new carrier, running a freight bid or RFP, building a routing guide or carrier scorecard, or deciding which carriers to keep, grow or drop on a lane."
 license: "MIT"
 compatibility: "Any Agent Skills host. FMCSA lookups need network access to safer.fmcsa.dot.gov and ai.fmcsa.dot.gov; rate benchmarks need the user's own index or TMS data. US-centred; other countries have their own carrier registers. Not legal or insurance advice."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Freight carrier management

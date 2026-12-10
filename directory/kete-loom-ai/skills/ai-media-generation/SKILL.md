@@ -3,9 +3,6 @@ name: "ai-media-generation"
 description: "Product features built on hosted generative image, video, speech and music models, including prompt templates with fixed parameters and seeds, long-running jobs submitted then polled or confirmed by signed webhooks, per-user quotas and cost estimates before submission, input and output moderation, C2PA content credentials and AI-generated labels, and copying results to your own storage before provider URLs expire. Use when adding text-to-image, image editing, text-to-video or text-to-speech generation to an app, wiring up a generation provider's async job API, or controlling the cost, safety and storage of generated media."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access and an API key for the chosen provider. Examples are provider-neutral; check the provider's current API reference for model names and parameters."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "ai"
 ---
 
 # AI media generation

@@ -3,9 +3,6 @@ name: "fuzz-testing"
 description: "Sets up coverage-guided fuzzing for parsers, decoders and native code: writing harnesses for libFuzzer, AFL++, cargo-fuzz, Go's built-in go test -fuzz and Python atheris, wiring the right sanitizer, seeding a corpus and dictionary, defeating coverage walls like checksums and magic bytes, then minimising and triaging crashes and wiring the fuzzer into CI or OSS-Fuzz. Use when hardening code that parses untrusted or attacker-controlled input, reproducing and shrinking a fuzzer-found crash, or adding continuous fuzzing to a build."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the toolchain for the target language (clang for libFuzzer, cargo-fuzz, Go 1.18+, or atheris) and a sanitizer-capable compiler."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Fuzz testing

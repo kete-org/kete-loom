@@ -3,9 +3,6 @@ name: "dart-testing"
 description: "Writes deterministic Dart and Flutter tests with package:test and flutter_test, fakes collaborators with mocktail, asserts on Futures and Streams with expectLater and stream matchers, controls time with fake_async, and sets up basic golden image tests. Use when adding or fixing unit, widget or golden tests in a Dart or Flutter project, mocking a repository or HTTP client with mocktail, or chasing a flaky async test that hangs, times out or passes only sometimes."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the Dart SDK (dart test) or Flutter (flutter test). mocktail and fake_async are pub packages added as dev dependencies."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Dart testing

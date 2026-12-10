@@ -3,9 +3,6 @@ name: "kotlin-testing"
 description: "Writes and repairs Kotlin tests on JUnit 5 or Kotest, with MockK for coroutine-aware mocks, kotlinx-coroutines-test for runTest, virtual time and Dispatchers.setMain, and Turbine for asserting Flow and StateFlow emissions, plus a checklist for making flaky coroutine tests deterministic. Use when adding unit tests to Kotlin or Android code, testing suspend functions or ViewModels, asserting what a Flow emits, mocking with every and coEvery, or a Kotlin test passes locally but fails or hangs intermittently in CI."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs a JDK and the project's Gradle wrapper (or Maven) to run tests."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Kotlin testing

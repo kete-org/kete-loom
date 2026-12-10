@@ -3,9 +3,6 @@ name: "github-actions-ci"
 description: "Writes, hardens and debugs GitHub Actions workflows under .github/workflows, including triggers and job structure, dependency caching, build matrices, reusable workflows and composite actions, keyless OIDC login to AWS, Google Cloud and Azure, least-privilege GITHUB_TOKEN permissions, SHA-pinned third-party actions, and diagnosing red runs from their logs. Use when creating or editing a GitHub Actions workflow YAML, speeding up a slow pipeline, removing stored cloud keys from CI, or figuring out why a GitHub Actions job failed."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reading run logs and re-running jobs needs the GitHub CLI (gh) authenticated to the repository."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # GitHub Actions CI

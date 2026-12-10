@@ -3,9 +3,6 @@ name: "node-backend-patterns"
 description: "Production rules for Node.js HTTP services written directly on Express or Fastify, without a full framework, including app/server split, schema validation of request input, centralised error middleware, graceful SIGTERM shutdown, structured pino logging, streaming with pipeline, helmet security headers, CORS and rate limiting. Use when starting or hardening an Express or Fastify service, adding request validation or an error handler, fixing dropped requests on deploy, or streaming large uploads and downloads."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node.js 18+ (prefer the current LTS) and the project's package manager."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Node backend patterns (Express and Fastify)

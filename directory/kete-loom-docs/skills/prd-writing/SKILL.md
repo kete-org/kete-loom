@@ -3,9 +3,6 @@ name: "prd-writing"
 description: "Product requirements document (PRD) drafting that starts from the user problem and the evidence for it, sets goals and explicit non-goals, describes target users and scenarios, writes numbered requirements each with testable acceptance criteria and a priority, picks success and guardrail metrics with baselines, lists open questions with owners, and plans a staged rollout. Use when a product manager or engineer needs a PRD, product spec or feature brief written, reviewed or tightened before design and engineering commit to building it."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; reads existing docs or code when the user points to them."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # PRD writing

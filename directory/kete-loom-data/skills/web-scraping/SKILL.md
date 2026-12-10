@@ -3,9 +3,6 @@ name: "web-scraping"
 description: "Responsible, reliable website scraping and crawling, checking robots.txt and the site's terms before fetching, looking for an official API or feed first, throttling requests with backoff and an identifying User-Agent, parsing static HTML with selectors versus driving a headless browser only when the page needs JavaScript, walking pagination, detecting layout changes, and storing raw responses separately from parsed records. Use when writing or fixing a scraper or crawler, extracting listings, prices or tables from web pages, a scraper suddenly returns empty fields or gets 429 or 403 responses, or deciding whether a site may be scraped at all."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs network access to the target site and the project's language runtime; examples name Python (httpx, BeautifulSoup/lxml, Playwright) and Node (fetch, cheerio, Playwright) libraries."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Web scraping

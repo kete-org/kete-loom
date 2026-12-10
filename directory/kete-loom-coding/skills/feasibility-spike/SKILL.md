@@ -3,9 +3,6 @@ name: "feasibility-spike"
 description: "Time-boxed throwaway experiments that answer \"can this actually work?\" before anyone writes a plan - each open question becomes a Given/When/Then hypothesis, gets the smallest runnable proof in an isolated spike folder or branch, and ends with a VALIDATED, INVALIDATED or PARTIAL verdict backed by recorded evidence, while the spike code itself is never merged. Use when the user is unsure whether a library, API, performance target, platform limit or integration will hold up, says \"let's spike this\" or \"prove it first\", or a plan depends on an assumption nobody has tested."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the project's language toolchain; git is used for the spike branch when available."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Feasibility spike

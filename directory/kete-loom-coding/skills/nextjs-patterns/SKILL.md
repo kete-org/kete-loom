@@ -3,9 +3,6 @@ name: "nextjs-patterns"
 description: "Next.js App Router conventions for the app/ directory - splitting Server and Client Components, async params and request APIs, fetch caching and revalidation (including Cache Components and \"use cache\"), Route Handlers, Server Actions with auth checks, the Metadata API, middleware/proxy, NEXT_PUBLIC_ environment variables and self-hosting or Vercel deployment traps. Use when adding routes, layouts or pages under app/, deciding where \"use client\" goes, fixing stale or over-cached data, writing a Server Action or route.ts, or upgrading a Next.js app across major versions."
 license: "MIT"
 compatibility: "Any Agent Skills host. Targets the Next.js App Router (15 and 16); Pages Router projects need different guidance. Needs Node.js 20.9+ for Next.js 16 and the project's package manager."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Next.js App Router patterns

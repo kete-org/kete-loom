@@ -3,9 +3,6 @@ name: "conventional-commits"
 description: "Writes and checks commit messages in the Conventional Commits 1.0.0 format - choosing the type and scope, marking breaking changes with \"!\" or a BREAKING CHANGE footer, writing a body that explains why the change was made, and adding issue footers - so changelog and semantic-version tooling can read the history. Use when composing a commit message, splitting staged work into well-labelled commits, fixing a message that commitlint rejected, or deciding whether a change counts as feat, fix or breaking."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git. Checking messages with commitlint needs Node."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Conventional Commits

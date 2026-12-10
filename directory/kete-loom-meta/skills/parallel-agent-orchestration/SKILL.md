@@ -3,9 +3,6 @@ name: "parallel-agent-orchestration"
 description: "Fans a large coding job out to several subagents at once and merges the results. Covers cutting the job into independent units with disjoint file ownership, writing a self-contained brief and return contract for each worker, isolating writers in separate git worktrees or branches, and checking every result before integrating it. Use when work splits naturally into pieces that can run side by side (many modules, many packages, a survey plus several fixes), or when the user asks to run agents in parallel or orchestrate a team of subagents."
 license: "MIT"
 compatibility: "Any Agent Skills host that can start subagents. Worktree isolation needs git 2.17 or later (for git worktree remove)."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "meta"
 ---
 
 # Parallel agent orchestration

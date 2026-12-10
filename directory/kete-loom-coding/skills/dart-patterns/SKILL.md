@@ -3,9 +3,6 @@ name: "dart-patterns"
 description: "Writes and refactors idiomatic Dart 3 code that keeps sound null safety intact, models data with records, pattern matching and sealed class hierarchies, handles async/await, Streams and isolates without leaks or dropped futures, and manages pub dependencies and analysis_options.yaml lint sets. Use when writing or restructuring plain Dart (CLI, server, package or the non-widget layers of a Flutter app), replacing nullable soup or enum switches with sealed types and patterns, or tightening analyzer rules for a Dart codebase."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the Dart SDK 3.0 or newer (or Flutter, which bundles it) to run dart analyze and dart test."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Dart patterns

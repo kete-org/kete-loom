@@ -3,9 +3,6 @@ name: "product-naming"
 description: "Name generation for products, open-source projects, packages, features and companies, working from a written naming brief through metaphor and root-word exploration to a long candidate list, screening it for sound, spelling, meaning in other languages and confusion with rivals, then running a required availability gate (domains, npm, PyPI and crates.io names, GitHub organisation, trademark registers) before presenting a ranked shortlist with reasons. Use when someone needs a name for something new, is choosing between candidate names, or wants to know whether a name is taken."
 license: "MIT"
 compatibility: "Any Agent Skills host. Availability checks need network access (web fetch or curl); whois is optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Product naming

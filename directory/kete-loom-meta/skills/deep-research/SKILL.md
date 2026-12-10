@@ -3,9 +3,6 @@ name: "deep-research"
 description: "Investigates a technical question across many sources and produces a cited report. Breaks the question into sub-questions, goes to primary sources first (official docs, specs, changelogs, source code, standards), cross-checks every load-bearing claim against a second independent source, records a citation and access date for each, flags conflicts and gaps, and ends with a fixed report format. Use when the user asks to research, compare or evaluate libraries, vendors, APIs, protocols or approaches, asks \"what is the current state of X\", or needs a decision backed by evidence rather than recall."
 license: "MIT"
 compatibility: "Any Agent Skills host with web search or web fetch. Works offline only for questions answerable from local code and docs."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "meta"
 ---
 
 # Deep research

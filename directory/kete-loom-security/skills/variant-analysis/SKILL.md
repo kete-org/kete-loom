@@ -3,9 +3,6 @@ name: "variant-analysis"
 description: "Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. Also covers running Semgrep and CodeQL scans and triaging their SARIF output. Use when a vulnerability or defect has been fixed and you need to catch the same mistake elsewhere, or to turn a one-off finding into a lasting lint rule."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs semgrep and/or the CodeQL CLI for pattern scanning; grep works as a fallback."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "security"
 ---
 
 # Variant analysis

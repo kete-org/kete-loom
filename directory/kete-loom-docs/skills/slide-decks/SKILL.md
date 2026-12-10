@@ -3,9 +3,6 @@ name: "slide-decks"
 description: "Builds presentation decks end to end - a storyline of one idea per slide with action titles, then layouts, charts and speaker notes - as reveal.js or hand-written HTML/CSS slides, or as PowerPoint files generated with python-pptx or pandoc, edited from an existing .pptx or brand template, and exported to PDF with reveal.js print-pdf, decktape or LibreOffice. Use when someone needs a talk, team update, conference or training deck made, an outline turned into slides, an existing deck converted between HTML and PowerPoint, or slides exported to a shareable PDF."
 license: "MIT"
 compatibility: "Any Agent Skills host. HTML decks need a browser and a local static server; PowerPoint output needs Python with python-pptx or pandoc; PDF export uses Chrome or Chromium, decktape (Node) or LibreOffice."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Slide decks

@@ -3,9 +3,6 @@ name: "customs-trade-compliance"
 description: "Cross-border shipping groundwork for software and operations teams, covering Harmonized System product codes, choosing and reading Incoterms 2020 rules, estimating duties, import taxes and landed cost, the data a commercial invoice needs, and screening buyers against restricted-party and sanctions lists, with a firm line on which decisions a licensed customs broker or trade lawyer must make. Use when adding international shipping to a store or ERP, building a landed-cost calculator or export documents, or deciding who pays duties and when goods need a broker."
 license: "MIT"
 compatibility: "Any Agent Skills host. Tariff and screening lookups need network access to government sites or a provider API. Not legal or customs advice."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "compliance"
 ---
 
 # Customs and trade compliance

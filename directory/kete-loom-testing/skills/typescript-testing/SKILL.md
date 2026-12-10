@@ -3,9 +3,6 @@ name: "typescript-testing"
 description: "Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. Use when writing or fixing unit and integration tests in a TS/JS codebase, mocking an import or the clock, raising coverage, or chasing a test that passes locally and fails in CI."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node.js 18+ and the project's package manager and test runner."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # TypeScript testing

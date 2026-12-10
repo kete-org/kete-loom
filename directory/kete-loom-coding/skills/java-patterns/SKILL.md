@@ -3,9 +3,6 @@ name: "java-patterns"
 description: "Idiomatic modern Java (17 and 21 LTS and later) for writing and restructuring code with records, sealed interfaces, switch pattern matching, Optional, streams, checked versus unchecked exceptions, immutable collections, virtual threads and a standard Maven or Gradle layout. Use when writing new Java classes, modernising pre-17 Java code, choosing between a record, enum or sealed hierarchy, or deciding how to run blocking work concurrently on the JVM."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs a JDK 17 or newer and the project's Maven or Gradle build."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Modern Java patterns

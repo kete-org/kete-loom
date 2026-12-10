@@ -3,9 +3,6 @@ name: "hipaa-compliance"
 description: "Engineering rules for US HIPAA work on protected health information (PHI and ePHI), covering whether HIPAA applies, Security Rule safeguards such as role-based access, audit trails, encryption and automatic logoff, business associate agreements with cloud, email, SMS and AI vendors, the minimum necessary standard, de-identification, PHI-free logging, and breach readiness, with a clear not-legal-advice line. Use when building or reviewing a health, telehealth, clinic, pharmacy or insurance system in the US, choosing a vendor that will touch patient data, or scrubbing PHI from logs and analytics."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works on any codebase; no CLI needed. Rule detail lives in references/safeguards.md and must be checked against current HHS guidance."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "compliance"
 ---
 
 # HIPAA compliance

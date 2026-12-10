@@ -3,9 +3,6 @@ name: "ml-experiment-workflow"
 description: "Plans and runs machine learning experiments so results can be trusted, from a dumb baseline and leakage-free train, validation and test splits, through tracked runs, metrics chosen to match the business goal, and ablations, to turning a notebook into a repeatable pipeline. Use when starting a new model, comparing approaches, deciding whether an improvement is real, or productionising notebook experiments."
 license: "MIT"
 compatibility: "Any Agent Skills host. Framework-agnostic (scikit-learn, PyTorch, XGBoost and others); needs Python to run experiments."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # ML experiment workflow

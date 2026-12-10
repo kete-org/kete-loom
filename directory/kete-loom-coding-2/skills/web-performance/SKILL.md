@@ -3,9 +3,6 @@ name: "web-performance"
 description: "Measures and improves page speed against Core Web Vitals (LCP, INP, CLS) using field data from CrUX or real-user monitoring and lab runs in Lighthouse and DevTools, then fixes the actual bottleneck, whether that is image and font delivery, render-blocking resources, HTTP caching, or too much JavaScript on the main thread. Use when a site or page feels slow, a Lighthouse or PageSpeed Insights score dropped, Search Console flags poor Core Web Vitals, or a bundle or asset change needs a before-and-after measurement."
 license: "MIT"
 compatibility: "Any Agent Skills host. Lab measurement needs Node and Chrome (Lighthouse CLI). Field data needs network access to PageSpeed Insights or the project's RUM tool."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Web performance

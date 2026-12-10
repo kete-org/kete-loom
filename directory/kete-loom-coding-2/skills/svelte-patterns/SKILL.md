@@ -3,9 +3,6 @@ name: "svelte-patterns"
 description: "Svelte 5 runes and SvelteKit 2 guidance for $state, $derived, $effect and $props reactivity, snippets instead of slots, universal versus server load functions, form actions with use:enhance and fail(), $lib/server and $env/static/private for server-only code, and SSR traps such as shared module state leaking between users. Use when writing or migrating Svelte components to runes, adding SvelteKit routes, loads or actions, or debugging an effect loop or a value that differs between server and browser."
 license: "MIT"
 compatibility: "Any Agent Skills host. Targets Svelte 5 and SvelteKit 2; Svelte 4 syntax is mentioned only for migration. Needs the project's package manager to run svelte-check and tests."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Svelte 5 and SvelteKit patterns

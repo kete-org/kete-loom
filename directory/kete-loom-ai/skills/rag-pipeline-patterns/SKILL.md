@@ -3,9 +3,6 @@ name: "rag-pipeline-patterns"
 description: "Retrieval-augmented generation pipeline design covering document chunking, embedding choice, hybrid keyword plus vector search with reranking, metadata and permission filters, grounded answers with citations, index freshness, and measuring retrieval quality apart from answer quality. Use when building or fixing a RAG system, a chat-over-your-docs feature, a semantic search index, or when answers cite the wrong passages or miss documents that exist."
 license: "MIT"
 compatibility: "Any Agent Skills host. Examples use SQL (Postgres with pgvector) and pseudocode; the rules apply to any vector store and model provider."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # RAG pipeline patterns

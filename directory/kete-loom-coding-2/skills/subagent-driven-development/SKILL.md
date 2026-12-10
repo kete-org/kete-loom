@@ -3,9 +3,6 @@ name: "subagent-driven-development"
 description: "Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. Every task then passes a spec-compliance check by the spec-reviewer agent and only afterwards a code-quality check by the code-reviewer agent, looping fix and re-review until both pass, with a progress ledger and a whole-branch review at the end. Falls back to inline execution on hosts without subagents. Use when a plan file exists and the user wants it executed task by task with independent review gates between tasks."
 license: "MIT"
 compatibility: "Best on hosts with subagents; has an inline fallback. Needs git and the project's test runner."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "coding"
 ---
 
 # Subagent-driven development

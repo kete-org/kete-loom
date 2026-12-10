@@ -3,9 +3,6 @@ name: "ffmpeg-media-processing"
 description: "FFmpeg and ffprobe command lines for audio and video work - transcoding with libx264, libx265, libvpx-vp9, AAC and Opus, choosing containers, stream copy versus re-encode, frame-accurate trimming, concat demuxer joins, scale and pad filters, burned-in or soft subtitles, thumbnails and contact sheets, HLS VOD ladders, NVENC, VideoToolbox, QSV and VAAPI hardware encoding, and calling ffmpeg safely from code with argument arrays. Use when writing or debugging an ffmpeg command, converting or compressing media files, cutting or joining clips, producing HLS segments, or running ffmpeg on user uploads in a backend."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs ffmpeg and ffprobe on PATH; hardware encoders need a matching GPU, driver and an ffmpeg build that includes them."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # FFmpeg media processing

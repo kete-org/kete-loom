@@ -3,9 +3,6 @@ name: "html-email-templates"
 description: "Markup for responsive HTML email that holds up in classic Outlook for Windows, Gmail and Apple Mail, authored in MJML or React Email - section and column layout on a 600px grid, table fallbacks, VML background images and font fallbacks for Outlook's Word engine, inlined CSS, staying under Gmail's roughly 102KB clipping point, dark-mode color-scheme meta and colours that survive forced inversion, accessible structure with lang, alt text and real link text, no scripts or forms, and previewing in real inboxes before anything ships. Use when designing or coding a newsletter, receipt or notification email template, converting a design into email-safe HTML, or fixing a template that breaks in Outlook, gets clipped in Gmail or looks wrong in dark mode."
 license: "MIT"
 compatibility: "Any Agent Skills host. MJML needs Node and the mjml package; React Email needs Node and the react-email package. Inbox previews need test accounts or a preview service."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # HTML email templates

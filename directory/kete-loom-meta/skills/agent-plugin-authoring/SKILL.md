@@ -3,9 +3,6 @@ name: "agent-plugin-authoring"
 description: "Packages existing skills, slash commands, subagents, hooks and MCP servers into an installable plugin for Claude Code, Codex and Gemini CLI, covering each host's manifest file and component layout, marketplace catalog entries, keeping versions in step across manifests, testing a local install before publishing, and diagnosing a plugin that installs but loads nothing. Use when bundling agent components into a plugin or extension, writing plugin.json, marketplace.json or gemini-extension.json, publishing a plugin marketplace from a repo, or fixing a plugin whose skills or commands don't show up."
 license: "MIT"
 compatibility: "Any Agent Skills host. Local install tests need the target host's CLI (claude, codex or gemini)."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Agent plugin authoring

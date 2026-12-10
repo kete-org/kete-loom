@@ -3,9 +3,6 @@ name: "go-patterns"
 description: "Idiomatic Go for writing and restructuring code, covering package layout, error wrapping with %w and errors.Is/As, small consumer-side interfaces, context.Context propagation, goroutine and channel patterns that do not leak or race, Go modules hygiene, and golangci-lint setup. Use when writing new Go code, designing a Go package or service, choosing between channels and mutexes, or asking how a Go project should be structured."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the go toolchain; golangci-lint is optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Go patterns

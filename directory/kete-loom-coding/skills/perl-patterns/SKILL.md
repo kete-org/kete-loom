@@ -3,9 +3,6 @@ name: "perl-patterns"
 description: "Modern Perl 5 conventions for writing and restructuring code - strict and warnings, lexical scope, references and nested data, Moo or Moose classes, try/catch error handling, cpanfile with cpanm or Carton, Perl::Critic policy and taint-safe system calls. Use when writing new Perl, modernising a legacy .pl or .pm script, choosing between Moo and Moose, or deciding how a Perl program should manage CPAN dependencies and shell out safely."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs perl 5.10 or newer; guidance marks what needs 5.36 or 5.40."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Modern Perl patterns

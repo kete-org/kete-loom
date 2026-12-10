@@ -3,9 +3,6 @@ name: "vue-patterns"
 description: "Vue 3 Composition API guidance for writing and fixing single-file components with script setup, covering ref versus reactive, reactivity lost by destructuring, computed and watch rules, composables with cleanup, typed defineProps, defineEmits and defineModel, Pinia stores with storeToRefs, and component tests with Vue Test Utils. Use when building or refactoring a Vue 3 component, writing a composable or Pinia store, or debugging a value that stopped updating in a Vue view."
 license: "MIT"
 compatibility: "Any Agent Skills host. Targets Vue 3.4+ with script setup and TypeScript; notes call out 3.5-only APIs. Tests assume Vitest and @vue/test-utils."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Vue 3 patterns

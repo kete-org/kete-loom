@@ -3,9 +3,6 @@ name: "evm-dapp-integration"
 description: "Connects web frontends and backends to Ethereum and EVM chains with viem (optionally wagmi) or ethers v6, covering EIP-1193 and EIP-6963 wallet discovery and connection, checking and switching chain IDs, typed contract reads, simulating before writes, token amounts kept as bigint with parseUnits and formatUnits against each token's decimals, the transaction lifecycle from signature to receipt status and confirmations, replaced or dropped transactions, event logs, and RPC rate limits and block-range caps. Use when adding a connect-wallet button, calling a deployed contract from a dapp or Node service, displaying or sending ERC-20 amounts, or debugging stuck transactions and RPC errors."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node.js 18+ and the project's package manager; examples use viem 2.x and ethers 6.x. Live calls need an RPC endpoint and network access."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # EVM dapp integration

@@ -3,9 +3,6 @@ name: "fsharp-testing"
 description: "Writes and fixes F# tests with Expecto or xUnit, FsCheck property-based tests for invariants, Unquote quotation assertions, and correct testing of task and async code without blocking. Use when adding tests to an F# project, turning example-based F# tests into properties, choosing between Expecto and xUnit for F#, or debugging flaky or hanging F# async tests."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the .NET SDK (dotnet CLI) and the project's test packages."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # F# testing

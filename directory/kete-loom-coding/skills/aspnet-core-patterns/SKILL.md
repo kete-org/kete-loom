@@ -3,9 +3,6 @@ name: "aspnet-core-patterns"
 description: "ASP.NET Core web API and app hosting decisions - choosing minimal APIs or controllers, ordering the middleware pipeline, picking singleton, scoped or transient lifetimes without captive dependencies, binding and validating settings with the options pattern, request validation, JWT or cookie authentication with policy-based authorization, RFC 7807 problem details for errors, and liveness and readiness health checks. Use when building or reviewing an ASP.NET Core service, wiring Program.cs, debugging a 401, 500 or middleware-order bug, or adding auth, validation or health endpoints to a .NET web app."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the .NET SDK (dotnet CLI). Written for .NET 8 and later; .NET 10-only features are marked."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # ASP.NET Core patterns

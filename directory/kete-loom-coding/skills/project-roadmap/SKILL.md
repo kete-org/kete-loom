@@ -3,9 +3,6 @@ name: "project-roadmap"
 description: "Keeps a multi-session project's plan in plain Markdown under .planning/ (PROJECT.md for vision and constraints, REQUIREMENTS.md with stable IDs, ROADMAP.md of milestones and phases with success criteria, STATE.md for the current position and decisions, DEFECTS.md as a ledger of known breakage), and runs its lifecycle - starting a project or milestone from questions or by ingesting existing PRDs, ADRs and plans, adding, inserting or removing phases, proving every requirement maps to a phase, closing a milestone with a summary and archive, repairing state that drifted from git, and optional parallel workstreams. Use when the user wants a roadmap or milestones set up for a project that spans many sessions, asks to add or reorder phases, to close out a milestone, or says the planning files no longer match the code."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git. State is plain Markdown, so no other tooling is required."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Project roadmap

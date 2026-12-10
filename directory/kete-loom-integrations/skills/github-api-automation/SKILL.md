@@ -3,9 +3,6 @@ name: "github-api-automation"
 description: "Scripts and services that drive GitHub through the gh CLI, the REST and GraphQL APIs or a GitHub App, covering the choice between fine-grained tokens and app installation tokens, JWT-to-installation-token exchange, Link-header and cursor pagination, primary and secondary rate limits, X-Hub-Signature-256 webhook verification, and the Actions REST endpoints for dispatching, re-running and reading workflow runs. Use when writing a bot, sync job or webhook receiver that calls the GitHub API, choosing between a PAT and a GitHub App, or debugging 403 rate-limit or signature failures from GitHub."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to api.github.com (or a GitHub Enterprise Server host). Examples use the gh CLI and plain HTTP; the rules apply to Octokit and other SDKs."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # GitHub API automation

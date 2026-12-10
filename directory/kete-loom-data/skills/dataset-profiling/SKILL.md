@@ -3,9 +3,6 @@ name: "dataset-profiling"
 description: "First-look profiling of an unfamiliar CSV, Parquet or Excel file with pandas, polars or DuckDB before any analysis is attempted - row and column counts, inferred versus intended types, missing values, cardinality, duplicate rows and keys, value distributions, outliers, candidate primary keys and strong correlations - reported as data-quality findings plus the questions to ask the data owner. Use when someone hands over a new data file or export and asks what is in it, whether it can be trusted, which column identifies a row, or what needs cleaning before modelling or reporting."
 license: "MIT"
 compatibility: "Any Agent Skills host that can run Python 3 with pandas or polars, or the DuckDB CLI. Excel files need openpyxl."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Dataset profiling

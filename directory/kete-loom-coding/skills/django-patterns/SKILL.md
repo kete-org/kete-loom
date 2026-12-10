@@ -3,9 +3,6 @@ name: "django-patterns"
 description: "Django project conventions for building and changing apps, covering app layout, ORM query efficiency with select_related and prefetch_related, safe migrations, forms and model validation, auth and permission checks, per-environment settings, Celery tasks that run after commit, and production security settings. Use when adding a Django model, view, form or Celery task, fixing slow querysets, planning a schema migration, or hardening Django settings for deployment."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Python and the project's Django manage.py. Guidance targets currently supported Django releases."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Django patterns

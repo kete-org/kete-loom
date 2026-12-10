@@ -3,9 +3,6 @@ name: "google-workspace-integration"
 description: "Calls the Google Drive v3, Docs, Sheets, Slides, Gmail, Calendar and Chat REST APIs from application code, covering the choice between user OAuth, a service account and domain-wide delegation, the narrowest scope per API (drive.file before restricted drive, gmail.send or gmail.compose rather than full mail access), files.list queries with shared-drive flags, batchUpdate requests applied in descending index order, Sheets A1 ranges with valueInputOption, Gmail drafts created by default and sent only on explicit approval, Calendar freeBusy checks and IANA time zones before inserting events, Chat messages posted as an app or as a user, and per-minute quotas handled with truncated exponential backoff on 429 and 403 rate errors. Use when code must create, read, fill or export Google Docs, Sheets, Slides or Drive files, draft, label or search Gmail messages, book Google Calendar events, post to Google Chat spaces, a service account gets 403 or storageQuotaExceeded, or a Workspace sync hits rate limits."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to googleapis.com and a Google Cloud project with the APIs enabled. Examples use the official googleapis client libraries; the rules apply to raw REST too."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "integrations"
 ---
 
 # Google Workspace integration

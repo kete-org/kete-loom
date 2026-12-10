@@ -3,9 +3,6 @@ name: "api-client-integration"
 description: "Builds a dependable client or connector for any third-party HTTP API that has no dedicated Kete Loom skill, covering API-key and OAuth 2.0 auth with single-flight token refresh, connect and read timeouts, retries with exponential backoff and jitter limited to idempotent calls or calls carrying an idempotency key, Retry-After and rate-limit headers, cursor, offset and Link-header pagination, HMAC webhook signature checks on the raw body, and recorded-response contract tests, all shaped to the integration patterns the repo already uses. Use when wiring up a new vendor or partner REST API, writing a sync job or connector against an external service, or hardening a flaky integration that times out, hits 429s or double-submits."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to the vendor; tests use the project's HTTP mocking or record/replay library."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # API client integration

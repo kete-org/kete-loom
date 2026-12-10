@@ -3,9 +3,6 @@ name: "test-case-design"
 description: "Chooses test inputs on purpose rather than by habit: equivalence partitions and boundary values, pairwise and N-wise combinatorial suites generated from a PICT model with constraints and weights, and property-based tests (Hypothesis, fast-check, proptest, jqwik) picked from a strength-ordered catalogue of roundtrip, oracle, idempotence and invariant properties while rejecting tautological and vacuous ones. Use when deciding which inputs a test suite should cover, taming a combinatorial explosion of parameters, or replacing a pile of hand-picked example tests with properties."
 license: "MIT"
 compatibility: "Any Agent Skills host. PICT generation needs the `pict` CLI; property tests need the project's property library."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Test case design

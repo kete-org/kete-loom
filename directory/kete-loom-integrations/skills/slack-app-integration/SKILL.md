@@ -3,9 +3,6 @@ name: "slack-app-integration"
 description: "Builds Slack apps on the Bolt framework (JavaScript, Python or Java), from the app manifest and minimal bot scopes through Events API subscriptions, slash commands and shortcuts acknowledged within three seconds, Block Kit messages and modals with interactive actions, and v0 HMAC request signing checks, to tiered Web API rate limits with Retry-After, Socket Mode versus HTTP endpoints, and OAuth v2 installs for distributing an app to other workspaces. Use when creating or fixing a Slack bot, slash command, modal or interactive message, choosing Slack scopes, debugging dispatch_failed or invalid signature errors, or preparing a Slack app for multi-workspace distribution."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to slack.com. Examples use Bolt for JavaScript; Bolt for Python and Java use the same concepts."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Slack app integration

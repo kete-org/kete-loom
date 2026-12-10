@@ -3,9 +3,6 @@ name: "threat-modeling"
 description: "STRIDE threat modelling for a planned feature or an existing system, done before or alongside the code. Maps the data flow, trust boundaries and assets, enumerates spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege threats per element, and ends with a ranked list of mitigations the team can turn into tickets. Use when designing a feature that touches auth, money, personal data, uploads, webhooks or third-party integrations, when someone asks what could go wrong or how this could be attacked, or before a security sign-off on an architecture."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads design docs and code only; no tools required."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "security"
 ---
 
 # Threat modelling (STRIDE)

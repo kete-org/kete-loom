@@ -3,9 +3,6 @@ name: "vendor-evaluation"
 description: "Buyer-side selection of a SaaS or software vendor - agreeing weighted must-have and scored criteria with stakeholders before any demo, checking each vendor's claims against its documentation, public status history, pricing pages, security reports and customer references, logging contradictions and unanswered questions, asking about security, data processing, lock-in and exit costs, and producing a scored comparison with a recommendation and its risks. Use when a team is choosing between software tools or platforms, writing an RFP or shortlist, sanity-checking a sales pitch, or needs a defensible record of why one vendor was picked."
 license: "MIT"
 compatibility: "Any Agent Skills host. Web access helps for checking public documentation, status pages and pricing."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Vendor evaluation

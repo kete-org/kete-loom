@@ -3,9 +3,6 @@ name: "literature-review"
 description: "Scientific literature review that plans a reproducible search across PubMed, Google Scholar and arXiv, screens papers against written inclusion and exclusion criteria, appraises study design and risk of bias, extracts effect sizes into a table, cites each claim to a DOI or PMID, and states how certain the evidence is. Use when someone needs a literature review, a background or related-work section for a paper or grant, an evidence summary on a scientific or clinical question, or a PRISMA-style record of how studies were found and screened."
 license: "MIT"
 compatibility: "Any Agent Skills host. Searching needs network access to PubMed (NCBI E-utilities), arXiv, OpenAlex, Crossref and Google Scholar; without it, work only from papers the user supplies."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "data"
 ---
 
 # Literature review

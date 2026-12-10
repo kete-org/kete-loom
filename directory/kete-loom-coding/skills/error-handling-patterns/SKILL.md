@@ -3,9 +3,6 @@ name: "error-handling-patterns"
 description: "Language-agnostic rules for designing how code fails, covering when to crash versus recover, typed and wrapped errors with context, retry with exponential backoff and jitter only for idempotent work, timeouts on every remote call, and separating what the user sees from what gets logged. Use when writing or restructuring try/catch, Result or error-return code, adding retries or timeouts to a network client, or deciding what an API should return on failure."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required beyond the project's own test runner."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Error handling patterns

@@ -3,9 +3,6 @@ name: "content-repurposing"
 description: "Breaks one finished long-form source (article, talk recording, podcast episode, webinar or report) into channel-native derivatives such as LinkedIn posts, X threads, newsletter sections, short video clip scripts and quote cards, by extracting the core claims with timestamps or paragraph references, matching each to a format, and checking every derivative against the source so nothing is exaggerated, misquoted or stripped of its caveats. Use when someone has a long piece already published or recorded and wants a set of social posts, threads, a newsletter or clips made from it, or wants derivatives checked for accuracy against the original."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the source as text (article or transcript with timestamps); clip cutting itself is done in the user's video tool."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "business"
 ---
 
 # Content repurposing

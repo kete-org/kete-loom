@@ -3,9 +3,6 @@ name: "auth-patterns"
 description: "Implementing login, sessions and access control correctly on the server - password hashing with Argon2id or bcrypt, cookie sessions versus JWT access tokens, OAuth 2.1 and OpenID Connect authorization code flow with PKCE, TOTP and passkey MFA, role- and attribute-based permission checks, safe token storage in browsers and mobile apps, and password reset and account recovery. Use when building or changing sign-up, sign-in, logout, social login or SSO, adding roles and permissions, deciding where to keep tokens, wiring up an identity provider, or designing a forgot-password flow."
 license: "MIT"
 compatibility: "Any Agent Skills host. Framework-neutral; examples name common libraries but the rules apply to any backend language."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "security"
 ---
 
 # Authentication and authorization patterns

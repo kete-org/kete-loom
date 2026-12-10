@@ -3,9 +3,6 @@ name: "decision-council"
 description: "Runs a council of independent viewpoints on one hard call, giving several role-played advisers or separate models (or providers) the same brief in isolation so none sees another's answer, then cross-examining their positions and synthesising a single recommendation that records the strongest dissent, the confidence level and what evidence would change the outcome. Use when facing an ambiguous or contested choice, a go/no-go or launch call, a build-versus-buy or vendor pick, or whenever the user asks for a second opinion, a devil's advocate, a panel or a debate before committing."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works with role-played perspectives in one session; independent subagents or a second model or provider give stronger independence where the host supports them."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # Decision council

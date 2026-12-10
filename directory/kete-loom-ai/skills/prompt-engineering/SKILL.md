@@ -3,9 +3,6 @@ name: "prompt-engineering"
 description: "Writes, diagnoses and rewrites production prompts for language models, using clear task instructions with the context the model lacks, a few well-chosen examples, an explicit output format, splitting a hard job into chained steps, and proving each revision against a fixed set of test inputs before it ships. Use when drafting a system prompt for a new feature, fixing a prompt that gives inconsistent or off-format answers, shortening a bloated prompt, or comparing two prompt versions."
 license: "MIT"
 compatibility: "Any Agent Skills host. Model- and provider-neutral."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # Prompt engineering

@@ -3,9 +3,6 @@ name: "jira-integration"
 description: "Connects code to Jira Cloud through the REST API v3, from picking basic auth with an Atlassian API token or OAuth 2.0 (3LO) with a cloudId, through enhanced JQL search on /rest/api/3/search/jql with nextPageToken paging, creating issues with Atlassian Document Format bodies, creating epics with stories under them through the parent field and linking dependencies, looking up custom field IDs and running workflow transitions, to registering webhooks and coping with 429 burst and points-based quotas, plus every Jira tool on Atlassian's MCP server: sprints, releases, worklogs, comments, attachments, watchers, remote links and boards. Use when building a Jira sync, bot or importer, creating an epic and its user stories from code, moving off the removed /rest/api/3/search endpoint, setting custom fields or transitions from code, or handling Jira webhooks and rate limits, or driving Jira from an agent through the Atlassian MCP server."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to <site>.atlassian.net or api.atlassian.com. Covers Jira Cloud only; Jira Data Center and Server have a different API surface and auth."
-metadata:
-  kete-loom/version: "0.2.1"
-  kete-loom/category: "integrations"
 ---
 
 # Jira Cloud integration

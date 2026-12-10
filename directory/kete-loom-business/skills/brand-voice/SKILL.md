@@ -3,9 +3,6 @@ name: "brand-voice"
 description: "Defines a company's written brand voice as three to five attributes with \"this, not that\" boundaries, paired do and don't rewrites, a preferred and banned vocabulary list and tone shifts by context, then checks or rewrites copy against that guide. Use when a team needs a voice and tone guide, wants marketing, product, support or social copy made consistent, or asks whether a piece of text sounds on-brand."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; reads existing copy, a website or docs the user points to."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "business"
 ---
 
 # Brand voice

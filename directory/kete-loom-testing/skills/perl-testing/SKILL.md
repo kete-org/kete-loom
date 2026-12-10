@@ -3,9 +3,6 @@ name: "perl-testing"
 description: "Perl test suites with Test::More or Test2::V0, run through prove - writing .t files, subtests, exception and warning checks, mocking with Test::MockModule or Test2::Mock, temp-file fixtures, and coverage reports from Devel::Cover. Use when adding or fixing tests for a Perl module or script, setting up a t/ directory, making a flaky prove run deterministic, or finding which Perl code paths no test exercises."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs perl and prove; coverage needs Devel::Cover from CPAN."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Perl testing

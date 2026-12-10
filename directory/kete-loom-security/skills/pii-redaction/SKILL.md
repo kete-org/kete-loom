@@ -3,9 +3,6 @@ name: "pii-redaction"
 description: "Detects and removes personal data from text, logs, CSVs and datasets on your own machine before they go to a model, vendor or support ticket, combining regular expressions with checksum validation (Luhn for card numbers, mod-97 for IBANs, country formats for national IDs) to cut false positives, pseudonymising values consistently so joins and keys still line up, writing an audit of every replacement, and re-scanning the output to prove nothing leaked. Use when you must share, paste or upload data that may contain names, emails, phone numbers, card or account numbers or other personal identifiers."
 license: "MIT"
 compatibility: "Any Agent Skills host. Runs locally; no network. Handles UTF-8 text, logs, CSV/TSV and JSON lines."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "compliance"
 ---
 
 # PII redaction

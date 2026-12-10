@@ -3,9 +3,6 @@ name: "responding-to-code-review"
 description: "Works through review comments left on your own pull request or change with technical rigour - reads every comment before touching code, restates each one, asks about unclear items first, checks each suggestion against the codebase before agreeing, pushes back with evidence when a suggestion is wrong, applies YAGNI to scope creep, fixes one item at a time with a test, and replies in the review thread itself. Use when a reviewer, teammate or bot has left feedback on your change and you must decide what to fix, what to question and how to answer."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's test runner; replying on GitHub needs the gh CLI, signed in."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Responding to code review

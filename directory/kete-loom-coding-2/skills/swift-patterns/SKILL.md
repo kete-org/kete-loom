@@ -3,9 +3,6 @@ name: "swift-patterns"
 description: "Idiomatic Swift 5.x and 6 for writing or restructuring code, covering structs and enums over classes, protocols with associated types and some/any, optional handling without force unwraps, typed and untyped throws, async/await, actors, Sendable and strict concurrency checking, plus Package.swift layout for SwiftPM. Use when writing new Swift code, choosing between a struct, class or actor, adopting async/await, migrating a module to the Swift 6 language mode, or setting up a Swift package."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs a Swift 5.9+ toolchain (swift or xcodebuild) to build and check the code. Swift 6.2 features are marked as such."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Swift patterns

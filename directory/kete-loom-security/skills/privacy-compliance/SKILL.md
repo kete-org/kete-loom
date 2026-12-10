@@ -3,9 +3,6 @@ name: "privacy-compliance"
 description: "Turns data protection law (EU/UK GDPR, Ghana Data Protection Act 2012, Nigeria Data Protection Act 2023, Kenya Data Protection Act 2019) into engineering work on personal data, covering data mapping, lawful basis and consent records, retention and deletion jobs, subject access and erasure requests, cross-border transfers to cloud vendors, and breach notice timelines. It is engineering guidance, not legal advice. Use when a feature collects or shares personal data, when adding consent banners or account deletion, when answering a data subject request, or when preparing for a privacy audit in Europe or Africa."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works on any codebase; no CLI needed. Statutory detail lives in references/jurisdictions.md and must be checked against the regulator's current text."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "compliance"
 ---
 
 # Privacy compliance

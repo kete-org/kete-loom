@@ -3,9 +3,6 @@ name: "social-media-publishing"
 description: "Posts text, images and video to X, LinkedIn, Facebook Pages and Instagram through their official APIs, covering OAuth app setup and token refresh, the scopes each platform needs, media upload flows, rate and publishing limits, queued scheduling with retries, and per-platform length and formatting rules. Use when building or fixing code that publishes or schedules social posts programmatically, a post or media upload call fails with a 401, 403 or rate-limit error, or one message must be formatted correctly for several networks."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to api.x.com, api.linkedin.com and graph.facebook.com, and developer apps the user owns on each platform. Examples are plain HTTP; the rules apply to any SDK."
-metadata:
-  kete-loom/version: "0.2.0"
-  kete-loom/category: "integrations"
 ---
 
 # Social media publishing

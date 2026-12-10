@@ -3,9 +3,6 @@ name: "meeting-transcript-analysis"
 description: "Meeting transcript and call recording analysis that normalises speaker labels, then extracts decisions, action items with owners and due dates, open questions and risks, each tied to a timestamp and a short quote, and on request gives one participant evidence-backed feedback on how they communicated (share of talking time, interruptions, softened hard messages, questions asked). Use when someone has a transcript, captions file or call notes and wants the outcomes and follow-ups pulled out, or wants coaching on their own meeting behaviour."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; reads pasted transcripts or VTT, SRT and plain-text files the user points to, and Loom recordings through the Atlassian MCP server when it is connected."
-metadata:
-  kete-loom/version: "0.2.0"
-  kete-loom/category: "business"
 ---
 
 # Meeting transcript analysis

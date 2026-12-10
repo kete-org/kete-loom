@@ -3,9 +3,6 @@ name: "network-troubleshooting"
 description: "Layer-by-layer diagnosis of network faults on Linux, macOS and Windows, working up from link and IP routing through DNS resolution, TCP/UDP port reachability and firewalls, TLS certificates and SNI, to latency, packet loss and MTU black holes, with the exact command for each check and how to read its output. Use when a host, site or service is unreachable, name resolution fails, a connection times out or is refused, a TLS handshake errors, or a link is slow or drops large transfers."
 license: "MIT"
 compatibility: "Any Agent Skills host with a shell. Uses standard OS tools (ping, ip or ifconfig, dig or nslookup, nc, curl, openssl); mtr and tcpdump are optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Network troubleshooting

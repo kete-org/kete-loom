@@ -3,9 +3,6 @@ name: "idea-backlog"
 description: "Parking lot for ideas that come up mid-task, kept as small plain Markdown files under .planning/backlog/ - quick notes, todos, backlog items and seeds, where a seed is an idea saved together with the trigger condition that will make it worth revisiting - plus a periodic review that promotes, keeps or deletes every entry and flags seeds whose trigger has now been met. Use when the user says \"note that for later\", \"add a todo\", \"park this idea\", \"remind me when we add payments\", wants to list or clean out saved ideas, or is starting a new milestone and wants to know which parked ideas are now relevant."
 license: "MIT"
 compatibility: "Any Agent Skills host. Writes plain Markdown files in the repository; git is optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Idea backlog

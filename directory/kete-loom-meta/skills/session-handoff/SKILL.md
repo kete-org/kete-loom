@@ -3,9 +3,6 @@ name: "session-handoff"
 description: "Writes a structured handoff note into the repo (goal, current state, decisions with reasons, exact next steps, open questions) so a later agent session or a teammate can pick up mid-task, and resumes work from such a note by re-checking it against the code before acting. Use when a session is ending or the context is nearly full with work unfinished, when the user says \"save where we are\" or \"pick up where we left off\", or when starting in a repo that already holds a handoff file."
 license: "MIT"
 compatibility: "Any Agent Skills host. Uses git when the repo has it."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Session handoff

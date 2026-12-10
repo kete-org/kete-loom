@@ -3,9 +3,6 @@ name: "incident-postmortem"
 description: "Blameless post-incident review writing that rebuilds a timestamped timeline from alerts, chat and deploy logs, quantifies customer and business impact, separates the trigger from root causes and contributing factors, records what went well and where the team got lucky, and turns findings into a short list of owned, dated action items with a follow-up review. Use when an outage, data loss, security event or near miss is over and someone needs the postmortem, incident report or retrospective written, reviewed or its action items tracked."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads logs, chat exports or git history when the user provides them; git optional."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Incident postmortem

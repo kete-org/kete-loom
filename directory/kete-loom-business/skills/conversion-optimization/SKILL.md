@@ -3,9 +3,6 @@ name: "conversion-optimization"
 description: "Conversion rate optimisation for landing pages, sign-up and checkout funnels - finding the leaking funnel step from analytics, auditing message match between ad or email and page, friction in forms and pricing pages, trust and clarity problems, then turning fixes into A/B tests with one pre-registered primary metric, guardrail metrics, a sample size and run length computed before launch, a sample-ratio check, and no peeking or stopping early on a lucky day. Use when sign-ups, trials or purchases are lower than expected, a landing or pricing page needs a conversion review, someone wants to A/B test a page change, or needs to read an experiment result honestly."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works from page URLs or source code, screenshots and analytics exports the user provides; running experiments needs the team's own testing or feature-flag tool."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Conversion optimisation

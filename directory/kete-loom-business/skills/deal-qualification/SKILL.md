@@ -3,9 +3,6 @@ name: "deal-qualification"
 description: "Seller-side qualification and coaching of B2B opportunities already in the pipeline, using MEDDICC or BANT evidence - quantified pain and metrics, the economic buyer, decision criteria and decision process, paper process, a tested champion, competition, and a dated mutual next step - scoring each element by the evidence behind it, raising risk flags, and running a deal review that separates what the buyer has said or done from what the rep hopes. Use when a sales rep, founder or manager wants to know whether a deal is real, prepare a pipeline or forecast review, decide whether to keep pursuing an opportunity, or plan the next call to close evidence gaps."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works from call notes, emails, CRM opportunity records or transcripts the user provides."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Deal qualification

@@ -3,9 +3,6 @@ name: "git-worktrees"
 description: "Sets up an isolated git worktree for a feature or an implementation plan - detects whether the session is already in one, picks the worktree folder by the project's convention, confirms a project-local folder is git-ignored, creates the branch and worktree, installs dependencies from the lockfile, runs a baseline test pass so pre-existing failures are known, and later removes and prunes it. Use when starting work that should not disturb the current checkout, running several branches side by side, or handing a plan to an agent that needs its own workspace."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git 2.31+ (rev-parse --path-format) and the project's package manager and test runner."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Git worktrees

@@ -3,9 +3,6 @@ name: "prisma-patterns"
 description: "Prisma ORM practice for TypeScript backends, detecting whether the project is on Prisma 6, 7 or the Prisma 8 contract-based release, then covering schema modelling, the migrate dev versus deploy workflow, include and select to kill N+1 queries, sequential and interactive transactions, pool sizing behind serverless functions and PgBouncer, and injection-safe raw SQL. Use when editing schema.prisma or a Prisma contract, creating or deploying Prisma migrations, debugging slow Prisma queries or connection pool timeouts, or writing $queryRaw."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node and the project's package manager to run the Prisma CLI. Prisma 7 needs Node 20.19 or later and a driver adapter; Prisma 8 differs a lot, see the reference file."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Prisma patterns

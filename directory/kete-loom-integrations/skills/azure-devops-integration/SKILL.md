@@ -3,9 +3,6 @@ name: "azure-devops-integration"
 description: "Drives Azure DevOps Services (dev.azure.com) from scripts and services through its REST API and the az devops CLI extension - Boards work items queried with WIQL and fetched in batches of 200, created and updated with JSON Patch, Azure Repos branches and pull requests with reviewers, votes and linked work items, Azure Pipelines runs, logs and artifacts - choosing Microsoft Entra ID tokens, managed identities or service principals over personal access tokens, pinning api-version, and handling continuation tokens, the 20,000-result WIQL limit and TSTU-based throttling. Use when automating Azure Boards, Azure Repos or Azure Pipelines, writing a WIQL query, triggering or reading a pipeline run from code, or fixing 401, 203 or 429 responses from the Azure DevOps API."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs network access to dev.azure.com, and the Azure CLI with the azure-devops extension for CLI use. Azure DevOps Server (on-premises) has the same API shapes under its own collection URL but supports different api-versions and auth."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "integrations"
 ---
 
 # Azure DevOps integration

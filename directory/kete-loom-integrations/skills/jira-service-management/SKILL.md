@@ -3,9 +3,6 @@ name: "jira-service-management"
 description: "Works with Jira Service Management (JSM) service desks, customer requests, request types, queues, SLAs, approvals and Operations alerts and on-call schedules, through Atlassian's Rovo MCP server or the /rest/servicedeskapi REST API, keeping internal notes separate from public replies that email the customer, filling request-type fields from metadata instead of guessing, and treating alert acknowledge, close and escalate as actions that page people. Use when triaging or answering a service desk queue, creating a request on a customer's behalf, approving or declining a JSM approval, checking SLA breaches, acknowledging or escalating an alert, finding who is on call, or building a JSM integration in code."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the Atlassian MCP server (mcp/atlassian.json, v2 endpoint) or network access to <site>.atlassian.net. Covers Jira Service Management Cloud only."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Jira Service Management

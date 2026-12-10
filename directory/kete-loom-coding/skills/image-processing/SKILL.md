@@ -3,9 +3,6 @@ name: "image-processing"
 description: "Local raster image work with ImageMagick, libvips or sharp, and Pillow - resizing, cropping and format conversion with EXIF orientation applied first, compressing for the web as AVIF, WebP or optimised JPEG and PNG with responsive srcset widths, sharpening and tidying screenshots, stripping EXIF and GPS metadata before publishing, batch jobs that never overwrite originals, and local background removal, each followed by a before-and-after check of size, dimensions and visible quality. Use when someone needs images shrunk or converted for a website, a folder of photos resized or renamed in bulk, screenshots cleaned up for docs, location data removed from photos, or a product photo cut out from its background without an online service."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs at least one of ImageMagick 7 (magick), libvips (vips, vipsthumbnail) or Node with sharp, or Python with Pillow; exiftool for metadata; rembg (Python) for background removal."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Image processing

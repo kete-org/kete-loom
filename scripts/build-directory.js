@@ -15,8 +15,8 @@ const pkg = require('../package.json');
 
 const OUT_DIR = path.join(REPO_ROOT, 'directory');
 const LIMITS = { bytes: 500 * 1024, files: 512 };
-// Room for README.md, plugin.json and LICENSE, which are written after the items are packed.
-const RESERVE = { bytes: 24 * 1024, files: 3 };
+// Room for README.md, plugin.json, LICENSE and the icon, which are written after the items are packed.
+const RESERVE = { bytes: 24 * 1024, files: 4 };
 // Small categories that read naturally together share a plugin.
 const GROUP = { compliance: 'security' };
 const BLURB = {
@@ -32,19 +32,20 @@ const BLURB = {
   meta: 'skill authoring and working with coding agents',
 };
 
+const ICON = path.join(REPO_ROOT, 'assets', 'brand', 'kete-logo-512.png');
 const q = (s) => JSON.stringify(String(s).replace(/\s+/g, ' ').trim());
 
+// Flat, quoted key: value lines only: the directory reads nested blocks such as metadata differently
+// from Claude Code, so version and category stay out of the directory copies.
 function frontmatter(fields) {
-  const lines = [];
-  for (const [k, v] of Object.entries(fields)) {
-    if (v === undefined || v === null || v === '') continue;
-    if (typeof v === 'object') {
-      lines.push(`${k}:`);
-      for (const [k2, v2] of Object.entries(v)) if (v2 !== undefined) lines.push(`  ${k2}: ${q(v2)}`);
-    } else lines.push(`${k}: ${q(v)}`);
-  }
+  const lines = Object.entries(fields).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${k}: ${q(v)}`);
   return `---\n${lines.join('\n')}\n---\n\n`;
 }
+
+// The directory refuses examples that read a secret from the user's shell ($JIRA_API_TOKEN) and suggests a
+// fake value instead. process.env in code examples stays: it is the right pattern for the reader's own code.
+const SECRET_NAME = /(^|_)(TOKEN|KEY|SECRET|PASSWORD|AUTH|PAT|CREDENTIALS?)(_|$)/;
+const placeholders = (text) => text.replace(/\$\{?([A-Z][A-Z0-9_]*)\}?/g, (m, name) => (SECRET_NAME.test(name) ? `YOUR_${name}` : m));
 
 // Windows checkouts can have CRLF line endings; the build is byte-identical everywhere.
 const lf = (text) => text.replace(/\r\n/g, '\n');
@@ -57,7 +58,6 @@ function skillFiles(s) {
       description: s.description,
       license: s.data.license,
       compatibility: s.data.compatibility,
-      metadata: { 'kete-loom/version': s.version, 'kete-loom/category': s.category },
     }) + body(s),
   };
   const walk = (dir, rel) => {
@@ -80,7 +80,8 @@ const agentFiles = (a) => ({
 });
 const commandFiles = (c) => ({ [`commands/${c.dir}.md`]: frontmatter({ description: c.description, 'argument-hint': c.argumentHint }) + body(c) });
 
-const size = (files) => Object.values(files).reduce((n, c) => n + Buffer.byteLength(c), 0);
+// Images don't count towards the directory's 500 KiB text limit.
+const size = (files) => Object.values(files).filter((c) => typeof c === 'string').reduce((n, c) => n + Buffer.byteLength(c), 0);
 
 function readme(name, group, items, scripted) {
   const list = (kind, title) => {
@@ -127,6 +128,7 @@ function plan() {
     groups.get(g).push(u);
   }
   const license = lf(fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8'));
+  const icon = fs.readFileSync(ICON);
   const plugins = [];
   for (const g of [...groups.keys()].sort()) {
     const parts = [[]];
@@ -141,9 +143,12 @@ function plan() {
       const name = `kete-loom-${g}${i ? `-${i + 1}` : ''}`;
       const items = part.map((u) => u.item);
       const files = Object.assign({}, ...part.map((u) => u.files));
+      for (const rel of Object.keys(files)) files[rel] = placeholders(files[rel]);
       files['README.md'] = readme(name, g, items, scripted);
       files['.claude-plugin/plugin.json'] = manifest(name, g);
       files.LICENSE = license;
+      // The portal takes the listing icon only the first time a plugin is saved, so it must be here from the start.
+      files['.claude-plugin/icon.png'] = icon;
       if (size(files) > LIMITS.bytes || Object.keys(files).length > LIMITS.files) throw new Error(`${name} is over the directory limits`);
       plugins.push({ name, group: g, items, files });
     });
@@ -168,4 +173,4 @@ if (require.main === module) {
   for (const p of plugins) console.log(`directory/${p.name}  ${Object.keys(p.files).length} files, ${Math.round(size(p.files) / 1024)} KiB`);
 }
 
-module.exports = { plan, write, LIMITS, OUT_DIR };
+module.exports = { plan, write, placeholders, LIMITS, OUT_DIR };

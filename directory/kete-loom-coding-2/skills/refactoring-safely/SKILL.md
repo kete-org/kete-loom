@@ -3,9 +3,6 @@ name: "refactoring-safely"
 description: "Step-by-step method for restructuring code while proving its observable behaviour stays identical, by pinning current output with characterisation tests, making one small reversible move at a time, preferring automated IDE-style transformations, and using a strangler fig to replace large legacy modules incrementally. Use when renaming, extracting, moving or splitting code, untangling a legacy module, or planning a rewrite that must not break existing users."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's test runner."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Refactoring safely

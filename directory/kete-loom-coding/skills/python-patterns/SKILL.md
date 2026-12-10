@@ -3,9 +3,6 @@ name: "python-patterns"
 description: "Idiomatic modern Python 3 for writing and restructuring application code, covering type hints, dataclasses versus pydantic at trust boundaries, exception design, context managers, pyproject.toml packaging with uv, poetry or pip, ruff and mypy/pyright setup, and asyncio pitfalls. Use when writing new Python modules, modernising an older codebase, choosing how to model data or errors, or setting up a Python project's tooling."
 license: "MIT"
 compatibility: "Any Agent Skills host. Targets CPython 3.10+; notes call out 3.11 and 3.12 features. Needs python and one of uv, poetry or pip."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Python patterns

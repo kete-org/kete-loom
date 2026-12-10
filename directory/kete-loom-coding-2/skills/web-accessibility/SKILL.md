@@ -3,9 +3,6 @@ name: "web-accessibility"
 description: "Builds and fixes web UI so it meets WCAG 2.2 Level AA, starting from semantic HTML and adding keyboard support, focus management, labelled forms with announced errors, sufficient colour contrast and ARIA only where native elements fall short, then checks the result with axe and a screen reader. Use when writing or changing components, forms, dialogs, menus or pages that people must be able to use with a keyboard, screen reader, zoom or voice control."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works on any HTML-producing stack (plain HTML, React, Vue, Svelte, Angular, server templates). Automated checks need Node and a browser."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Web accessibility (WCAG 2.2 AA)

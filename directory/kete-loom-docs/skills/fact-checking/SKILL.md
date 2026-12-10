@@ -3,9 +3,6 @@ name: "fact-checking"
 description: "Claim-by-claim verification of an existing article, video transcript, slide deck, press release or the user's own draft, pulling out every checkable statement, ranking them by how much the piece depends on each, testing them against independent sources, and grading each on a fixed verdict scale with the arithmetic shown and the strongest reading tried before anything is called false. Use when someone asks whether a piece of content is accurate, wants a draft checked before publishing, or doubts a specific statistic, quote or claim."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs web search or fetch to reach sources; without it, the skill reports which claims could not be checked."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Fact-checking

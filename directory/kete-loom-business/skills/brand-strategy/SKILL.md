@@ -3,9 +3,6 @@ name: "brand-strategy"
 description: "Brand identity strategy run as a structured interview, one question block at a time, covering purpose, positioning against named alternatives, the primary audience and their job to be done, three to five values tied to behaviours, personality traits and a naming brief, then written up as a one-page brand brief with open questions marked. Use when a founder or team is starting or rebranding a company or product and needs its positioning, audience, values and personality decided before voice guides, names, logos or campaigns are made."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools needed beyond reading what the user shares and writing the brief."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Brand strategy

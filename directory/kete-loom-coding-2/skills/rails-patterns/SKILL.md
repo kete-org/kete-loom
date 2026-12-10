@@ -3,9 +3,6 @@ name: "rails-patterns"
 description: "Ruby on Rails application work that follows the framework's conventions - fat-enough models and thin controllers, Active Record queries without N+1 (includes, preload, strict_loading), strong parameters with params.expect or require/permit, Active Job enqueued after commit, zero-downtime migrations, encrypted credentials, Turbo Frames and Streams, and Rails tests for models, requests, jobs and system flows. Use when building or reviewing a Rails app, fixing slow Active Record pages, writing a migration for a busy table, adding a background job or Hotwire form, or storing secrets in Rails credentials."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Ruby, Bundler and the project's bin/rails. Written for Rails 7.1 and later; Rails 8 specifics are marked."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Rails patterns

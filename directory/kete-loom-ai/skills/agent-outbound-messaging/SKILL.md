@@ -3,9 +3,6 @@ name: "agent-outbound-messaging"
 description: "Send policy for AI agents that write to people over email, Slack, Teams, SMS, issue trackers or social channels, sorting every message by audience (internal, external, public) before it is written, gating @-mentions, @channel and @here broadcasts and mass sends, requiring a draft-then-approve step for anything leaving the organisation, stripping internal context, secrets and other people's personal data, and keeping an audit log of what was sent, to whom and who approved it. Use when building or configuring an agent that posts, replies or notifies on someone's behalf, or when an agent is about to send a message and needs rules for what it may send without a human."
 license: "MIT"
 compatibility: "Any Agent Skills host. Applies to any messaging integration; the agent needs a way to save drafts instead of sending."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # Agent outbound messaging

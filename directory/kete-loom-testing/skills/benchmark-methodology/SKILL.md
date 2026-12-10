@@ -3,9 +3,6 @@ name: "benchmark-methodology"
 description: "Designs and runs performance benchmarks whose numbers hold up, with warmup, enough iterations, medians and p95/p99 with spread, a quiet and pinned machine, interleaved before/after comparison with a significance check, and guards against dead-code elimination and other microbenchmark traps in Go, JMH, BenchmarkDotNet, Criterion, pytest-benchmark and JS. Use when measuring whether a change made code faster or slower, writing a microbenchmark, or judging a performance claim."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the project's language toolchain; hyperfine is optional for command-level timing."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Benchmark methodology

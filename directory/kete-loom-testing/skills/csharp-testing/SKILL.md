@@ -3,9 +3,6 @@ name: "csharp-testing"
 description: "Writes and fixes .NET tests in C# with xUnit (or the NUnit or MSTest framework already in the repo), FluentAssertions or built-in asserts, Moq or NSubstitute test doubles, WebApplicationFactory in-memory API tests and Testcontainers-backed database tests, all run through dotnet test. Use when adding unit or integration tests to a C# project, setting up a new .NET test project, mocking a dependency, or debugging a flaky or failing dotnet test run."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the .NET 8+ SDK. Testcontainers tests also need a running Docker-compatible engine."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # C# testing

@@ -3,9 +3,6 @@ name: "pci-dss-scope"
 description: "Shrinks PCI DSS scope by keeping cardholder data off your own systems, using processor-hosted payment pages, redirects or iframe hosted fields, provider tokens instead of card numbers, strict rules on what never to log or store (full PAN, CVV, track data, PIN), and a high-level guide to which self-assessment questionnaire (SAQ A, A-EP, D and others) the design points to, with a clear not-legal-advice and not-QSA line. Use when designing card checkout, deciding between hosted fields and a custom card form, finding card numbers in logs or databases, or estimating PCI effort for a merchant."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works with any card processor (Stripe, Adyen, Paystack, Flutterwave, Braintree and others). Standard detail lives in references/saq-and-data.md and must be checked against the PCI SSC document library."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "compliance"
 ---
 
 # PCI DSS scope

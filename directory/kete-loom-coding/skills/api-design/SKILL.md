@@ -3,9 +3,6 @@ name: "api-design"
 description: "HTTP API contract design covering resource modelling, REST versus RPC-style endpoints, status codes and RFC 9457 problem details, cursor pagination, filtering, versioning and deprecation headers, Idempotency-Key retries, OpenAPI-first contracts, and when GraphQL is worth it. Use when designing a new HTTP or GraphQL API, adding endpoints to an existing one, reviewing an API contract or OpenAPI file before it ships, or planning a breaking change."
 license: "MIT"
 compatibility: "Any Agent Skills host. Language and framework neutral; examples are HTTP and OpenAPI YAML."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "coding"
 ---
 
 # API design

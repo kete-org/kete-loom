@@ -3,9 +3,6 @@ name: "product-discovery"
 description: "Product discovery work that happens before anyone writes a PRD - drafting customer interview guides built on past behaviour rather than opinions, synthesising interview notes into evidenced opportunities, mapping an opportunity solution tree from one outcome, naming and testing the riskiest assumption first, and ranking ideas with RICE, ICE or cost of delay with every score's inputs and source written down. Use when a team is unsure which customer problem to solve next, needs an interview script or a synthesis of user calls, wants an opportunity tree or assumption test, or must prioritise a backlog of ideas in a way others can check."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works on notes, transcripts and spreadsheets the user provides; no network or CLI needed."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Product discovery

@@ -3,9 +3,6 @@ name: "systematic-debugging"
 description: "Root-cause investigation for any bug, failing test, crash or surprising behaviour, done before a single fix is proposed. Reproduces the problem reliably, reads the whole error, checks what changed recently, traces the bad value backwards through the call chain to where it was born, tests one hypothesis at a time with the smallest experiment, instruments component boundaries, bisects polluting tests and git history, swaps sleeps for condition waits in flaky async tests, then fixes at the source with a regression test and guards on every layer the bad data crossed. Use when something is broken or behaving unexpectedly and the cause is not yet proven, especially after a quick fix has already failed."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's test runner."
-metadata:
-  kete-loom/version: "0.1.2"
-  kete-loom/category: "coding"
 ---
 
 # Systematic debugging

@@ -3,9 +3,6 @@ name: "e2e-testing-playwright"
 description: "Writes and maintains Playwright Test end-to-end suites for web apps, using role-based locators, web-first assertions that auto-wait, saved storageState for login, page.route network mocks, isolated per-test data, traces for flaky runs and a sharded CI job. Use when adding or fixing browser end-to-end tests with Playwright, setting up playwright.config, or making an existing Playwright suite reliable in CI."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node 18+ and the project's package manager; browsers install with npx playwright install."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # End-to-end testing with Playwright

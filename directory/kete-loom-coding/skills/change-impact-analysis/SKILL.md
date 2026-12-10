@@ -3,9 +3,6 @@ name: "change-impact-analysis"
 description: "Blast-radius analysis for a code change, built from the real dependency graph rather than guesswork, using import search, the build graph and monorepo tooling (nx affected, turbo --affected, bazel query rdeps, go list, pnpm filters, Maven -amd, Gradle buildDependents) to find downstream consumers, then running the tests of changed modules and every dependent, and reconciling the predicted impact against the actual diff. Use when asked what a change could break, which packages or services consume a module, which tests must run for a diff, or whether a shared library edit is safe to merge."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's own build or test tooling; monorepo commands apply only where that tool is already in use."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Change impact analysis

@@ -3,9 +3,6 @@ name: "article-writing"
 description: "Long-form article and blog post writing, from choosing a sharp angle and outlining, through gathering evidence and drafting in plain prose, to a structured editing pass and a final headline, summary and meta description. Use when someone wants a blog post, essay, opinion piece, case study, newsletter feature or company announcement of roughly 800 words or more written, restructured or edited for clarity."
 license: "MIT"
 compatibility: "Any Agent Skills host. Web access helps when the article needs facts checked; otherwise works from the user's material."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "business"
 ---
 
 # Article writing

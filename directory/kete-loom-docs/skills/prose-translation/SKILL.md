@@ -3,9 +3,6 @@ name: "prose-translation"
 description: "Idiomatic translation of documents, articles, help content and UI strings between human languages, building a glossary and a do-not-translate list first, fixing register and audience, rewriting translationese so the result reads as if written in the target language, returning a paragraph-by-paragraph bilingual review, and back-checking every number, name, link and placeholder against the source. Use when someone wants text translated, a machine translation polished, or a translation reviewed for accuracy and naturalness."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; works on pasted text or files the user points to."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Prose translation

@@ -3,9 +3,6 @@ name: "investor-materials"
 description: "Drafts startup fundraising documents, namely a pitch deck outline, a one-page investor summary and the recurring investor update, built around a clear narrative, the few metrics investors judge a company on, a specific ask and use of funds. Use when a founder is preparing to raise a seed or Series A round, writing to existing investors about progress, or wants a deck or one-pager reviewed for gaps and common fundraising mistakes."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; uses the metrics and documents the founder provides."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Investor materials

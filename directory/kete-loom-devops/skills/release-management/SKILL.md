@@ -3,9 +3,6 @@ name: "release-management"
 description: "Ships a software release end to end - deciding the next semantic version from what changed, updating the changelog, tagging, writing release notes for users, cutting alpha/beta/rc pre-releases, patching an old version from a hotfix branch, and wiring up release tooling such as release-please, semantic-release or Changesets. Use when preparing or publishing a release, picking a version number, turning merged work into release notes, shipping a hotfix to an already-released line, or automating versioning and changelogs."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git. Publishing steps need the project's package manager and, for GitHub releases, the gh CLI."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Release management

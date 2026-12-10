@@ -3,9 +3,6 @@ name: "vite-patterns"
 description: "Configuring and debugging Vite builds and dev servers, covering vite.config with defineConfig and loadEnv, VITE_ env variables and modes, path aliases, plugin ordering and writing small plugins, library mode with package exports, SSR entry builds, base path and build output, and fixing breakage when moving from webpack or Create React App or across Vite majors (Rollup to Rolldown). Use when editing vite.config, env variables are undefined in the browser, an alias or import fails only in build, publishing a library with Vite, or upgrading Vite."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node.js and the project's package manager. Option names changed between Vite majors; check the installed version (npx vite --version) and vite.dev/guide/migration."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Vite patterns

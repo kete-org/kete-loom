@@ -3,9 +3,6 @@ name: "fhir-integration"
 description: "HL7 FHIR R4 and R4B REST client and server work, covering resource modelling and references, search parameters with _include and chained queries, paging through Bundle next links, transaction and batch bundles with urn:uuid references, SMART on FHIR authorization (EHR and standalone launch, v2 scopes, PKCE, backend services), profile validation with $validate and the HL7 validator, and testing against public sandboxes. Use when calling or exposing a FHIR API, registering a SMART app with an EHR such as Epic or Oracle Health, writing FHIR search queries, posting transaction bundles, or debugging OperationOutcome errors."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to a FHIR server or sandbox. Examples use plain HTTP and JSON; the rules apply to any language or FHIR client library."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # FHIR integration

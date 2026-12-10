@@ -3,9 +3,6 @@ name: "knowledge-wiki"
 description: "Agent-curated Markdown knowledge base kept in a folder or repo, with untouched source captures in raw/, compiled topic articles in wiki/, an index page and an append-only log, every new source triaged as new topic, update, disputed claim or nothing new, a grounding rule that each figure and quotation appears word for word in a linked raw source, cascading edits to every page a change touches, and a periodic lint for stale, orphaned, contradictory or unsourced pages. Use when someone wants a personal or team wiki the agent builds and maintains from articles, papers, notes and transcripts they drop in, asks to ingest new material into it, or wants an existing notes folder cleaned up and kept consistent."
 license: "MIT"
 compatibility: "Any Agent Skills host. Plain Markdown files; works with Obsidian, a git repo or any editor. Fetching web sources needs network access."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Knowledge wiki

@@ -3,9 +3,6 @@ name: "fastapi-patterns"
 description: "FastAPI service construction with APIRouter modules, Pydantic models as the request and response contract, Depends-based injection for settings, database sessions and the current user, choosing async def versus def per endpoint, consistent error bodies, BackgroundTasks, lifespan startup, and tests through TestClient or httpx with dependency_overrides. Use when creating or extending a FastAPI app, wiring a database session or auth into routes, deciding whether an endpoint should be async, or writing tests for FastAPI endpoints."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Python and the project's FastAPI app. Assumes Pydantic v2; check the project's version first."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # FastAPI patterns

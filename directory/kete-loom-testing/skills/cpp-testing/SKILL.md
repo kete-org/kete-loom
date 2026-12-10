@@ -3,9 +3,6 @@ name: "cpp-testing"
 description: "Writes and runs C++ unit tests with GoogleTest or Catch2 - test fixtures, parameterised cases, gMock mocks behind interfaces, CTest registration via gtest_discover_tests or catch_discover_tests, and running the suite under AddressSanitizer and UBSan. Use when adding tests to a C++ codebase, wiring a test framework into CMake and CTest, mocking a C++ dependency, or chasing a flaky or crashing C++ test."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs CMake with CTest and a C++ compiler; GoogleTest or Catch2 is fetched or found by CMake."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # C++ testing

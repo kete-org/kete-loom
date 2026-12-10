@@ -3,9 +3,6 @@ name: "http-traffic-analysis"
 description: "Reconstructs and tests an API from captured HTTP traffic - browser HAR exports, Charles .chlsj session files and mitmproxy flow dumps - by mapping the request sequence and auth flow, surfacing failing and slow calls, diffing two captures to spot what changed, and emitting replayable tests or a typed client, always stripping tokens, cookies, auth headers and other secrets before any excerpt is shown. Use when you have a traffic capture and need to understand, compare, debug or codify the HTTP calls an app or page actually makes."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads HAR/JSON captures locally; mitmproxy flow dumps need mitmproxy's tools or a parser."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # HTTP traffic analysis

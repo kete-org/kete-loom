@@ -3,9 +3,6 @@ name: "laravel-patterns"
 description: "Laravel application conventions for routes, controllers and Eloquent models, with N+1 detection through eager loading and preventLazyLoading, validation in Form Request classes, authorization through policies and gates, queued jobs that dispatch after commit, config caching and the env() trap, mass-assignment and other framework security defaults, and feature tests in Pest or PHPUnit using RefreshDatabase and fakes. Use when building or reviewing a Laravel app, fixing slow Eloquent pages, adding a policy, form request or queued job, or writing Laravel feature tests."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs PHP, Composer and the project's artisan command. Written for Laravel 11 and later; most rules also apply to 9 and 10."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Laravel patterns

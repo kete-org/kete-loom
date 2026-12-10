@@ -3,9 +3,6 @@ name: "live-database-queries"
 description: "Safe ad-hoc querying of a real PostgreSQL, MySQL or SQL Server database by the agent itself - connecting as a dedicated read-only login, opening read-only sessions or transactions, allowing one SELECT statement per call, enforcing a statement timeout and a row cap, keeping credentials in environment variables, .pgpass or option files rather than the chat, choosing the right database from a described inventory, and running EXPLAIN before anything heavy. Use when asked to look something up in a live or production database, answer a question from real tables, connect the agent to a database for exploration, or set up a least-privilege account for agent queries."
 license: "MIT"
 compatibility: "Any Agent Skills host with a shell. Needs the matching client (psql, mysql or sqlcmd) and network access to the database."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Live database queries

@@ -3,9 +3,6 @@ name: "postgres-patterns"
 description: "PostgreSQL schema, indexing and query-tuning guide covering data types and constraints, btree, partial, expression and GIN indexes, reading EXPLAIN (ANALYZE, BUFFERS) plans, isolation levels and lock conflicts, JSONB modelling, PgBouncer connection pooling, and pg_dump or point-in-time backups. Use when designing Postgres tables, a Postgres query is slow, you need to pick an index type, decode a lock wait or deadlock, store documents in JSONB, or set up pooling and backups for a PostgreSQL database."
 license: "MIT"
 compatibility: "Any Agent Skills host. Running queries needs psql or the project's database client and a reachable PostgreSQL server; never point it at production without the user's say-so."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # PostgreSQL patterns

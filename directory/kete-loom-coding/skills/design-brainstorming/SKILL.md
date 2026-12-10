@@ -3,9 +3,6 @@ name: "design-brainstorming"
 description: "Collaborative design session that turns a rough idea into an approved design before any code is written. Reads the project first, asks one question per message (multiple choice where possible) to settle purpose, users, constraints and success criteria, offers two or three approaches with trade-offs and a recommendation, walks the design through in short sections approved one at a time, cuts anything not needed now, and saves a dated design doc in the repo for the implementation-plans skill to pick up. Use when someone has an idea, feature or change they want to build but the what and why are not pinned down yet, or says \"let's think this through before we code\"."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads the repository and writes one Markdown design doc."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Design brainstorming

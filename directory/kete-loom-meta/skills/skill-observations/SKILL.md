@@ -3,9 +3,6 @@ name: "skill-observations"
 description: "Keeps a durable log of what real work teaches about the skills, rules and agents in use (user corrections, rules the agent broke, missing steps, workflows that deserve their own skill), written as one structured observation per finding through the kete-loom observe CLI, so a later /skill-review can turn it into approved changes. Use when working through any multi-step task or work session, when the user corrects how the agent works, when the agent notices it broke a documented rule, or when the user asks to note something for skill improvement."
 license: "MIT"
 compatibility: "Any Agent Skills host with a shell. Needs Node 18+ for npx @ketecode/loom (the observe CLI); no network."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Skill observations

@@ -3,9 +3,6 @@ name: "search-first"
 description: "Reuse-before-build check that runs before writing any new helper, utility, component or integration. Searches the current codebase for an existing function or pattern, then the project's installed dependencies and the standard library, then the package ecosystem, and weighs reuse, extend or build on fit, maintenance, licence, size and security before any code is written. Use when about to add a new function, module, wrapper or dependency, when the user asks \"do we already have something for this\" or \"is there a library for X\", or when a task smells like a solved problem (parsing, retries, dates, validation, caching)."
 license: "MIT"
 compatibility: "Any Agent Skills host. Ecosystem search needs network access and the project's package manager."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Search first

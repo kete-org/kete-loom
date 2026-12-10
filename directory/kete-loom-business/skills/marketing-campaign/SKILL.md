@@ -3,9 +3,6 @@ name: "marketing-campaign"
 description: "Builds a go-to-market or promotional campaign plan with one measurable objective, a defined audience, positioning and core message, a channel mix, a week-by-week calendar, a budget split and the metrics that decide success. Use when a founder or team is planning a product launch, a seasonal promotion, a user-acquisition push or any time-boxed marketing campaign and needs a plan they can execute and measure."
 license: "MIT"
 compatibility: "Any Agent Skills host. No tools required; reads product docs or analytics exports if the user provides them."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Marketing campaign plan

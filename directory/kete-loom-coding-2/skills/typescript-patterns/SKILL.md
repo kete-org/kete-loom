@@ -3,9 +3,6 @@ name: "typescript-patterns"
 description: "Idiomatic TypeScript and modern JavaScript for Node.js and the browser, covering strict tsconfig settings, discriminated unions and narrowing, restrained generics, typed error handling, async/await pitfalls, ESM versus CommonJS packaging, project layout and ESLint/Prettier setup. Use when writing or restructuring TS/JS code, designing types for a module, setting up tsconfig or package.json \"type\"/\"exports\", or choosing lint and format tooling."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node.js 18+ and the project's package manager (npm, pnpm, yarn or bun)."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # TypeScript patterns

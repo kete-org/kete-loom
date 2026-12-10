@@ -3,9 +3,6 @@ name: "unity-development"
 description: "Unity game development in C# - MonoBehaviour lifecycle order (Awake, OnEnable, Start, Update, FixedUpdate, LateUpdate, OnDisable, OnDestroy), per-frame allocation traps found with the Profiler's GC.Alloc column, cached component lookups, ScriptableObjects for shared data and settings, coroutines versus Awaitable with destroyCancellationToken, structured runtime logging and in-game debug console commands, Edit Mode and Play Mode tests with the Unity Test Framework, and headless batch-mode builds and test runs from the command line for CI. Use when writing or debugging Unity scripts, a Unity game stutters from garbage collection, setting up Unity tests, or running Unity builds and tests without the Editor UI."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs a Unity Editor install matching the project's ProjectSettings/ProjectVersion.txt for builds and tests; examples target Unity 6 (6000.x) and note where older LTS versions differ."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # Unity development

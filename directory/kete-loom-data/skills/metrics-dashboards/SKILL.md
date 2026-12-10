@@ -3,9 +3,6 @@ name: "metrics-dashboards"
 description: "Designs business and product metric dashboards that people act on, starting from the decisions the audience makes, writing each metric as a precise definition with formula, grain, filters, time zone and owner, picking a chart type per question, laying out headline numbers then trends then breakdowns, showing data freshness and quality status on the page, and cutting vanity metrics that never change a decision. Use when planning a KPI or operations dashboard, a dashboard nobody trusts or opens, two reports disagree on the same number, or choosing which metrics and charts belong on a Looker, Metabase, Superset, Tableau, Power BI or Grafana board."
 license: "MIT"
 compatibility: "Any Agent Skills host. Tool-neutral; works with any BI or dashboard tool. Querying data needs the project's warehouse or database client."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "data"
 ---
 
 # Metrics dashboards

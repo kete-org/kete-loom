@@ -3,9 +3,6 @@ name: "deployment-strategies"
 description: "Plans and runs low-risk production releases with blue-green switches, progressive canary rollouts, feature flags that separate deploy from release, expand-and-contract database changes ordered so old and new code both work, readiness and liveness health checks, rollback triggered automatically by error and latency signals, and smoke tests after every deploy. Use when shipping a risky change to production, designing a rollout or rollback plan, deploying alongside a schema change, or deciding between blue-green, canary and flags."
 license: "MIT"
 compatibility: "Any Agent Skills host and any platform (Kubernetes, ECS, Cloud Run, App Service, VMs). Commands depend on the project's deploy tooling."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Deployment strategies

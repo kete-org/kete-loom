@@ -3,9 +3,6 @@ name: "react-native-patterns"
 description: "React Native and Expo app guidance for picking a navigation library, keeping global state small, writing or wrapping native modules for the New Architecture, fixing slow lists and needless re-renders, handling iOS versus Android differences, and shipping over-the-air updates with EAS Update without breaking installed binaries. Use when building or restructuring screens in a React Native or Expo project, debugging jank in a FlatList or FlashList, adding a native dependency or config plugin, or planning a store release or OTA update."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs Node and the project's package manager; device builds need Xcode (iOS) or Android Studio and a JDK (Android). Expo projects use the expo and eas CLIs."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # React Native patterns

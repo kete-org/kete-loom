@@ -3,9 +3,6 @@ name: "seo-audit"
 description: "Technical and on-page SEO audit of a website or its source code, covering crawlability, robots.txt and sitemaps, indexation and canonicals, titles and meta descriptions, structured data, Core Web Vitals, and internal linking, ending in a fix list ranked by impact and effort. Use when someone asks why pages are not ranking or not indexed, wants an SEO health check before or after a launch or migration, or needs a prioritised list of search fixes for a site."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works on a codebase offline; live checks need network access and optionally curl. Search Console and analytics data come from the user."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # SEO audit

@@ -3,9 +3,6 @@ name: "csharp-patterns"
 description: "Idiomatic modern C# on .NET 8 and later, covering nullable reference types, records, pattern matching, async/await with CancellationToken, LINQ deferred-execution traps, IDisposable and IAsyncDisposable, Microsoft.Extensions.DependencyInjection lifetimes, the dotnet CLI and Roslyn analyzers. Use when writing or restructuring C# application or library code, enabling nullable or analyzers in a .NET project, or choosing how a class, service or async API should be shaped."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the .NET 8+ SDK (dotnet CLI) to build and run checks."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # C# patterns

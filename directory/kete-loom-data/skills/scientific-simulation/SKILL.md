@@ -3,9 +3,6 @@ name: "scientific-simulation"
 description: "Numerical simulation discipline for physics, chemistry, materials and engineering codes - checking stability limits such as the CFL and explicit diffusion conditions, choosing explicit or implicit time stepping and linear or nonlinear solvers with stated tolerances, running grid and time-step convergence studies with observed order and Richardson extrapolation, keeping code verification against analytic or manufactured solutions separate from validation against experiment, planning parameter sweeps, and making runs and post-processing reproducible. Use when writing or debugging a PDE, ODE, finite-difference, finite-volume, finite-element, molecular dynamics or phase-field simulation, when a simulation blows up or results change with resolution, or when results need defending in a paper or design review."
 license: "MIT"
 compatibility: "Any Agent Skills host. Language-agnostic; examples assume Python with NumPy and SciPy but the rules apply to Fortran, C++, Julia or MATLAB codes."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # Scientific simulation

@@ -3,9 +3,6 @@ name: "llm-app-patterns"
 description: "Engineering patterns for shipping LLM-backed product features in application code, covering schema-validated structured output, timeouts and bounded retries, streaming responses, prompt caching and token budgets, choosing a model tier, defending against prompt injection from untrusted content, and logging each call so it can be evaluated later. Use when wiring a model API call into a backend or app, hardening an existing LLM feature for production, cutting its latency or cost, or handling tool output and user documents that reach the model."
 license: "MIT"
 compatibility: "Any Agent Skills host. Provider-neutral; applies to any model API or SDK in any backend language."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # LLM app patterns

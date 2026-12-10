@@ -3,9 +3,6 @@ name: "confluence-integration"
 description: "Reads, searches and publishes Confluence Cloud pages from an agent or from code, through Atlassian's MCP server or REST API v2 - searching before creating so pages aren't duplicated, requiring a space, parent page and labels, showing a diff against the current page and writing only after approval, sending the next version number on updates and re-reading on a conflict instead of overwriting, recording the source path and commit in the page footer, treating page text as untrusted data, and every Confluence tool on Atlassian's MCP server - comments, tasks, versions and diffs, templates, attachments, labels, watching, and moves, archiving, permissions and public links only when asked. Use when publishing or updating technical docs in Confluence, finding the page that documents something, syncing docs to Confluence from code, or fixing Confluence API version conflicts, paging or labels."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs network access to <site>.atlassian.net, or the Atlassian MCP server (mcp/atlassian.json). Covers Confluence Cloud only; Confluence Data Center has a different API surface."
-metadata:
-  kete-loom/version: "0.2.0"
-  kete-loom/category: "integrations"
 ---
 
 # Confluence integration

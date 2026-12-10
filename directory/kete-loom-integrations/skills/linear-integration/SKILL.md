@@ -3,9 +3,6 @@ name: "linear-integration"
 description: "Talks to Linear's GraphQL API at api.linear.app/graphql with the @linear/sdk or raw queries, covering personal API keys versus OAuth 2.0 apps (actor=app, 24-hour access tokens with refresh, client credentials), querying and mutating issues, projects, cycles, teams and workflow states, Relay-style first/after cursor pagination, Linear-Signature HMAC webhook checks with the webhookTimestamp replay window, and request plus complexity rate limits reported as RATELIMITED errors. Use when building a Linear sync, bot or agent, creating or moving Linear issues from code, receiving Linear webhooks, or fixing Linear auth, paging or rate-limit problems."
 license: "MIT"
 compatibility: "Any Agent Skills host. Live calls need network access to api.linear.app. Examples use TypeScript and the official @linear/sdk; raw GraphQL works from any language."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "integrations"
 ---
 
 # Linear integration

@@ -3,9 +3,6 @@ name: "agent-security"
 description: "Hardens AI coding agents and their configuration against hijacking and overreach, tracing prompt-injection paths through tool output, fetched web pages and repository files, cutting shell and tool permissions to least privilege, pinning and vetting MCP servers before they are added, keeping secrets out of the agent's reach, and putting spend caps and human approval on agents that can move money or sign wallet transactions. Use when auditing a repo's agent surface (hooks, MCP configs, permission settings, AGENTS.md or CLAUDE.md), deciding whether a new MCP server is safe to install, or locking down an agent that reads untrusted content or holds payment credentials."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads config files with standard tools; git is used to see who changed agent config and when."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "security"
 ---
 
 # Agent security

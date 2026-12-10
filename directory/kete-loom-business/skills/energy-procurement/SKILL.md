@@ -3,9 +3,6 @@ name: "energy-procurement"
 description: "Commercial electricity and natural gas buying for offices, plants, warehouses and multi-site portfolios, covering how to read utility bills and tariffs (energy, demand, capacity and transmission charges), analysing 15-minute interval load data for load factor and peaks, comparing fixed-price, index and block-and-index supply contracts, running a supplier RFP on a like-for-like basis, layering purchases to manage price risk, and renewable options such as green tariffs, unbundled certificates and power purchase agreements. Use when a supply contract is up for renewal, a site's energy costs jumped, you are comparing supplier offers, or a sustainability target needs a renewable electricity plan, in a market where the customer can choose a supplier."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works from the user's bills, interval data and offers; market prices come from the user's broker, supplier or a market data service. Market rules differ by country, state and utility. Not financial, legal or trading advice."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Energy procurement

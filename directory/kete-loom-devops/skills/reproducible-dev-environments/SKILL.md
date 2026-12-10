@@ -3,9 +3,6 @@ name: "reproducible-dev-environments"
 description: "Pins a project's whole toolchain so a fresh laptop and the CI runner get identical versions from one setup command, choosing between Nix flakes or Flox, Dev Containers, and mise or asdf version files, pinning the JavaScript package manager through the packageManager field and corepack, committing every lockfile, and making CI install from the same pins. Use when onboarding takes a day of manual installs, \"works on my machine\" bugs come from tool version drift, CI uses different Node, Python or Go versions than developers, or a team is adding a devcontainer.json, flake.nix, mise.toml or .tool-versions."
 license: "MIT"
 compatibility: "Any Agent Skills host. Uses whichever of nix, flox, mise, asdf, docker or the Dev Containers CLI the project picks; macOS, Linux and WSL2."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "devops"
 ---
 
 # Reproducible dev environments

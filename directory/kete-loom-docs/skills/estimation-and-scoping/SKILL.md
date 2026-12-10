@@ -3,9 +3,6 @@ name: "estimation-and-scoping"
 description: "Software effort estimation and scope negotiation that breaks a project into small tasks, gives each a best, likely and worst case instead of a single number, surfaces unknowns and time-boxed spikes to resolve them, adds integration, review and release overhead, and offers concrete scope cuts that fit a deadline, finishing with a range and a stated confidence level. Use when someone asks how long a feature or project will take, needs a quote or a sizing for planning, has a fixed date and must decide what to cut, or wants to know why an earlier estimate was wrong."
 license: "MIT"
 compatibility: "Any Agent Skills host. Reads the codebase to size the work; no other tools needed."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Estimation and scoping

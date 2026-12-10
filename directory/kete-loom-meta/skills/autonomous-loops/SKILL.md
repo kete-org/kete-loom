@@ -3,9 +3,6 @@ name: "autonomous-loops"
 description: "Runs an agent unattended over many iterations without it drifting or doing damage. Defines a measurable goal and stop conditions up front, caps iterations, time and spend, verifies each iteration with a real check, commits checkpoints so any step can be rolled back, keeps a progress log, and stops to escalate on repeated failure or risky actions. Use when the user wants the agent to keep going on its own (\"loop until the tests pass\", \"work through this backlog overnight\", \"fix every lint error\"), or when designing a headless or scheduled agent run."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git 2.23 or later (for git switch and git restore) and the project's check commands."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "meta"
 ---
 
 # Autonomous loops

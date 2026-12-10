@@ -3,9 +3,6 @@ name: "mysql-patterns"
 description: "MySQL and MariaDB on InnoDB, covering clustered primary keys and secondary index design, reading EXPLAIN and EXPLAIN ANALYZE output, utf8mb4 character sets and collations, REPEATABLE READ with gap and next-key locks, deadlock diagnosis, online DDL algorithms, and stale reads from lagging replicas. Use when creating or tuning MySQL or MariaDB tables, a MySQL query is slow, emoji or accented text is mangled, InnoDB lock waits or deadlocks appear, or reads from a replica return outdated data."
 license: "MIT"
 compatibility: "Any Agent Skills host. Running queries needs the mysql or mariadb client and a reachable server; never point it at production without the user's say-so."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "data"
 ---
 
 # MySQL and MariaDB patterns

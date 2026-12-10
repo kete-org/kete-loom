@@ -3,9 +3,6 @@ name: "persona-panels"
 description: "Synthetic customer persona panels for early concept, message and naming checks - builds each persona from the user's real research (interviews, reviews, support tickets, CRM segments) where it exists and labels anything invented, asks every persona the same stimulus in a separate isolated run so answers cannot echo each other, collects reactions, objections and confusion points, and reports them as hypotheses to confirm with real users, never as evidence or predicted conversion. Use when someone wants simulated buyers or users to react to a landing page draft, value proposition, feature concept or ad copy before spending money on real research, or asks to \"test this on a few personas\"."
 license: "MIT"
 compatibility: "Any Agent Skills host. Isolated runs work best with a host that can start subagents or separate sessions; otherwise run each persona in a fresh context one at a time."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "business"
 ---
 
 # Persona panels

@@ -3,9 +3,6 @@ name: "agent-failure-debugging"
 description: "Post-mortem for a single failed or poor LLM agent run, reading its transcript, tool-call log or trace to find the first step where it went wrong, sorting the cause into a fixed taxonomy (tool loop, tool error mishandled, context lost or overflowed, ambiguous or conflicting instructions, wrong tool chosen, missing tool or permission, model limit), then changing the prompt, tool definitions or harness and re-running the same task to prove the fix. Use when an agent got stuck repeating itself, ignored an instruction, gave up early, edited the wrong files, hallucinated a tool result, or produced a bad answer and someone has the session log and wants to know why."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs read access to the run's transcript, JSONL session log or trace export, and a way to re-run the agent on the same task."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "ai"
 ---
 
 # Agent failure debugging

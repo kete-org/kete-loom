@@ -3,9 +3,6 @@ name: "acceptance-testing"
 description: "User acceptance testing of delivered work run together with the user, turning the requirements, plan or ticket into concrete things the user should now be able to do, walking through them one deliverable at a time with exact steps and the expected result, adding a cold-start smoke test from a fresh clone or clean state, recording every pass, failure and skip in a UAT file that survives across sessions, and handing each failure to root-cause debugging with its reproduction. Use when a feature, phase or milestone is reported as finished and someone wants to confirm with the user that it really works before calling it done, signing it off or moving on."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git to find what changed. The user must be available to try each step; the agent records, it does not judge alone."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "testing"
 ---
 
 # Acceptance testing

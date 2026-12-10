@@ -3,9 +3,6 @@ name: "ui-design-polish"
 description: "Visual design direction and design-engineering finish for product UI - choosing a deliberate aesthetic instead of template defaults, then applying a spacing scale, a modular type scale, semantic colour tokens, hover, focus, active and disabled states, optical alignment, and real empty, loading and error states; also inventories an existing codebase's ad-hoc colours, sizes and components into a design-system audit. Use when a screen looks generic, unfinished or inconsistent, someone asks to make the UI look better or more professional, or wants the de facto design system extracted from scattered styles."
 license: "MIT"
 compatibility: "Any Agent Skills host. Works with plain CSS, CSS Modules, Tailwind or CSS-in-JS. Running the app and a browser for screenshots helps but is optional."
-metadata:
-  kete-loom/version: "0.2.0"
-  kete-loom/category: "coding"
 ---
 
 # UI design polish

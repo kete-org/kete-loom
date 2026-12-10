@@ -3,9 +3,6 @@ name: "php-patterns"
 description: "Modern PHP 8 conventions for writing new code and restructuring old code, covering declare(strict_types=1), typed and readonly properties, backed enums, constructor promotion, exception hierarchies, PSR-4 autoloading through Composer, PSR-12 style, PHPStan or Psalm at a high level, and safe handling of SQL, output escaping, passwords and unserialize. Use when writing or modernising PHP 8.x classes, designing a Composer package or PHP service, or asking how idiomatic typed PHP should look."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs php and composer; PHPStan or Psalm and PHP-CS-Fixer or PHP_CodeSniffer are used if the project has them."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "coding"
 ---
 
 # PHP patterns

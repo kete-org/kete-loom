@@ -3,9 +3,6 @@ name: "test-coverage-improvement"
 description: "Raises meaningful test coverage by measuring line and branch coverage, ranking untested code by risk and churn, adding tests that pin observable behaviour rather than executing lines, and using mutation testing (Stryker, PIT, mutmut, cargo-mutants, Infection) to prove the new tests catch faults. Use when coverage is low or below a CI threshold, when asked where tests are missing in a module, or when a team wants coverage numbers they can trust."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the project's test runner and its coverage tool; mutation testing tools are optional."
-metadata:
-  kete-loom/version: "0.1.1"
-  kete-loom/category: "testing"
 ---
 
 # Test coverage improvement

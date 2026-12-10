@@ -3,9 +3,6 @@ name: "architecture-diagrams"
 description: "System and cloud architecture drawn as diagrams-as-code in Mermaid, D2, PlantUML or draw.io XML, derived from what the code, Terraform, Kubernetes manifests and Compose files actually declare rather than from memory, organised by C4 level (context, container, component) plus sequence and deployment views, using official AWS, Azure and Google Cloud icon sets where icons help, with the source kept editable in the repo and exported to SVG or PNG, and optional step-by-step animated diagrams for a request flow. Use when someone wants an architecture or infrastructure diagram of this system, a sequence diagram of a request path, a cloud topology drawn from IaC, or stale diagrams brought back in line with the code."
 license: "MIT"
 compatibility: "Any Agent Skills host. Rendering needs one of the mermaid-cli (mmdc, via Node), d2, PlantUML (Java) or the draw.io desktop app; Mermaid also renders natively on GitHub and GitLab."
-metadata:
-  kete-loom/version: "0.1.0"
-  kete-loom/category: "docs"
 ---
 
 # Architecture diagrams
