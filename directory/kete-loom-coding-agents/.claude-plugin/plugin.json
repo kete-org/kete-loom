@@ -1,5 +1,5 @@
 {
-  "name": "kete-loom-coding-2",
+  "name": "kete-loom-coding-agents",
   "version": "0.8.0",
   "description": "Kete Loom coding pack: language and framework patterns, reviewers and build fixers. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {

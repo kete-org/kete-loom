@@ -147,17 +147,30 @@ function plan() {
   const license = lf(fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8'));
   const icon = fs.readFileSync(ICON);
   const plugins = [];
-  for (const g of [...groups.keys()].sort()) {
+  const pack = (us) => {
     const parts = [[]];
-    for (const u of groups.get(g)) {
+    for (const u of us) {
       const cur = parts[parts.length - 1];
       const files = cur.reduce((n, x) => n + Object.keys(x.files).length, 0) + Object.keys(u.files).length;
       const bytes = cur.reduce((n, x) => n + size(x.files), 0) + size(u.files);
       if (cur.length && (bytes > LIMITS.bytes - RESERVE.bytes || files > LIMITS.files - RESERVE.files)) parts.push([u]);
       else cur.push(u);
     }
-    parts.forEach((part, i) => {
-      const name = `kete-loom-${g}${i ? `-${i + 1}` : ''}`;
+    return parts;
+  };
+  for (const g of [...groups.keys()].sort()) {
+    const units = groups.get(g);
+    let named = [[`kete-loom-${g}`, units]];
+    // A category too big for one plugin is split by contents: its agents and commands go in kete-loom-<category>-agents,
+    // and its skills are split alphabetically, later parts named by their letter range (kete-loom-coding-r-z).
+    if (pack(units).length > 1) {
+      const skillParts = pack(units.filter((u) => u.item.kind === 'skill'));
+      const letter = (u) => u.item.dir[0];
+      named = skillParts.map((part, i) => [i ? `kete-loom-${g}-${letter(part[0])}-${i === skillParts.length - 1 ? 'z' : letter(part[part.length - 1])}` : `kete-loom-${g}`, part]);
+      const rest = units.filter((u) => u.item.kind !== 'skill');
+      if (rest.length) named.push([`kete-loom-${g}-agents`, rest]);
+    }
+    named.forEach(([name, part]) => {
       const items = part.map((u) => u.item);
       const files = Object.assign({}, ...part.map((u) => u.files));
       for (const rel of Object.keys(files)) files[rel] = omit(files[rel]);
