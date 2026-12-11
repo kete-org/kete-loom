@@ -37,12 +37,9 @@ test('every directory plugin stays inside the directory limits for unverified or
     const bytes = files.filter(([, c]) => typeof c === 'string').reduce((n, [, c]) => n + Buffer.byteLength(c), 0);
     assert.ok(bytes <= LIMITS.bytes, `${p.name} is ${bytes} bytes`);
     assert.ok(files.length <= LIMITS.files, `${p.name} has ${files.length} files`);
-    const icon = p.files['.claude-plugin/icon.png'];
-    assert.ok(Buffer.isBuffer(icon) && icon.subarray(1, 4).toString() === 'PNG', `${p.name} has a PNG icon`);
-    const [w, h] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
-    assert.ok(w === h && w >= 512 && w <= 2048 && icon.length < 2 * 1024 * 1024, `${p.name} icon is square, 512 to 2048 px and under 2 MB`);
     for (const [rel, content] of files) {
-      if (rel === '.claude-plugin/icon.png') continue;
+      // The scan refuses images in a plugin that has no live version yet ("Images or fonts that can't be checked").
+      assert.strictEqual(typeof content, 'string', `${p.name}/${rel} is text, not an image or other binary`);
       assert.match(rel, /^(LICENSE|README\.md|\.claude-plugin\/plugin\.json|(skills|agents|commands)\/[A-Za-z0-9._/-]+\.(md|json|ya?ml))$/, `${p.name}/${rel} is an allowed file`);
       assert.doesNotMatch(path.basename(rel), /^(agents|claude|claude\.local)\.md$/i, `${p.name}/${rel} has a reserved name`);
       assert.doesNotMatch(rel, /\/(scripts|evals)\//, `${p.name}/${rel} ships no scripts or evals`);

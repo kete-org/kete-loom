@@ -15,7 +15,8 @@ const pkg = require('../package.json');
 
 const OUT_DIR = path.join(REPO_ROOT, 'directory');
 const LIMITS = { bytes: 500 * 1024, files: 512 };
-// Room for README.md, plugin.json, LICENSE and the icon, which are written after the items are packed.
+// Room for README.md, plugin.json and LICENSE, which are written after the items are packed. No icon: the directory
+// scan refuses images in a plugin with no live version, and the portal keeps the icon it imported at submission.
 const RESERVE = { bytes: 24 * 1024, files: 4 };
 // Small categories that read naturally together share a plugin.
 const GROUP = { compliance: 'security' };
@@ -32,7 +33,6 @@ const BLURB = {
   meta: 'skill authoring and working with coding agents',
 };
 
-const ICON = path.join(REPO_ROOT, 'assets', 'brand', 'kete-logo-512-transparent.png');
 const q = (s) => JSON.stringify(String(s).replace(/\s+/g, ' ').trim());
 
 // Flat, quoted key: value lines only: the directory reads nested blocks such as metadata differently
@@ -145,7 +145,6 @@ function plan() {
     groups.get(g).push(u);
   }
   const license = lf(fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8'));
-  const icon = fs.readFileSync(ICON);
   const plugins = [];
   const pack = (us) => {
     const parts = [[]];
@@ -179,8 +178,6 @@ function plan() {
       files['README.md'] = readme(name, g, items, scripted);
       files['.claude-plugin/plugin.json'] = manifest(name, g, servers);
       files.LICENSE = license;
-      // The portal takes the listing icon only the first time a plugin is saved, so it must be here from the start.
-      files['.claude-plugin/icon.png'] = icon;
       if (size(files) > LIMITS.bytes || Object.keys(files).length > LIMITS.files) throw new Error(`${name} is over the directory limits`);
       plugins.push({ name, group: g, items, files });
     });
