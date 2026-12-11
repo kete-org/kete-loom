@@ -1,0 +1,22 @@
+{
+  "name": "kete-loom-coding-j-s",
+  "version": "0.8.0",
+  "description": "Kete Loom coding pack: language and framework patterns, reviewers and build fixers. Markdown skills, subagents and commands; no hooks or scripts.",
+  "author": {
+    "name": "ketecode",
+    "email": "support@ketecode.ai",
+    "url": "https://ketecode.ai"
+  },
+  "homepage": "https://ketecode.ai",
+  "repository": "https://github.com/Kete-org/kete-loom",
+  "documentationUrl": "https://github.com/Kete-org/kete-loom#readme",
+  "supportUrl": "https://github.com/Kete-org/kete-loom/issues",
+  "privacyPolicyUrl": "https://ketecode.ai/privacy",
+  "termsOfServiceUrl": "https://ketecode.ai/terms",
+  "license": "MIT",
+  "keywords": [
+    "kete-loom",
+    "agent-skills",
+    "coding"
+  ]
+}

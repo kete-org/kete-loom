@@ -3,7 +3,7 @@
 
 // Builds directory/: Kete Loom split into Markdown-only Claude Code plugins, one per category, that fit
 // Anthropic's plugin directory limits for organisations that aren't Verified (no hooks, scripts, bin/
-// or package files; plain quoted frontmatter; at most 500 KiB and 512 files per plugin). Each folder is
+// or package files; plain quoted frontmatter; at most 500 KiB and 512 files per plugin, packed to 320 KiB). Each folder is
 // submitted on its own at claude.ai/directory/manage. Skills that need their scripts are left out.
 // Usage: node scripts/build-directory.js   (also run by `npm run catalog`)
 
@@ -14,10 +14,12 @@ const { CLAUDE_TOOLS } = require('./lib/render');
 const pkg = require('../package.json');
 
 const OUT_DIR = path.join(REPO_ROOT, 'directory');
-const LIMITS = { bytes: 500 * 1024, files: 512 };
+// The directory allows 500 KiB, but its scan refused a 473 KiB plugin as "Too much text to check" and passed a
+// 310 KiB one, so plugins are packed to 320 KiB of text.
+const LIMITS = { bytes: 320 * 1024, files: 512 };
 // Room for README.md, plugin.json and LICENSE, which are written after the items are packed. No icon: the directory
 // scan refuses images in a plugin with no live version, and the portal keeps the icon it imported at submission.
-const RESERVE = { bytes: 24 * 1024, files: 4 };
+const RESERVE = { bytes: 8 * 1024, files: 3 };
 // Small categories that read naturally together share a plugin.
 const GROUP = { compliance: 'security' };
 const BLURB = {

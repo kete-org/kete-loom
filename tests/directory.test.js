@@ -22,12 +22,15 @@ test('every directory plugin stays inside the directory limits for unverified or
   assert.strictEqual(new Set(names).size, names.length, 'plugin names are unique');
   // A split category is named by contents: skills by letter range, agents and commands in -agents.
   const kinds = (n) => [...new Set(plugins.find((p) => p.name === n).items.map((i) => i.kind))].sort();
-  assert.deepStrictEqual(names.filter((n) => n.startsWith('kete-loom-coding')).sort(), ['kete-loom-coding', 'kete-loom-coding-agents', 'kete-loom-coding-r-z']);
+  const ranges = names.filter((n) => /^kete-loom-coding-[a-z]-[a-z]$/.test(n));
+  assert.deepStrictEqual(names.filter((n) => n.startsWith('kete-loom-coding')).sort(), ['kete-loom-coding', 'kete-loom-coding-agents', ...ranges].sort());
+  assert.ok(ranges.length >= 1 && ranges.some((n) => n.endsWith('-z')), 'coding skills continue in letter-range plugins ending at z');
   assert.deepStrictEqual(kinds('kete-loom-coding'), ['skill']);
-  assert.deepStrictEqual(kinds('kete-loom-coding-r-z'), ['skill']);
   assert.deepStrictEqual(kinds('kete-loom-coding-agents'), ['agent', 'command']);
-  const rz = plugins.find((p) => p.name === 'kete-loom-coding-r-z').items;
-  assert.ok(rz.every((i) => i.dir[0] >= 'r'), 'kete-loom-coding-r-z holds only skills from r onward');
+  for (const n of ranges) {
+    const [from, to] = n.slice(-3).split('-');
+    assert.ok(plugins.find((p) => p.name === n).items.every((i) => i.kind === 'skill' && i.dir[0] >= from && i.dir[0] <= to), `${n} holds only skills from ${from} to ${to}`);
+  }
   assert.ok(names.every((n) => !/-\d+$/.test(n)), 'no plugin name ends in a number');
   for (const p of plugins) {
     assert.match(p.name, /^[a-z0-9-]{1,64}$/);
