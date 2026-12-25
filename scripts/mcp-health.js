@@ -115,8 +115,10 @@ const check = (server, tools = TOOLS) => (server.transport === 'http' ? checkRem
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function healthTable({ at, servers }) {
   const good = servers.filter((s) => s.status === 'ok').length;
+  const manual = servers.filter((s) => s.status === 'not checked').length;
+  const rest = manual ? ` ${manual} more ${manual === 1 ? 'is installed by hand, so it' : 'are installed by hand, so they'} can't be checked here.` : '';
   return `<h2>MCP server health</h2>
-<p class="tag">${good} of ${servers.length} fine when last checked on ${esc(at.slice(0, 10))}. The check asks each remote server for its MCP greeting and looks up each local one in its package registry. It doesn't sign in or run any tools.</p>
+<p class="tag">${good} of ${servers.length - manual} fine when last checked on ${esc(at.slice(0, 10))}.${rest} The check asks each remote server for its MCP greeting and looks up each local one in its package registry. It doesn't sign in or run any tools.</p>
 <div class="health"><table><thead><tr><th scope="col">Server</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead><tbody>
 ${servers.map((s) => `<tr><th scope="row">${esc(s.name)}</th><td>${esc(s.status)}</td><td>${esc(s.detail)}</td></tr>`).join('\n')}
 </tbody></table></div>`;

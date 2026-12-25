@@ -46,7 +46,8 @@
       "explain",
       "save-session",
       "resume-session",
-      "test-coverage"
+      "test-coverage",
+      "loom"
     ],
     "rules": [
       "testing",
