@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">257 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 22 MCP servers</p>
+<p align="center">258 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 22 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -475,6 +475,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`web-pentest`](skills/web-pentest/SKILL.md) | security | network | Runs authorised black-box discovery against a web application you own or are contracted in writing to test, requiring an explicit scope, target list and rate limit up front and refusing anything without them, then performing content and parameter discovery with ffuf - auto-calibration, status and size filters, recursion and raw authenticated requests - reading the hits in context, and confirming findings without mutating or destroying data. |
 | [`web-performance`](skills/web-performance/SKILL.md) | coding | runs-commands | Measures and improves page speed against Core Web Vitals (LCP, INP, CLS) using field data from CrUX or real-user monitoring and lab runs in Lighthouse and DevTools, then fixes the actual bottleneck, whether that is image and font delivery, render-blocking resources, HTTP caching, or too much JavaScript on the main thread. |
 | [`web-scraping`](skills/web-scraping/SKILL.md) | data | network | Responsible, reliable website scraping and crawling, checking robots.txt and the site's terms before fetching, looking for an official API or feed first, throttling requests with backoff and an identifying User-Agent, parsing static HTML with selectors versus driving a headless browser only when the page needs JavaScript, walking pagination, detecting layout changes, and storing raw responses separately from parsed records. |
+| [`work-item-tracking`](skills/work-item-tracking/SKILL.md) | coding | writes-files | Keeps a backlog of epics and stories as Markdown files in the repository, with a generated board, stable IDs, dependencies, a definition-of-ready check and a neutral work item format that other tools can read and write - so a project can be tracked offline without Jira or Azure DevOps. |
 <!-- catalog:end -->
 
 ## Agents

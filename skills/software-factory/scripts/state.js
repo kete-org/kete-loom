@@ -78,15 +78,17 @@ const HANDLERS = {
       need(PRIORITIES.includes(x.priority), `${x.id}: priority must be one of ${PRIORITIES.join(', ')}`);
       need(['S', 'M'].includes(x.size), `${x.id}: size must be S or M; split anything larger`);
       need(['backlog', 'ready', 'needs_info'].includes(x.state), `${x.id}: a story cannot be imported as ${x.state}`);
-      const { id, title, epic, priority, size, requirements = [], dependsOn = [], spec } = x;
-      const fields = { id, title, epic, priority, size, requirements, dependsOn, spec };
+      const { id, key = null, title, epic, priority, size, requirements = [], dependsOn = [], spec } = x;
+      const fields = { id, key, title, epic, priority, size, requirements, dependsOn, spec };
       const old = Object.hasOwn(s.stories, id) ? s.stories[id] : null;
-      if (!old) s.stories[id] = { ...fields, state: x.state, reason: null, attempt: 0, tries: 0, rounds: 0, replans: 0, gates: {}, locks: null, lease: null, commit: null };
-      else if (old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority) {
+      if (!old) s.stories[id] = { ...fields, state: x.state, reason: x.reason || null, attempt: 0, tries: 0, rounds: 0, replans: 0, gates: {}, locks: null, lease: null, commit: null };
+      else if (old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority || old.size !== size) {
         need(!ACTIVE.includes(old.state) && !FINISHED.includes(old.state), `${id} changed while it is ${old.state}; park it first, or add a new story`);
         // The signature covers what must be built, so a changed must needs a new one.
         if (s.contract.signed && old.priority === 'must') s.contract.signed = false;
         Object.assign(old, fields);
+        // Once signed, only a person makes an unclear story ready. An edit can always make a ready one unclear.
+        if (['backlog', 'needs_info', 'ready'].includes(old.state) && (s.status === 'draft' || x.state !== 'ready')) Object.assign(old, { state: x.state, reason: x.reason || null });
       }
     }
     checkGraph(s.stories);
@@ -202,7 +204,7 @@ const HANDLERS = {
       need(story.tries < s.config.caps.storyAttempts, `${story.id} has used its ${s.config.caps.storyAttempts} attempts`);
     }
     // Several stories stopping for the same reason in a row point at the setup, not the stories.
-    if (to === 'failed' || (to === 'parked' && from !== 'failed')) {
+    if (to === 'failed' || (to === 'parked' && from !== 'failed' && e.by !== 'person')) {
       const key = e.reason.toLowerCase().replace(/\d+/g, '#').trim();
       if (s.streak.key !== key) s.streak = { key, stories: [] };
       if (!s.streak.stories.includes(story.id)) s.streak.stories.push(story.id);

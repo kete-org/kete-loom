@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "We don't have Jira for this side project. Keep the epics and stories as markdown files in the repo and give me a board I can open",
+    "Which stories in .planning/backlog aren't ready to build yet, and what's missing from each?",
+    "Add these 6 stories to our local backlog with IDs and dependencies, and regenerate BOARD.md",
+    "I want the backlog to live next to the code so it gets reviewed in PRs, no external tracker"
+  ],
+  "should_not_trigger": [
+    "Move CLINIC-142 to In Review in Jira and add a comment with the PR link",
+    "Rewrite this ticket as a proper user story with Given/When/Then criteria",
+    "Create a work item in our Azure Boards project for the login timeout bug",
+    "Plan the next milestone and its phases in ROADMAP.md"
+  ]
+}

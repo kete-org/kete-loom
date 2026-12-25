@@ -8,6 +8,6 @@ Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and 
 
 **Commands:** /campaign, /linkedin-post
 
-This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, software-factory, verification-loop), is installed as described at https://github.com/Kete-org/kete-loom#install.
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, software-factory, verification-loop, work-item-tracking), is installed as described at https://github.com/Kete-org/kete-loom#install.
 
 Source: https://github.com/Kete-org/kete-loom. License: MIT.

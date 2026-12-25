@@ -13,11 +13,13 @@ const { loadConfig, contractHash, render } = require('./contract');
 const { locate, hasRef, detectChecks } = require('./repo');
 const Gates = require('./gates');
 const { report, decisions } = require('./report');
+const Tracking = require('./tracking');
 
 const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
 
   init <brief> [--run <id>]            start a run (config: .planning/factory.json)
-  import <stories.json>                add or update stories
+  import [stories.json]                add or update stories, from the tracker unless a file is given
+  reconcile                            bring changes people made in the tracker into the run, and show the run there
   preflight                            check what an unattended run needs
   sign                                 a person signs the contract
   next --owner <id>                    what to do now
@@ -42,6 +44,8 @@ Commands for a person ask at the terminal. If the person approved in this chat i
 contract records that, and unattended runs do not accept it.`;
 
 class Usage extends Error {}
+// Commands whose result the tracker shows.
+const SHOWN = ['import', 'reconcile', 'claim', 'advance', 'lock-tests', 'integrate', 'park', 'answer'];
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
 const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence'];
 
@@ -135,6 +139,13 @@ function preflight(where, state) {
   } catch (e) {
     add('checks', false, e.message);
   }
+  try {
+    // Stories from a file need no tracker, but one that was asked for has to work.
+    if (tracked(state) || state.config.tracker.kind !== 'markdown') Tracking.openTracker(where, state.config);
+    add('tracker', true, state.config.tracker.kind === 'kete' ? 'kete is not available yet; using the markdown files' : state.config.tracker.kind);
+  } catch (e) {
+    add('tracker', false, e.message);
+  }
   return { ok: checks.every((c) => c.ok), checks };
 }
 
@@ -151,14 +162,17 @@ const COMMANDS = {
     return { run: state.run, how, contract: hash.slice(0, 12), file: saveContract(where, signed, text) };
   },
 
-  import({ store, where, args: [file] }) {
-    if (!file) throw new Usage('import needs a JSON file of stories');
-    const stories = JSON.parse(fs.readFileSync(file, 'utf8'));
+  async import({ store, where, args: [file] }) {
+    const before = store.load().state;
+    const stories = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : Tracking.wanted(await Tracking.openTracker(where, before.config).list());
     if (!Array.isArray(stories)) throw new Usage('the file must hold a list of stories');
+    if (!stories.length) throw new Refused('the backlog is empty');
     const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories }]);
     saveContract(where, state, current(where.main, state.brief).text);
     return { stories: Object.keys(state.stories).length, signed: state.contract.signed };
   },
+
+  reconcile: ({ store, where }) => reconcile(store, where),
 
   preflight: ({ store, where }) => preflight(where, store.load().state),
 
@@ -168,7 +182,9 @@ const COMMANDS = {
     return next(state, { now: Date.now(), owner: opts.owner });
   },
 
-  claim({ store, where, args: [story], opts }) {
+  async claim({ store, where, args: [story], opts }) {
+    // A person may have changed or cancelled stories since the last one.
+    await reconcile(store, where);
     const { state } = store.transact((s) => [{ type: 'claimed', by: 'agent', story, owner: opts.owner, contract: current(where.main, s.brief).hash }]);
     return { ...view(state, story), ...Gates.openWorktree({ store, where, state, story: state.stories[story] }) };
   },
@@ -263,6 +279,22 @@ const COMMANDS = {
   },
 };
 
+const tracked = (state) => Object.values(state.stories).some((s) => s.key);
+
+async function reconcile(store, where) {
+  const { state } = store.load();
+  if (!tracked(state)) return { tracker: 'none; the stories came from a file' };
+  const tracker = Tracking.openTracker(where, state.config);
+  const items = await tracker.list();
+  let found;
+  const after = store.transact((s) => {
+    found = Tracking.pull(s, items);
+    return found.events;
+  });
+  if (found.report.changed.length) saveContract(where, after.state, current(where.main, state.brief).text);
+  return { tracker: tracker.name, signed: after.state.contract.signed, ...found.report };
+}
+
 // The story in the arguments, with the folder it is built in.
 function active({ store, where, args: [id] }) {
   const { state } = store.load();
@@ -315,7 +347,17 @@ async function main(argv) {
   if (command !== 'init' && !Object.hasOwn(COMMANDS, command || '')) throw new Usage(command ? `unknown command "${command}"` : 'no command given');
   try {
     const where = locate(process.cwd());
-    const out = command === 'init' ? init({ where, args, opts }) : await COMMANDS[command]({ store: openRun(where, opts, command), where, args, opts });
+    const store = command === 'init' ? null : openRun(where, opts, command);
+    let out;
+    try {
+      out = store ? await COMMANDS[command]({ store, where, args, opts }) : init({ where, args, opts });
+    } finally {
+      // Also after a refusal: a refused claim may have parked a story a person cancelled.
+      if (SHOWN.includes(command)) {
+        const { state } = store.load();
+        if (tracked(state)) await Tracking.push(Tracking.openTracker(where, state.config), state);
+      }
+    }
     print(out, opts.json);
     if (out.ok === false) process.exitCode = 1;
   } catch (e) {
