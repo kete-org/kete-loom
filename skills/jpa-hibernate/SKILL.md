@@ -2,9 +2,9 @@
 name: jpa-hibernate
 description: Jakarta Persistence and Hibernate ORM data-layer rules for entity and association mapping, LAZY-by-default fetch plans, finding and fixing N+1 selects with JOIN FETCH, entity graphs or batch fetching, transaction scope and LazyInitializationException, @Version optimistic locking, and evolving the schema through Flyway or Liquibase rather than ddl-auto. Use when mapping JPA entities, chasing slow or repeated SQL from Hibernate, fixing lazy loading or stale-update errors, or adding a database migration in a Java or Kotlin JVM project.
 license: MIT
-compatibility: Any Agent Skills host. Needs a JDK and the project's build wrapper. Written for Jakarta Persistence 3.x with Hibernate ORM 6.x; applies under Spring Boot, Quarkus or plain Jakarta EE.
+compatibility: Any Agent Skills host. Needs a JDK and the project's build wrapper. Written for Jakarta Persistence 3.x with Hibernate ORM 6.x and 7.x; applies under Spring Boot, Quarkus or plain Jakarta EE.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/requires: "java"
@@ -17,7 +17,7 @@ Hibernate hides SQL, which is why most of its bugs are invisible until productio
 
 ## 0. Before you start
 
-1. Find the Hibernate version (Hibernate 6 uses `jakarta.persistence`; 5 and older use `javax.persistence`) and the framework (Spring Data JPA, Quarkus Panache, plain `EntityManager`).
+1. Find the Hibernate version (Hibernate 6 and later use `jakarta.persistence`; 5 and older use `javax.persistence`) and the framework (Spring Data JPA, Quarkus Panache, plain `EntityManager`).
 2. Find the migration tool: `db/migration/V*__*.sql` (Flyway) or a `db.changelog-master` file (Liquibase). If neither exists and the schema comes from `ddl-auto`, tell the user and propose adding one before changing tables.
 3. Turn on SQL logging in dev or tests so you can count statements: `spring.jpa.show-sql=true` / `quarkus.hibernate-orm.log.sql=true`, or log `org.hibernate.SQL` at DEBUG. Add `hibernate.generate_statistics=true` when chasing N+1.
 
@@ -51,7 +51,7 @@ Fix with the narrowest tool:
 
 Don't fix N+1 by switching to `FetchType.EAGER`; that loads the association everywhere and often causes more queries.
 
-Paging with collection fetch joins makes Hibernate load every row and page in memory (it logs a warning about applying the limit in memory). Page the ids first, then fetch the entities with their collections by id. Set `hibernate.query.fail_on_pagination_over_collection_fetch=true` so this fails in tests instead of silently loading everything.
+Before Hibernate 7.4, paging with collection fetch joins makes Hibernate load every row and page in memory (it logs a warning about applying the limit in memory). There, page the ids first, then fetch the entities with their collections by id, and set `hibernate.query.fail_on_pagination_over_collection_fetch=true` so this fails in tests instead of silently loading everything. From 7.4 the limit is processed in the SQL query (the query hint `org.hibernate.limitInMemory` restores the old behaviour), so check the version before rewriting a paged query.
 
 ## 4. Transactions and lazy loading
 

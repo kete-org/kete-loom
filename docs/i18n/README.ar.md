@@ -7,7 +7,7 @@
 <p align="center" dir="rtl"><strong>مجموعة منتقاة ومُختبَرة من الـ Agent Skills والوكلاء الفرعيين (subagents) والأوامر لوكلاء البرمجة.</strong><br/>
 مصدر واحد، يُثبَّت كما هو في Claude Code وCodex وOpenCode وCursor وGemini CLI وGitHub Copilot وKete Code وKiro.</p>
 
-<!-- translated from README.md, source 71f6d298dd66 -->
+<!-- translated from README.md, source 280bd282ebf6 -->
 
 <!-- counts:start -->
 <!-- counts:end -->
@@ -105,6 +105,7 @@ irm https://raw.githubusercontent.com/Kete-org/kete-loom/main/install.ps1 | iex
 |---|---|
 | Claude Code | `/plugin marketplace add Kete-org/kete-loom` ثم `/plugin install kete-loom@kete-loom` |
 | Codex | `codex plugin marketplace add Kete-org/kete-loom` ثم `codex plugin add kete-loom@kete-loom` |
+| Cursor | `git clone https://github.com/Kete-org/kete-loom ~/.cursor/plugins/local/kete-loom` ثم **Developer: Reload Window** (للتحديث شغّل `git pull` هناك). المهارات والوكلاء فقط؛ استخدم مثبّت `npx` للقواعد والخطافات وخوادم MCP |
 | Gemini CLI | استخدم مثبّت `npx` (إذ يقرأ Gemini من `~/.agents/skills`). ويتضمن المستودع ملف `gemini-extension.json` لاستخدام `gemini extensions install https://github.com/Kete-org/kete-loom` (تجريبي) |
 | أي واجهة أوامر للمهارات | `npx skills add Kete-org/kete-loom` |
 

@@ -4,7 +4,7 @@ description: Nuxt 3 and 4 full-stack app guidance for choosing SSR, SPA, prerend
 license: MIT
 compatibility: Any Agent Skills host. Targets Nuxt 3.x and 4.x; Nuxt 4 differences are called out. Needs the project's package manager to run the dev server or build.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -16,7 +16,7 @@ Build Nuxt pages that render the same on server and client, fetch each piece of 
 
 ## 0. Orient first
 
-1. Read `package.json` for the Nuxt major version and modules (`@pinia/nuxt`, `@nuxtjs/i18n`, `@nuxt/content`, `@nuxt/image`).
+1. Read `package.json` for the Nuxt major version and modules (`@pinia/nuxt`, `@nuxtjs/i18n`, `@nuxt/content`, `@nuxt/image`). Nuxt 3 reached end of life on 31 July 2026 and gets no more security patches; if the project is on it, say so in the report.
 2. Check the layout. Nuxt 4 uses `app/` as `srcDir` (so `~/components` is `app/components`), keeps `server/`, `public/` and `shared/` at the root. A Nuxt 4 project may keep the old layout with `srcDir: '.'`. Follow what is there.
 3. Read `nuxt.config.ts` for `ssr`, `routeRules`, `runtimeConfig`, `nitro.preset` and `app.head`.
 

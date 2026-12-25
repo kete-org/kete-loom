@@ -4,7 +4,7 @@ description: Bioinformatics pipeline work on FASTA, FASTQ, SAM/BAM/CRAM and VCF 
 license: MIT
 compatibility: Any Agent Skills host. Needs the tools the pipeline uses (for example samtools, bcftools, snakemake or nextflow) and a conda/mamba, Docker or Apptainer install for pinned environments.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/requires: "samtools, bcftools"

@@ -4,7 +4,7 @@ description: Engineering patterns for shipping LLM-backed product features in ap
 license: MIT
 compatibility: Any Agent Skills host. Provider-neutral; applies to any model API or SDK in any backend language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: ai
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"
@@ -46,7 +46,7 @@ Treat a model call like any other unreliable network dependency that returns unt
 
 ## 4. Cost and latency
 
-1. Measure first: log input tokens, output tokens, cached tokens and latency per call (section 6). Optimise the call that costs the most, not the one you suspect.
+1. Measure first: log input tokens, output tokens, cached tokens and latency per call (section 7). Optimise the call that costs the most, not the one you suspect.
 2. **Prompt caching:** put stable content first (system prompt, tool definitions, long reference documents, few-shot examples) and variable content (the user's turn) last. Some providers cache matching prefixes automatically; others need an explicit cache marker on the stable block. Check the provider's docs for the minimum cacheable length and cache lifetime, and confirm hits in the usage fields.
 3. Don't put timestamps, request IDs or per-user data at the top of the prompt: they break the cached prefix.
 4. Set `max_tokens` (or the provider's equivalent) to what the feature needs, not the model maximum.

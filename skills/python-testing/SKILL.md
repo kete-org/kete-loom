@@ -4,7 +4,7 @@ description: Writes and repairs pytest suites for Python code using fixtures and
 license: MIT
 compatibility: Any Agent Skills host. Needs python and pytest; async tests need pytest-asyncio (or anyio's pytest plugin), coverage needs pytest-cov.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: testing
   kete-loom/risk: runs-commands
   kete-loom/requires: "python"
@@ -17,7 +17,7 @@ Tests that are fast, deterministic and fail for one clear reason.
 
 ## 0. Find the setup
 
-1. Find the test command: `[tool.pytest.ini_options]` in `pyproject.toml`, `pytest.ini`, `tox.ini`, `noxfile.py`, `Makefile`, CI config. Run through the env manager (`uv run pytest`, `poetry run pytest`, or an activated venv).
+1. Find the test command: `[tool.pytest.ini_options]` (or `[tool.pytest]` on pytest 9+) in `pyproject.toml`, `pytest.ini`, `tox.ini`, `noxfile.py`, `Makefile`, CI config. Run through the env manager (`uv run pytest`, `poetry run pytest`, or an activated venv).
 2. Read the nearest `conftest.py` files. Reuse existing fixtures before writing new ones.
 3. Run the suite once and record the result. If it already fails, **stop and tell the user** which tests fail before you change anything.
 4. Note plugins in use (`pytest-asyncio`, `anyio`, `pytest-mock`, `pytest-django`, `pytest-xdist`, `hypothesis`). Follow their conventions; don't add a new plugin without asking.

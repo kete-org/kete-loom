@@ -78,7 +78,7 @@ process ALIGN {
 }
 
 workflow {
-    reads = Channel.fromPath(params.samplesheet)
+    reads = channel.fromPath(params.samplesheet)   // lowercase: `Channel.` is deprecated under the strict syntax (default from Nextflow 26.04)
         .splitCsv(header: true)
         .map { row -> tuple(row.sample, file(row.r1), file(row.r2)) }
     ALIGN(reads, file(params.reference))

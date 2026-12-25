@@ -4,7 +4,7 @@ description: Builds and reviews Paystack payment integrations, including transac
 license: MIT
 compatibility: Any Agent Skills host. Needs network access to api.paystack.co for live calls. Examples are TypeScript (Node 18+); the rules apply to any backend language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"
@@ -53,6 +53,11 @@ Check each ground rule above, then look for these common bugs:
 - Float arithmetic on amounts (`25.5 * 100`), or amounts in cedis instead of pesewas.
 - Secret key committed in code or exposed in a `NEXT_PUBLIC_`/`VITE_` variable.
 - No handling for `failed`, `abandoned` or `reversed` transactions.
+
+## Stop and ask the user
+
+- Before switching any configuration to live keys (`sk_live_` / `pk_live_`).
+- Before writing code that moves money out (refunds, transfers); confirm who may trigger it and the limits.
 
 ## Before you finish
 

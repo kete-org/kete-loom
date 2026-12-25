@@ -70,6 +70,8 @@ Also accepts `hubtelTransactionId` or `networkTransactionId`; prefer `clientRefe
 | `2001` | Customer or telco failure (insufficient funds, wrong PIN, USSD timeout, number not on channel, special characters in description) | Mark failed; let the customer retry with a new reference |
 | `4000` | Validation error | Fix the request |
 | `4070` | Fees not set or amount below minimum | Contact Hubtel account manager |
+| `4101` | Business not fully set up for Receive Money, API keys lack the `mobilemoney-receive-direct` scope, or the keys don't match the business | Check the Basic auth pair and the Collection Account Number in the URL; ask your Retail Systems Engineer to enable the scope |
+| `4103` | Permission denied; the account can't transact on this channel | Contact your Retail Systems Engineer |
 
 ## SMS
 

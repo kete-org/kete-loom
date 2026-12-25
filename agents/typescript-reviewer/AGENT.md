@@ -4,7 +4,7 @@ description: TypeScript and JavaScript diff reviewer that hunts type holes (any,
 license: MIT
 compatibility: Any host with subagents. Needs git and Node.js to read the diff and run the type-checker.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/tools: "read, search, shell"
@@ -64,6 +64,8 @@ Return findings ranked most severe first, at most 10:
    Fails when: <concrete input or state> → <wrong result, crash or rejection>
    Fix: <smallest change that fixes the root cause>
 ```
+
+Severity: `high` for crashes, unhandled rejections, lost or corrupted data, or imports that break at runtime; `medium` for type holes and error-handling gaps that need unusual input to fail, and for broken contracts; `low` for missing tests and risky-but-guarded code.
 
 Then:
 

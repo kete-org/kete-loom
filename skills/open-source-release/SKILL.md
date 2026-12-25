@@ -4,7 +4,7 @@ description: Takes a private or internal codebase public safely by scanning the 
 license: MIT
 compatibility: Any Agent Skills host. Needs git; secret scanning uses gitleaks or trufflehog, history rewriting uses git-filter-repo. Licence scanners depend on the ecosystem.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: runs-commands
   kete-loom/requires: "git, gitleaks, git-filter-repo"
@@ -34,7 +34,7 @@ Work in a **fresh clone** (`git clone --mirror` for scanning and rewriting histo
 Scan the full history of every ref, not just the tip:
 
 - `gitleaks git -v --log-opts="--all" --report-path gitleaks-history.json .`
-- `gitleaks dir -v --report-path gitleaks-tree.json .` (working tree, including untracked files you plan to publish)
+- `gitleaks dir -v --report-path gitleaks-tree.json .` (working tree, including untracked files you plan to publish; run it in the normal clone, since a mirror clone has no working tree)
 - `trufflehog git file://<path-to-clone> --results=verified,unknown` (run from outside the repo; it tries keys against providers, so tell the user it makes network calls)
 
 Then search the codebase and history (`git log -p --all -S <term>` / `git grep`) for what scanners miss, including commit metadata (`git log --all --format='%an <%ae> %cn <%ce>' | sort -u` and commit messages), which can carry personal emails, ticket links and customer names:

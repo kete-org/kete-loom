@@ -4,9 +4,10 @@ description: Creates or extends a product's design system from its context (prod
 license: MIT
 compatibility: Any Agent Skills host. The bundled scripts need Node 18+ and no packages. Works with any stack that can read CSS variables or a theme object; a browser for rendered checks helps but is optional.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: writes-files
+  kete-loom/requires: "node"
   kete-loom/owner: "Kete-org"
 ---
 
@@ -91,7 +92,7 @@ node <skill-dir>/scripts/contrast.js --min 3 --css src/styles/tokens.css "--colo
 ```
 
 - Text and links need 4.5:1 (3:1 for 24px+ or 18.7px+ bold). Input borders, focus rings, icons that carry meaning and chart marks need 3:1 against what is next to them (WCAG 1.4.11).
-- It accepts hex, `rgb()`, `hsl()`, `oklch()`, bare shadcn triples and token names; `--scope` selects the dark block (`.dark`, `[data-theme="dark"]` or `@media (prefers-color-scheme: dark) :root`). Exit 1 means a pair is too low.
+- It accepts hex, `rgb()`, `hsl()`, `oklch()`, bare shadcn triples and token names; `--scope` selects the dark block by its selector exactly as the file writes it (`.dark`, `:root[data-theme="dark"]` or `@media (prefers-color-scheme: dark) :root`); if nothing matches, the error lists the selector paths it found. Exit 1 means a pair is too low; exit 2 means a bad argument or an unreadable colour, not a pass.
 - Fix a failing pair by moving lightness along the ramp, not by changing the hue the brand chose. Decorative-only `border` may be lower than 3:1 if `border-strong` carries the boundaries that matter; say so in DESIGN.md.
 - Dark theme: lighter accent step for text and links, surfaces get lighter as they rise (not shadows), no pure `#000` behind long text.
 

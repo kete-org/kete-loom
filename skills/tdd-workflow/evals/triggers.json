@@ -9,6 +9,8 @@
   "should_not_trigger": [
     "Explain what test-driven development is in two sentences",
     "Run all the checks on my branch before I open a pull request",
+    "Our branch coverage is at 54%, raise it above the CI threshold",
+    "What equivalence classes and boundary values should cover this date-range validator?",
     "Review my last commit for security vulnerabilities",
     "Write a README section describing how to install the project"
   ]

@@ -59,6 +59,6 @@ void roundtrip(@ForAll("models") Model m) {
   assertThat(parse(render(m))).isEqualTo(m);
 }
 ```
-Use `@Provide` generators; `@StatisticsReport` to confirm the input distribution is not degenerate.
+Use `@Provide` generators; call `Statistics.collect(...)` inside the property to confirm the input distribution is not degenerate (`@StatisticsReport` only sets the report format).
 
 Across all libraries: fix the seed in CI, size the generators to the real domain, and promote every shrunk counterexample to a permanent example test.

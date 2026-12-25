@@ -4,7 +4,7 @@ description: Fix-it subagent for PHP projects that will not install, autoload or
 license: MIT
 compatibility: Any host with subagents. Needs php, composer and git; dependency fixes need network access to Packagist or the project's repositories.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/tools: "read, search, shell, edit"
@@ -40,7 +40,7 @@ Fix the **first** error; later ones are often caused by it. Then re-run.
 | `Creation of dynamic property` (8.2 deprecation) | assigning an undeclared property | declare the property; `#[\AllowDynamicProperties]` only if dynamic is intended |
 | `Passing null to parameter #1 ($string) of type string is deprecated` (8.1) | null into a built-in | handle null explicitly (`$s ?? ''`) at the source |
 | `TypeError` after adding `strict_types` | a coercion the code relied on | cast or fix the caller explicitly where the value enters |
-| `Call to undefined function` after an upgrade | removed function or missing extension | use the replacement from the PHP migration guides (php.net/manual/en/migration80.php through migration84.php, "Backward Incompatible Changes") |
+| `Call to undefined function` after an upgrade | removed function or missing extension | use the replacement from the PHP migration guides (php.net/manual/en/migration80.php up to the guide for the target release, such as migration84.php for 8.4; see "Backward Incompatible Changes") |
 
 `composer show --tree vendor/pkg` and `composer depends vendor/pkg` show the dependency path. `composer check-platform-reqs` lists missing PHP and extension requirements.
 

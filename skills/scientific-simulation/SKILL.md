@@ -4,7 +4,7 @@ description: Numerical simulation discipline for physics, chemistry, materials a
 license: MIT
 compatibility: Any Agent Skills host. Language-agnostic; examples assume Python with NumPy and SciPy but the rules apply to Fortran, C++, Julia or MATLAB codes.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -45,7 +45,7 @@ Implicit methods remove the stability limit for linear problems but not the accu
 1. **Specify** the model per rule 1 and write it at the top of the input or a README.
 2. **Pick the scheme and step** from the stability table; print `C` or the diffusion number at startup and stop the run if it exceeds the limit.
 3. **Verify the code** on a case with a known answer: an analytic solution, or the method of manufactured solutions (choose a solution, derive the source term, check the error falls at the scheme's design order). Do this before any production run, and again after changing the discretisation.
-4. **Convergence study** on the real problem: refine the grid by a constant ratio (2 is common) at least three times, holding everything else fixed; repeat for the time step. Compute the observed order and the Richardson-extrapolated value, and report the grid convergence index (`references/verification-methods.md`). If the observed order is far from the design order, the solution is not in the asymptotic range or there is a bug; refine further or debug, do not report.
+4. **Convergence study** on the real problem: run at least three grids related by a constant refinement ratio (2 is common), holding everything else fixed; repeat for the time step. Compute the observed order and the Richardson-extrapolated value, and report the grid convergence index (`references/verification-methods.md`). If the observed order is far from the design order, the solution is not in the asymptotic range or there is a bug; refine further or debug, do not report.
 5. **Validate** against experimental data where it exists: compare QoIs with both numerical and experimental uncertainty shown, and say which parameters were calibrated on which data. Calibrating and validating on the same data is not validation.
 6. **Parameter sweeps**: define ranges and sampling (grid, Latin hypercube, or Sobol for sensitivity) up front, run each point at a resolution already shown to be converged, and keep failed runs in the results table with their failure mode.
 7. **Post-process** from raw outputs with a script; plots show units, resolution and error bars.

@@ -1,0 +1,11 @@
+{
+  "name": "higgsfield",
+  "description": "Higgsfield's remote MCP server: generate AI images and videos from the agent, signed in with Higgsfield OAuth. Each generation spends your Higgsfield credits.",
+  "version": "0.1.0",
+  "category": "ai",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.higgsfield.ai/mcp",
+  "auth": "oauth",
+  "homepage": "https://higgsfield.ai"
+}

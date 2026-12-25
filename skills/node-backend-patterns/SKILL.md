@@ -4,7 +4,7 @@ description: Production rules for Node.js HTTP services written directly on Expr
 license: MIT
 compatibility: Any Agent Skills host. Needs Node.js 18+ (prefer the current LTS) and the project's package manager.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: writes-files
   kete-loom/requires: "node"

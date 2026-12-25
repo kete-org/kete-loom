@@ -4,7 +4,7 @@ description: Gets email into the inbox instead of spam by setting up SPF, DKIM, 
 license: MIT
 compatibility: Any Agent Skills host. DNS checks use dig or nslookup; header checks need a raw message (.eml) or the provider's logs. Changes are made in the user's DNS host and email provider.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: business
   kete-loom/risk: network
   kete-loom/requires: "dig"

@@ -4,7 +4,8 @@
     "My $effect keeps re-running forever when I update the counter",
     "Add a SvelteKit form action for the newsletter signup with server validation",
     "Should this SvelteKit load go in +page.ts or +page.server.ts? It reads the database",
-    "One user's cart is showing up for another user in our SvelteKit app"
+    "One user's cart is showing up for another user in our SvelteKit app",
+    "We bumped @sveltejs/kit to 3 and now the build can't resolve $lib and ignores svelte.config.js, what do we need to change?"
   ],
   "should_not_trigger": [
     "Add a Nuxt server route that returns the product list",

@@ -7,7 +7,7 @@
 <p align="center"><strong>Des Agent Skills, sous-agents et commandes sélectionnés et testés pour les agents de code.</strong><br/>
 Une seule source. S'installe tel quel dans Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code et Kiro.</p>
 
-<!-- translated from README.md, source 71f6d298dd66 -->
+<!-- translated from README.md, source 280bd282ebf6 -->
 
 <!-- counts:start --><!-- counts:end -->
 
@@ -86,6 +86,7 @@ irm https://raw.githubusercontent.com/Kete-org/kete-loom/main/install.ps1 | iex
 |---|---|
 | Claude Code | `/plugin marketplace add Kete-org/kete-loom` puis `/plugin install kete-loom@kete-loom` |
 | Codex | `codex plugin marketplace add Kete-org/kete-loom` puis `codex plugin add kete-loom@kete-loom` |
+| Cursor | `git clone https://github.com/Kete-org/kete-loom ~/.cursor/plugins/local/kete-loom` puis **Developer: Reload Window** (`git pull` dans ce dossier pour mettre à jour). Skills et agents uniquement ; utilisez l'installateur `npx` pour les règles, les hooks et les serveurs MCP |
 | Gemini CLI | Utilisez l'installateur `npx` (Gemini lit `~/.agents/skills`). Un fichier `gemini-extension.json` est fourni pour `gemini extensions install https://github.com/Kete-org/kete-loom` (expérimental) |
 | Toute CLI de skills | `npx skills add Kete-org/kete-loom` |
 

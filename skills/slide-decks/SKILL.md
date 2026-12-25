@@ -4,7 +4,7 @@ description: Builds presentation decks end to end - a storyline of one idea per 
 license: MIT
 compatibility: Any Agent Skills host. HTML decks need a browser and a local static server; PowerPoint output needs Python with python-pptx or pandoc; PDF export uses Chrome or Chromium, decktape (Node) or LibreOffice.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: docs
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"

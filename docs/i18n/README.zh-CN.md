@@ -7,7 +7,7 @@
 <p align="center"><strong>为编程 agent 精选并经过测试的 Agent Skills、subagent 与命令。</strong><br/>
 一套源文件，无需改动即可安装到 Claude Code、Codex、OpenCode、Cursor、Gemini CLI、GitHub Copilot、Kete Code 和 Kiro。</p>
 
-<!-- translated from README.md, source 71f6d298dd66 -->
+<!-- translated from README.md, source 280bd282ebf6 -->
 
 <!-- counts:start --><!-- counts:end -->
 
@@ -86,6 +86,7 @@ irm https://raw.githubusercontent.com/Kete-org/kete-loom/main/install.ps1 | iex
 |---|---|
 | Claude Code | 先运行 `/plugin marketplace add Kete-org/kete-loom`，再运行 `/plugin install kete-loom@kete-loom` |
 | Codex | 先运行 `codex plugin marketplace add Kete-org/kete-loom`，再运行 `codex plugin add kete-loom@kete-loom` |
+| Cursor | 先运行 `git clone https://github.com/Kete-org/kete-loom ~/.cursor/plugins/local/kete-loom`，再执行 **Developer: Reload Window**（更新时在该目录运行 `git pull`）。仅包含技能和代理；规则、钩子和 MCP 服务器请用 `npx` 安装器 |
 | Gemini CLI | 使用 `npx` 安装器（Gemini 会读取 `~/.agents/skills`）。仓库中也附带了 `gemini-extension.json`，可用于 `gemini extensions install https://github.com/Kete-org/kete-loom`（实验性） |
 | 任意 skills CLI | `npx skills add Kete-org/kete-loom` |
 

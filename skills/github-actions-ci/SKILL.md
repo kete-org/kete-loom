@@ -4,7 +4,7 @@ description: Writes, hardens and debugs GitHub Actions workflows under .github/w
 license: MIT
 compatibility: Any Agent Skills host. Reading run logs and re-running jobs needs the GitHub CLI (gh) authenticated to the repository.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: runs-commands
   kete-loom/requires: "git, gh"
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@<sha> # vN
         with:

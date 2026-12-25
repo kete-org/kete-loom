@@ -4,7 +4,7 @@ description: Writes and fixes Dockerfiles and Docker Compose files that build sm
 license: MIT
 compatibility: Any Agent Skills host. Building and running images needs Docker with BuildKit (default in current Docker Engine and Docker Desktop) and the docker compose plugin.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: runs-commands
   kete-loom/requires: "docker"

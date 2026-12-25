@@ -4,7 +4,7 @@ description: Turns data protection law (EU/UK GDPR, Ghana Data Protection Act 20
 license: MIT
 compatibility: Any Agent Skills host. Works on any codebase; no CLI needed. Statutory detail lives in references/jurisdictions.md and must be checked against the regulator's current text.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: compliance
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

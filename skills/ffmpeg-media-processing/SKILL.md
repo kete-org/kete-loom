@@ -4,7 +4,7 @@ description: FFmpeg and ffprobe command lines for audio and video work - transco
 license: MIT
 compatibility: Any Agent Skills host. Needs ffmpeg and ffprobe on PATH; hardware encoders need a matching GPU, driver and an ffmpeg build that includes them.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "ffmpeg, ffprobe"

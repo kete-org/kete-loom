@@ -4,7 +4,7 @@ description: Reconstructs and tests an API from captured HTTP traffic - browser 
 license: MIT
 compatibility: Any Agent Skills host. Reads HAR/JSON captures locally; mitmproxy flow dumps need mitmproxy's tools or a parser.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: testing
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"
@@ -22,14 +22,14 @@ A capture is full of live credentials. **Before** you quote, summarise, or write
 2. Replace each with a stable placeholder (`<BEARER_1>`, `<COOKIE_SESSION>`) so you can still reason about *which* credential flows where, without printing it.
 3. Never paste a full raw request containing a real credential, even when the user asks — show the redacted form and say what you removed.
 
-`references/formats.md` lists the exact fields each format stores secrets in.
+Before redacting, read `references/formats.md`: it lists the exact fields each format stores secrets in.
 
 ## 1. Load the capture
 
 Identify the format by extension/shape:
 - **`.har`** — JSON, `log.entries[]`; each entry has `request`, `response`, `time`, `startedDateTime`. Browser DevTools → Network → Save all as HAR.
 - **`.chlsj`** — Charles JSON session export, an array of transactions with `host`, `path`, `request`, `response`, `durations`.
-- **mitmproxy flows** — binary dump; read with `mitmdump -nr flows -s` or the mitmproxy Python `io.FlowReader`. Ask the user to re-export as HAR if no mitmproxy tooling is available.
+- **mitmproxy flows** — binary dump; convert to HAR with `mitmdump -nr flows --set hardump=out.har` (mitmproxy 10.1+) or read with the mitmproxy Python `io.FlowReader`. Ask the user to re-export as HAR if no mitmproxy tooling is available.
 
 Parse to a normalised list of `{method, url, status, duration_ms, request_headers, request_body, response_headers, response_body}`. Read large bodies lazily; summarise, don't dump.
 

@@ -32,9 +32,9 @@ Native MIME types: `application/vnd.google-apps.document`, `.spreadsheet`, `.pre
 
 Upload: `uploadType=media` for small content-only uploads, `multipart` for content plus metadata, `resumable` for large files or unreliable networks.
 
-## Drive quotas (projects created on or after 1 May 2026)
+## Drive quotas (as updated on 1 May 2026)
 
-Per-unit: 1,000,000 units per minute per project, 325,000 per minute per user per project. Costs: read 5, list 100, download 200, edit 50, other (e.g. `files.generateIds`) 5. Usage above 400,000,000 units per project per day may be billed, so prefer `changes.list` over repeated full `files.list` scans. 750 GB per user per day of uploads and copies across My Drive and shared drives. Projects that used the API between November 2025 and April 2026 keep their previous quotas. Errors: `403 userRateLimitExceeded`, `429`.
+Per-unit: 1,000,000 units per minute per project, 325,000 per minute per user per project. Costs: read 5, list 100, download 200, edit 50, other (e.g. `files.generateIds`) 5. The default Standard Tier is never billed. From 1 April 2027, projects enrolled in the Scaled Tier are charged for successful requests beyond a daily no-charge allowance per billing bucket (the limits page lists the buckets and allowances), so prefer `changes.list` over repeated full `files.list` scans. 750 GB per user per day of uploads and copies across My Drive and shared drives. Projects that still have higher limits keep them until 1 April 2027, then revert to Standard Tier limits unless they enrol in the Scaled Tier or claim the internal-use exception. Errors: `403 userRateLimitExceeded`, `429`.
 
 ## Sheets
 

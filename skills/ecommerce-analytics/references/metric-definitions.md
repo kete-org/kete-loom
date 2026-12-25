@@ -54,7 +54,7 @@ rfm["F"] = q(rfm["frequency"], [1, 2, 3, 4, 5])
 rfm["M"] = q(rfm["monetary"], [1, 2, 3, 4, 5])
 ```
 
-Values are ranked before `qcut` because many customers share a frequency of 1 (or the same recency), which produces duplicate bin edges; ties are then split arbitrarily, so read F scores of 1 and 2 together. Example segment rules: champions R>=4 and F>=4; at risk R<=2 and F>=3; one-time F=1; lapsed R=1.
+Values are ranked before `qcut` because many customers share a frequency of 1 (or the same recency), which produces duplicate bin edges; ties are then split arbitrarily, so read F scores of 1 and 2 together. Example segment rules, applied in this order: one-time `frequency == 1` (the raw count, not the F score: when most customers have bought once, the ranking spreads them across several F scores); champions R>=4 and F>=4; at risk R<=2 and F>=3; lapsed R=1.
 
 ## Revenue decomposition
 

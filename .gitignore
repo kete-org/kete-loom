@@ -10,6 +10,7 @@ site/
 !.github/
 !.claude-plugin/
 !.codex-plugin/
+!.cursor-plugin/
 !.agents/
 .agents/*
 !.agents/plugins/

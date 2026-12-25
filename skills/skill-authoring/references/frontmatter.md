@@ -23,8 +23,9 @@ These rules are the strictest subset accepted by every major Agent Skills host a
 | Cursor (own folder) | `~/.cursor/skills` | `.cursor/skills` |
 | Gemini CLI (own folder) | `~/.gemini/skills` | `.gemini/skills` |
 | GitHub Copilot (own folder) | `~/.copilot/skills` | `.github/skills` |
+| Kiro (own folder only) | `~/.kiro/skills` | `.kiro/skills` |
 
-Installing into `~/.agents/skills` plus `~/.claude/skills` reaches all of them.
+Installing into `~/.agents/skills` plus `~/.claude/skills` reaches all of them except Kiro, which reads only its own folder and needs its own copy.
 
 ## Optional Codex UI file
 

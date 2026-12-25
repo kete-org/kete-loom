@@ -1,6 +1,6 @@
 # SEO audit: detailed checks
 
-Read this when auditing a live site. Replace `$SITE` with the origin, for example `https://example.com`.
+Read this before starting the checks, for a live site or a codebase. Replace `$SITE` with the origin, for example `https://example.com`.
 
 ## Fetching
 

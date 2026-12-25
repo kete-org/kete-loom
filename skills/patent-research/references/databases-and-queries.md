@@ -28,7 +28,7 @@ Read this when building a search (section 1). Syntax changes; if a query fails, 
 
 Build each query as concept blocks joined with AND, synonyms inside a block joined with OR, and a class block when you have one.
 
-Espacenet Smart search (field identifiers such as `ti` title, `ab` abstract, `ta` title or abstract, `cl` claims, `cpc` classification, `pa` applicant, `pd` publication date; `txt` covers different fields in different interfaces, and a `/low` qualifier widens a CPC symbol to its child groups; check the current help page):
+Espacenet Smart search (field identifiers such as `ti` title, `ab` abstract, `ta` title or abstract, `claims` claims, `cpc` CPC classification, `cl` IPC or CPC classification, `pa` applicant, `pd` publication date; `txt` covers different fields in different interfaces, and a `/low` qualifier widens a CPC symbol to its child groups; check the current help page):
 
 ```
 ta=(drone OR "unmanned aerial") AND ta=(parcel OR package) AND cpc=B64U

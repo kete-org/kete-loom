@@ -4,7 +4,7 @@ description: Technical and on-page SEO audit of a website or its source code, co
 license: MIT
 compatibility: Any Agent Skills host. Works on a codebase offline; live checks need network access and optionally curl. Search Console and analytics data come from the user.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: business
   kete-loom/risk: network
   kete-loom/requires: "curl"
@@ -23,6 +23,7 @@ Find what stops search engines from crawling, indexing and understanding the sit
    - Which pages matter most (top landing pages, product or pricing pages). Audit those first.
 2. Ask for Search Console exports if they exist (Pages/indexing report, Performance by page and query, Core Web Vitals report). Real data beats guesses. If none, say so in the report.
 3. **Stop and ask** before crawling more than a few hundred URLs, or any site the user does not own.
+4. Read `references/checks.md` before starting the checks below: it has the fetch commands for a live site, what to search for in a codebase, the full check list, and the extra checks for an audit that follows a migration.
 
 ## 1. Crawlability
 
@@ -71,8 +72,6 @@ For each priority page check:
 - Find orphan pages (in the sitemap but with no internal links) and broken internal links.
 - Anchor text describes the target page; avoid "click here".
 - Internal links point straight at the canonical URL, not through redirects.
-
-The detailed check list with commands is in `references/checks.md`. Read it when you audit a live site.
 
 ## 7. Prioritise
 

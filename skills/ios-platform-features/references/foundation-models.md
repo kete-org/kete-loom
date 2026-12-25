@@ -83,7 +83,7 @@ let session = LanguageModelSession(tools: [FindContacts()], instructions: "Help 
 
 ## Errors (iOS 26 SDK)
 
-`LanguageModelSession.GenerationError` cases include `exceededContextWindowSize`, `guardrailViolation`, `unsupportedLanguageOrLocale`, `concurrentRequests`, `decodingFailure`, `assetsUnavailable`, `rateLimited`, `refusal` and `unsupportedGuide`. On context overflow, start a new session with a shorter summary of the conversation. On a guardrail violation or refusal, show a neutral message and let the user edit the input. The iOS 27 SDK adds `LanguageModelError` (model errors), `SystemLanguageModel.Error` (on-device model errors) and `LanguageModelSession.Error` (session errors); read their symbol pages for the case names before catching them.
+`LanguageModelSession.GenerationError` cases include `exceededContextWindowSize`, `guardrailViolation`, `unsupportedLanguageOrLocale`, `concurrentRequests`, `decodingFailure`, `assetsUnavailable`, `rateLimited`, `refusal` and `unsupportedGuide`. On context overflow, start a new session with a shorter summary of the conversation. On a guardrail violation or refusal, show a neutral message and let the user edit the input. The iOS 27 SDK deprecates `GenerationError`: an app built with Xcode 27 or later is thrown `LanguageModelError` (model errors, such as `contextSizeExceeded`, `guardrailViolation`, `refusal`, `rateLimited`), `SystemLanguageModel.Error` (on-device model errors: `assetsUnavailable`) or `LanguageModelSession.Error` (session misuse: `concurrentRequests`) instead, so a `catch` that only matches `GenerationError` no longer fires there. Read their symbol pages for the full case list before catching them.
 
 ## Testing
 

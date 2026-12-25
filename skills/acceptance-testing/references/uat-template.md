@@ -9,7 +9,7 @@ Copy this into the UAT file and fill it in as the session runs. Update the summa
 - Branch / commit: <branch> @ <sha>
 - Started: <date>   Updated: <date>
 - Status: in progress | complete
-- Summary: <n> pass, <n> fail, <n> skipped, <n> blocked, <n> pending
+- Summary: <n> pass, <n> fixed, <n> fail, <n> skipped, <n> blocked, <n> pending
 
 ## Cold start
 

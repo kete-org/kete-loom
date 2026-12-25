@@ -4,7 +4,7 @@ description: Diagnoses Border Gateway Protocol problems on Cisco, Juniper, Arist
 license: MIT
 compatibility: Any Agent Skills host. Works from pasted router output; live checks need read-only CLI access to the router and web access to public looking glasses and route collectors.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: read-only
   kete-loom/owner: "Kete-org"
@@ -30,8 +30,8 @@ Get `show bgp summary` (or `show ip bgp summary`, Junos `show bgp summary`, FRR 
 | State seen | Usual cause | Check |
 |---|---|---|
 | `Idle` | Admin shutdown, no route to peer, max-prefix tripped, or waiting after errors | `show bgp neighbors` last reset reason; `Idle (Admin)` / `Idle (PfxCt)` on IOS |
-| `Active` / `Connect` cycling | TCP 179 never completes: wrong peer IP, ACL or firewall, peer not configured, wrong source interface | Ping the peer from the configured source; `update-source` on loopback peers; ACLs and CoPP for TCP 179 |
-| `OpenSent` / `OpenConfirm` then reset | OPEN rejected: wrong remote AS, bad router ID, capability or hold-time mismatch, MD5/TCP-AO password mismatch | Logs for NOTIFICATION code 2/x; on IOS `%TCP-6-BADAUTH` means password mismatch |
+| `Active` / `Connect` cycling | TCP 179 never completes: wrong peer IP, ACL or firewall, peer not configured, wrong source interface, or an MD5/TCP-AO password mismatch (the receiver drops the segments silently) | Ping the peer from the configured source; `update-source` on loopback peers; ACLs and CoPP for TCP 179; on IOS `%TCP-6-BADAUTH` in the logs means password mismatch |
+| `OpenSent` / `OpenConfirm` then reset | OPEN rejected: wrong remote AS, bad router ID, capability or hold-time mismatch | Logs for NOTIFICATION code 2/x |
 | Up then flaps every ~3 min | Hold timer expiry: loss, CPU, MTU problems on large updates | NOTIFICATION 4; interface errors; ping with DF at full MTU |
 | Up then drops at a prefix count | Max-prefix limit | Cease subcode 1; compare received count to `maximum-prefix` |
 

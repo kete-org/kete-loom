@@ -88,5 +88,9 @@ plugin.agents = pluginAgents();
 plugin.hooks = PLUGIN_HOOKS_FILE;
 fs.writeFileSync(pluginPath, JSON.stringify(plugin, null, 2) + '\n');
 fs.writeFileSync(path.join(REPO_ROOT, PLUGIN_HOOKS_FILE), pluginHooksText());
+const cursorPath = path.join(REPO_ROOT, '.cursor-plugin', 'plugin.json');
+const cursor = JSON.parse(fs.readFileSync(cursorPath, 'utf8'));
+cursor.agents = pluginAgents();
+fs.writeFileSync(cursorPath, JSON.stringify(cursor, null, 2) + '\n');
 
-console.log(`catalog.json, README tables, Claude plugin agents and hooks updated (${skills.length} skills, ${agents.length} agents, ${commands.length} commands, ${rules.length} rules, ${hooks.length} hooks, ${mcp.length} MCP servers)`);
+console.log(`catalog.json, README tables, Claude and Cursor plugin agents, Claude plugin hooks updated (${skills.length} skills, ${agents.length} agents, ${commands.length} commands, ${rules.length} rules, ${hooks.length} hooks, ${mcp.length} MCP servers)`);

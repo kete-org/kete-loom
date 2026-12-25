@@ -1,7 +1,7 @@
 {
   "should_trigger": [
     "Rewrite our README so someone new can install the CLI and run their first command in five minutes",
-    "Write a how-to guide for rotating API keys in our service",
+    "Write a how-to guide for our developer docs that shows API customers how to rotate their API keys, with a curl example for each step",
     "Our API reference is a mess, restructure the docs for the REST endpoints with examples for each",
     "Nobody reads our getting-started docs. Can you make them task-first with runnable code samples?"
   ],

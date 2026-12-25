@@ -4,7 +4,7 @@ description: Local raster image work with ImageMagick, libvips or sharp, and Pil
 license: MIT
 compatibility: Any Agent Skills host. Needs at least one of ImageMagick 7 (magick), libvips (vips, vipsthumbnail) or Node with sharp, or Python with Pillow; exiftool for metadata; rembg (Python) for background removal.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -44,7 +44,7 @@ Record format, dimensions, file size, orientation, colour profile, transparency,
 
 libvips: `vipsthumbnail in.jpg --size '1600x>' -o '/abs/path/out/%s.webp[Q=78]'` resizes (shrink only, from the `>`) and converts in one step; a relative `-o` path is resolved against each input file's folder, so give an absolute one. Pillow: `ImageOps.exif_transpose(im)`, then `im.thumbnail((1600, 1600), Image.Resampling.LANCZOS)`, then `im.save("out.webp", quality=80, method=6)`.
 
-Quality numbers are starting points; check the result (section 4) and adjust.
+Quality numbers are starting points; check the result (section 7) and adjust.
 
 ## 3. Web delivery
 

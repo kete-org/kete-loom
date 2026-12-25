@@ -4,7 +4,7 @@ description: User acceptance testing of delivered work run together with the use
 license: MIT
 compatibility: Any Agent Skills host. Needs git to find what changed. The user must be available to try each step; the agent records, it does not judge alone.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: testing
   kete-loom/risk: writes-files
   kete-loom/requires: "git"
@@ -92,7 +92,7 @@ End every session with this report, even a partial one:
 ## Acceptance test: <feature or phase>
 Source: <plan/ticket/spec used>   Commit: <sha>   UAT file: <path>
 Result: accepted | accepted with known issues | not accepted | incomplete
-Checks: <n> pass, <n> fail, <n> skipped, <n> blocked, <n> pending
+Checks: <n> pass, <n> fixed, <n> fail, <n> skipped, <n> blocked, <n> pending
 Cold start: pass | fail (<step>) | not run (<why>)
 Failures:
 - <ID> [blocker|major|minor]: <one line> -> <handed to debugging | fixed in <sha> | deferred>

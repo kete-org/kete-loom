@@ -79,6 +79,7 @@ dig +short -x <sending-ip>        # reverse DNS (PTR)
 ## Sources
 
 - Gmail sender guidelines: https://support.google.com/a/answer/81126 and FAQ (48-hour unsubscribe): https://support.google.com/a/answer/14229414
+- Yahoo sender requirements: https://senders.yahooinc.com/best-practices/
 - Outlook.com high-volume senders (`550 5.7.515`): https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com
 - Gmail BIMI: https://knowledge.workspace.google.com/admin/security/set-up-bimi
 - SPF: https://www.rfc-editor.org/rfc/rfc7208 . DMARC: https://www.rfc-editor.org/rfc/rfc9989 . One-click unsubscribe: https://www.rfc-editor.org/rfc/rfc8058

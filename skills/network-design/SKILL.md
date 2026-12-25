@@ -4,7 +4,7 @@ description: Produces a vendor-neutral design for an enterprise campus or multi-
 license: MIT
 compatibility: Any Agent Skills host. Produces design documents and plans; no device access needed. Device configuration belongs to the vendor or automation skills.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: read-only
   kete-loom/owner: "Kete-org"
@@ -48,7 +48,7 @@ Do not design until you know the growth figure, the uptime target and which syst
 
 ## 4. Redundancy
 
-- Gateways: a first-hop redundancy protocol (VRRP per RFC 5798 is the open standard; HSRP or GLBP on Cisco) or an active-active design such as anycast gateways in EVPN, or multi-chassis link aggregation (vPC, MLAG, StackWise Virtual) with LACP uplinks.
+- Gateways: a first-hop redundancy protocol (VRRP per RFC 9568 is the open standard; HSRP or GLBP on Cisco) or an active-active design such as anycast gateways in EVPN, or multi-chassis link aggregation (vPC, MLAG, StackWise Virtual) with LACP uplinks.
 - Every access switch dual-homed to two distribution switches; every distribution switch to two core switches.
 - Two ISPs with different physical paths into the building, on two edge routers and two firewalls in an HA pair.
 - Power: dual PSUs on separate feeds, UPS for core, edge and wireless controllers.

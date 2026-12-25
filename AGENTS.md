@@ -13,7 +13,7 @@ This repo is a library of Agent Skills, subagents and slash commands, plus the t
 - `scripts/lib/observations.js`: the observation log (user scope, `~/.kete-loom/observations/`): id derivation, archival, restatement refusal, scans that check their own counts. The `skill-observations` skill and `/skill-review` command are its instructions; the `load-session-context` and `capture-lessons` hooks read it.
 - `scripts/lib/`: shared code (frontmatter parser, item loader, host target paths, per-host renderer).
 - `scripts/lint-skills.js`, `scripts/run-evals.js`, `scripts/build-catalog.js`: quality gates and catalog.
-- `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `gemini-extension.json`: native plugin manifests. Their versions must match `package.json`.
+- `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.agents/plugins/`, `gemini-extension.json`: native plugin manifests. Their versions must match `package.json`.
 - `profiles.json`: install profiles; `scripts/lib/profiles.js` resolves them and detects a project's languages and frameworks.
 - `scripts/build-site.js`: builds the static catalog site (`npm run site`, output in the git-ignored `site/`); `.github/workflows/pages.yml` deploys it.
 - `docs/SKILL_SPEC.md`: the rules every skill, agent and command follows.
@@ -23,8 +23,8 @@ This repo is a library of Agent Skills, subagents and slash commands, plus the t
 - Follow `docs/SKILL_SPEC.md` for every skill, agent and command. Only `name`, `description`, `license`, `compatibility` and `metadata` at the top level; metadata values are strings.
 - Keep each `SKILL.md`, `AGENT.md` and command file under 300 lines. Long material goes in `references/`.
 - Every skill, agent or command change bumps its `kete-loom/version`.
-- A release bumps the version in `package.json` and all five plugin manifests together; follow `docs/RELEASING.md` (a `vX.Y.Z` tag publishes to npm).
-- After adding, renaming or editing an item's description, run `npm run catalog` and commit `catalog.json`, `README.md` and `.claude-plugin/plugin.json`.
+- A release bumps the version in `package.json` and all six plugin manifests together; follow `docs/RELEASING.md` (a `vX.Y.Z` tag publishes to npm).
+- After adding, renaming or editing an item's description, run `npm run catalog` and commit `catalog.json`, `README.md`, `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`.
 - No new npm dependencies in `bin/` or `scripts/lib/`; the installer must stay zero-dependency.
 - Tests never write to the real home folder: point `KETE_LOOM_STATE_DIR`, `KETE_LOOM_OBSERVATIONS_DIR` and `--home` at temporary folders.
 
