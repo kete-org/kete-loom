@@ -1,6 +1,6 @@
 ---
 name: "finishing-a-branch"
-description: "Closes out completed work on a feature branch - re-runs the test suite and stops if it is red, confirms the base branch, then offers exactly four outcomes (merge locally, push and open a pull request, keep the branch for later, or discard it) and carries out the one the user picks, re-testing after a local merge and cleaning up the worktree only when the work has landed or been thrown away. Use when implementation on a branch is finished and the user needs to decide how it gets integrated, or says \"wrap this branch up\"."
+description: "Closes out completed work on a feature branch - re-runs the test suite and stops if it is red, confirms the base branch, then offers exactly four outcomes (merge locally, push and open a pull request, keep the branch for later, or discard it) and carries out the one the user picks, re-testing after a local merge and cleaning up the worktree only when the work has landed or been thrown away. Use when implementation on a branch is finished and the user needs to decide how it gets integrated, says \"wrap this branch up\", or says its pull request has merged and wants the leftovers cleaned up."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs git and the project's test runner; opening a pull request needs the forge's CLI (gh, glab) or its web page."
 ---
@@ -17,7 +17,7 @@ Neighbours: `git-workflow` for rebasing and conflicts, `conventional-commits` fo
 2. Run the project's full check set (build, lint, type-check, tests). Use the `verification-loop` skill or `/verify` if installed; otherwise the commands from CI config or package scripts.
 3. If anything fails, **stop**. Report the failures and do not show the menu. A branch that is red is not finished.
 
-A green run from earlier in the session does not count; run it on the tree as it is now.
+A green run from earlier in the session does not count, unless the `verification-loop` receipt helper (`receipt.js check`) confirms that the same command passed on the tree as it is now. Your memory of a green run is not a receipt.
 
 ## 2. Gather the facts
 
@@ -95,12 +95,24 @@ Commits removed this way can usually be recovered for a while from `git reflog`;
 
 ## 5. Clean up the worktree
 
-Only after option 1 succeeded or option 4 was confirmed. For options 2 and 3, keep it.
+Only after option 1 succeeded, option 4 was confirmed, or step 6 proved the pull request merged. For options 2 and 3, keep it until then.
 
 - Not in a linked worktree: nothing to do.
 - A worktree you or the user created (for example under `.worktrees/`, `worktrees/` or the agreed global folder): from the main checkout run `git worktree remove <path>` and then `git worktree prune`.
 - If removal is refused because of modified or untracked files, show `git -C <path> status --short` and ask: commit them, move them, or delete them. Never add `--force` yourself.
 - A worktree the host created and manages: leave it, and use the host's own exit or cleanup action if it has one.
+
+## 6. After the pull request merges
+
+When the user says the pull request has merged, or comes back to a branch that had one, skip the menu:
+
+1. **Prove the merge.** Ask the forge, for example `gh pr view <branch> --json number,state,mergedAt,baseRefName,headRefOid`. Anything but `MERGED`: **stop**, report the state and change nothing. No forge CLI: ask the user for the merge commit, and check it is on the base after `git fetch`.
+2. **Look for work the merge didn't take.** `git -C <path> status --short` must be empty, and the local branch tip must equal the merged head (`headRefOid`) or be an ancestor of it (`git merge-base --is-ancestor <branch> <headRefOid>`). If there are extra commits or files, **stop**, list them and ask.
+3. Stop only the servers and watchers you started for this branch.
+4. From the main checkout, remove this branch's worktree (step 5), then `git branch -d <branch>`. After a squash or rebase merge `-d` refuses; show the merged pull request and ask before using `-D`.
+5. Delete the remote branch only if the user confirms and it still exists.
+
+Touch only this branch and its worktree, even if others look finished; list those instead.
 
 ## Never
 
@@ -114,7 +126,7 @@ Only after option 1 succeeded or option 4 was confirmed. For options 2 and 3, ke
 ```
 ## Branch finished: <branch>
 Checks before: <commands> -> pass
-Choice: merge locally | pull request | kept | discarded
+Choice: merge locally | pull request | kept | discarded | cleaned up after merged PR <number>
 Result: <merge commit sha and post-merge checks> | <PR URL> | <branch and path kept> | <what was deleted>
 Worktree: removed | kept at <path> | none
 Not done (needs you): <push base, delete remote branch, or none>

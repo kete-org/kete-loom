@@ -4,7 +4,8 @@
     "All tasks in the plan are implemented. What do we do with this branch now, merge it or open a PR?",
     "I'm finished with feat/dark-mode, merge it back into develop locally and clean up the worktree",
     "Throw away the experiment branch, I don't want any of it",
-    "Implementation complete on this worktree, help me integrate it"
+    "Implementation complete on this worktree, help me integrate it",
+    "PR 212 for feat/invoice-export just got merged, can you get rid of the local branch and the worktree I had for it"
   ],
   "should_not_trigger": [
     "Write the release notes for version 2.4 from the merged PRs",

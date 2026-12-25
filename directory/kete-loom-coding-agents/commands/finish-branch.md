@@ -12,6 +12,7 @@ If the `finishing-a-branch` skill is available, follow it. Otherwise:
 3. Offer exactly four choices and wait: merge into the base locally, push and open a pull request, keep the branch as it is, or discard it.
 4. Merge: switch to the base, `git merge <branch>`, re-run the checks, then delete the branch with `git branch -d`. Pull request: `git push -u origin <branch>` and create it as `/pr` does. Keep: change nothing. Discard: list the commits and files that will be lost and require the user to type `discard <branch>` before `git branch -D`.
 5. Remove the branch's worktree (`git worktree remove`, then `git worktree prune`) only after a merge or a confirmed discard; keep it for a pull request.
+6. If the branch's pull request has already merged, skip the choices: confirm the merge with the forge, check that no local commit or file was left out of it, then remove only this branch's worktree and local branch. Stop and ask if anything was left out.
 
 Never force-push, delete a remote branch or use `--force` without the user's explicit consent.
 
