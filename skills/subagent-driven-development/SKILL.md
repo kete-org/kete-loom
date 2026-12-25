@@ -1,10 +1,10 @@
 ---
 name: subagent-driven-development
-description: Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. Every task then passes a spec-compliance check by the spec-reviewer agent and only afterwards a code-quality check by the code-reviewer agent, looping fix and re-review until both pass, with a progress ledger and a whole-branch review at the end. Falls back to inline execution on hosts without subagents. Use when a plan file exists and the user wants it executed task by task with independent review gates between tasks.
+description: Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. Every task then passes a spec-compliance check by the spec-reviewer agent and only afterwards a code-quality check by the code-reviewer agent, looping fix and re-review until both pass; a task sized small up front gets one combined review, and three failed rounds stop the task with a summary for the user. Keeps a progress ledger and ends with a whole-branch review. Falls back to inline execution on hosts without subagents. Use when a plan file exists and the user wants it executed task by task with independent review gates between tasks.
 license: MIT
 compatibility: Best on hosts with subagents; has an inline fallback. Needs git and the project's test runner.
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.2.0"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "git"
@@ -23,12 +23,13 @@ Input: a plan with self-contained tasks, normally written with `implementation-p
 2. Raise problems before starting: tasks that contradict the code, missing dependencies, tasks too big to review (split them). **Stop and ask the user** about anything that would change scope.
 3. Work on a feature branch or separate worktree, never on `main` without explicit consent. Record the base commit SHA.
 4. Run the test suite once. If it's red, report and ask before going on.
-5. Create a ledger (a short Markdown file outside the tracked tree, or in your notes):
+5. Size each task small, medium or large with step 6 of `change-impact-analysis`, and record the size with its reason. Small tasks get one combined review (section 4); everything else, and anything you didn't size, gets both. Size before the work starts, never from the implementer's report, and only ever raise it.
+6. Create a ledger (a short Markdown file outside the tracked tree, or in your notes):
 
 ```
-| # | Task | Status | Commit | Spec review | Quality review | Notes |
-|---|------|--------|--------|-------------|----------------|-------|
-| 1 | ...  | todo   |        |             |                |       |
+| # | Task | Size | Status | Commit | Spec review | Quality review | Rounds | Notes |
+|---|------|------|--------|--------|-------------|----------------|--------|-------|
+| 1 | ...  |      | todo   |        |             |                | 0      |       |
 ```
 
 ## 1. Per task: brief the implementer
@@ -62,13 +63,32 @@ Only after spec PASS. Run the `code-reviewer` agent (or the language reviewer, s
 
 Running quality before spec wastes effort polishing code that may be wrong or unwanted, so keep the order.
 
+**Small tasks: one combined review.** Send one fresh `code-reviewer` the combined brief in `references/reviewer-briefs.md`: requirement first, then quality. First check the size against the real diff; if a condition no longer holds, raise it and run both gates.
+
+### Count the rounds
+
+One round is a review that found something to fix, the fix, and the re-review. Count rounds per task across both gates.
+
+- The same finding comes back: stop patching. Find the shared cause and why the last fix missed it, then fix that.
+- After **three failed rounds**, stop the task. Never pass it because the limit was reached, and never lower a finding's severity to get out. Give the user one summary:
+
+```
+Task <n> stopped after 3 review rounds
+Findings: round 1 <n>, round 2 <n> (<n> repeated), round 3 <n> (<n> repeated)
+Still open: <severity, file:line, one line each>
+Shared cause: <what keeps producing them, or "unknown">
+Options: <keep going with a new approach | change the requirement | split or drop the task>
+```
+
+Carry on with tasks that don't depend on it while you wait.
+
 ## 5. Record and continue
 
 Mark the task done in the ledger with its commit and both review results, tick its box in the plan, and move to the next task. Continue without pausing for the user unless:
 
 - a decision would change scope, a public API, data or security,
 - an action is irreversible or reaches outside the repository (deploys, migrations on shared databases, pushing),
-- the same task has failed review three times, or
+- a task has failed three review rounds (section 4), or
 - the user asked for checkpoints.
 
 ## 6. Finish
@@ -90,7 +110,7 @@ Do each role yourself, in sequence, and keep the roles separate:
 ## Never
 
 - Never run two implementers at the same time on tasks that touch the same files. Run independent tasks in parallel only if their file sets are disjoint and each has its own worktree.
-- Never skip either review, or accept "close enough" on the spec review.
+- Never skip a review a task's size calls for, or accept "close enough" on the spec review.
 - Never trust an implementer's report as evidence; reviewers read the code.
 - Never let implementers or reviewers start their own subagents, or write to shared logs and trackers (the observation log, issues, handoff notes). They report what they noticed; you decide and record it once.
 - Never fix a task's code yourself mid-loop without saying so in the ledger; the reviewers must see the final diff.
@@ -101,7 +121,7 @@ Do each role yourself, in sequence, and keep the roles separate:
 ## Executed: <plan path>
 Branch: <name>, base <sha>, head <sha>
 Tasks: <done>/<total>
-| # | Task | Commit | Spec | Quality | Review rounds |
+| # | Task | Size | Commit | Spec | Quality | Review rounds |
 Branch review: <findings fixed / open>
 Verification: <commands> -> <results>
 Rulings made: <decisions you took without the user, and why>

@@ -301,7 +301,7 @@
     },
     {
       "name": "change-impact-analysis",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2255,13 +2255,13 @@
     },
     {
       "name": "subagent-driven-development",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
         "git"
       ],
-      "description": "Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. Every task then passes a spec-compliance check by the spec-reviewer agent and only afterwards a code-quality check by the code-reviewer agent, looping fix and re-review until both pass, with a progress ledger and a whole-branch review at the end. Falls back to inline execution on hosts without subagents. Use when a plan file exists and the user wants it executed task by task with independent review gates between tasks.",
+      "description": "Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. Every task then passes a spec-compliance check by the spec-reviewer agent and only afterwards a code-quality check by the code-reviewer agent, looping fix and re-review until both pass; a task sized small up front gets one combined review, and three failed rounds stop the task with a summary for the user. Keeps a progress ledger and ends with a whole-branch review. Falls back to inline execution on hosts without subagents. Use when a plan file exists and the user wants it executed task by task with independent review gates between tasks.",
       "path": "skills/subagent-driven-development"
     },
     {

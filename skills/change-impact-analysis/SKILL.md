@@ -4,7 +4,7 @@ description: Blast-radius analysis for a code change, built from the real depend
 license: MIT
 compatibility: Any Agent Skills host. Needs git and the project's own build or test tooling; monorepo commands apply only where that tool is already in use.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "git"
@@ -67,6 +67,26 @@ After the diff is final, rerun step 1 and step 2 and compare with the prediction
 - Consumers predicted but not actually affected: fine, note them.
 - Consumers affected but not predicted: these are the important ones; run their tests and add them to the review.
 
+## 6. Size the checking
+
+Turn the impact into a size, so a small change isn't checked like a large one and a risky one isn't checked like a small one. Give the facts, not only the label.
+
+| Size | When | Checking |
+|---|---|---|
+| Small | Every condition below holds | The tests from step 4, the project's lint and types, one combined review |
+| Medium | Not small, not large | Full check set, separate requirement and quality reviews |
+| Large | A shared contract, schema, stored format, dependency or build file changed, or half or more of the project's packages are affected | As medium, plus the matching specialist review (security, database, payments) and a rollout and rollback note |
+
+Small needs all of these:
+
+- No High-risk consumer, and nothing outside this repository reads what changed.
+- No change to a public API, schema, stored or wire format, dependency, lockfile, build or CI file.
+- Every changed function is reached by a test that ran.
+- If it touches money, login, permissions, security or personal data, tests that guard that behaviour exist and ran, and none was removed or loosened.
+- About 10 source files and 400 changed lines at most, not counting tests and docs.
+
+Size the plan first, then size the final diff again. **The size only goes up**: a failing test or a consumer outside the predicted set, or a condition that stops holding, raises it. Unsure means the larger size. A request to go faster doesn't lower it.
+
 ## Never
 
 - Never declare a change safe because one package's tests pass.
@@ -85,5 +105,6 @@ Outside the graph: <string-keyed refs, other repos, external callers, or "none f
 Commands run: <command> -> <result>
 Coverage gaps: <consumer: what is untested>
 Planned vs actual: <unplanned changes, unpredicted consumers, or "matches">
+Size: small | medium | large, because <the facts that decide it>
 Verdict: safe to merge | merge after <action> | needs staged rollout or split
 ```

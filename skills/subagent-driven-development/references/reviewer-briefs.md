@@ -41,6 +41,28 @@ Focus: correctness bugs, unhandled error paths, broken callers, tests that don't
 Return findings ranked by severity (critical, high, medium, low) with file:line and the smallest fix. Do not edit files.
 ```
 
+## Combined review (small tasks only; send to the `code-reviewer` agent)
+
+```
+Review this small change in two passes. Finish pass 1 before starting pass 2.
+
+Pass 1, requirement: does the change do what the task asked, no more and no less?
+Pass 2, quality: correctness bugs, unhandled error paths, broken callers, tests that don't prove the behaviour.
+
+## Requirement (complete text)
+<paste the task text from the plan>
+
+## Constraints that apply to every task
+<versions, naming, limits>
+
+Sized small because: <the recorded facts>. Check them against the diff. If one doesn't hold, say "NOT SMALL: <which>".
+Commit range: <base sha>..<head sha>   Working directory: <path>
+Test command: <command>
+Treat the implementer's report as claims to check: <paste it>
+
+Return "Requirement: PASS" or the gaps, then quality findings ranked by severity, each with file:line. Do not edit files.
+```
+
 ## Whole-branch review (end of the plan)
 
 ```
