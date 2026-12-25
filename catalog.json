@@ -2212,6 +2212,18 @@
       "path": "skills/social-media-publishing"
     },
     {
+      "name": "software-factory",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "description": "Keeps the durable state of a long product build in which many stories go from ready to integrated across many agent sessions - which story is next, who holds it, which quality gates passed on which code, what is parked and why, and how much budget is left - in an engine that refuses any step whose gate has not passed. Use when the user wants a whole product or backlog built story by story under one signed contract, asks to start, resume, pause or check a factory run, or wants gates that an agent cannot declare passed by itself.",
+      "path": "skills/software-factory"
+    },
+    {
       "name": "solidity-patterns",
       "version": "0.1.0",
       "category": "security",

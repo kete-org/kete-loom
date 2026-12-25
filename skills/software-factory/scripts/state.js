@@ -1,0 +1,263 @@
+'use strict';
+
+// The rules of a factory run as pure functions: apply(state, event) gives the next state or throws Refused,
+// next(state) says what to do. No clock, files or git here, so every rule can be tested without them.
+
+// Which states a story may go to from each state. apply() adds the conditions.
+const MOVES = {
+  backlog: ['ready', 'needs_info', 'parked'],
+  needs_info: ['ready', 'parked'],
+  ready: ['claimed', 'needs_info', 'parked'],
+  claimed: ['planned', 'parked', 'failed'],
+  planned: ['tests_locked', 'claimed', 'parked', 'failed'],
+  tests_locked: ['building', 'claimed', 'parked', 'failed'],
+  building: ['verifying', 'tests_locked', 'claimed', 'parked', 'failed'],
+  verifying: ['reviewing', 'building', 'tests_locked', 'claimed', 'parked', 'failed'],
+  reviewing: ['integrated', 'building', 'tests_locked', 'claimed', 'parked', 'failed'],
+  integrated: ['released'],
+  released: [],
+  parked: ['ready'],
+  failed: ['ready', 'parked'],
+};
+const STATES = Object.keys(MOVES);
+const ACTIVE = ['claimed', 'planned', 'tests_locked', 'building', 'verifying', 'reviewing'];
+const FINISHED = ['integrated', 'released'];
+const REVIEWS = ['spec-review', 'quality-review', 'security-review'];
+// The state in which each gate is judged.
+const GATES = { plan: 'claimed', checks: 'verifying', integration: 'reviewing', ...Object.fromEntries(REVIEWS.map((g) => [g, 'reviewing'])) };
+const PRIORITIES = ['must', 'should', 'could'];
+const RUN_MOVES = { draft: ['stopped'], running: ['paused', 'stopped'], paused: ['running', 'stopped'], stopped: [] };
+const ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+
+class Refused extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'Refused';
+  }
+}
+const need = (ok, message) => {
+  if (!ok) throw new Refused(message);
+};
+
+// The part of the budget that is used up, or null.
+function spent(s, now) {
+  const { hours, sessions, spendUsd } = s.config.budget;
+  const pausedNow = s.pausedAt === null ? 0 : now - s.pausedAt;
+  if (hours && now - s.startedAt - s.pausedMs - pausedNow >= hours * 3600000) return `${hours} hours`;
+  if (sessions && s.sessions >= sessions) return `${sessions} sessions`;
+  if (spendUsd && s.usd >= spendUsd) return `$${spendUsd}`;
+  return null;
+}
+
+const depsMet = (s, story) => story.dependsOn.every((d) => FINISHED.includes(s.stories[d].state));
+const activeStories = (s) => Object.values(s.stories).filter((x) => ACTIVE.includes(x.state));
+const passed = (story, gate, tree) => {
+  const g = story.gates[gate];
+  return Boolean(g && g.result === 'pass' && (tree === undefined || (tree && g.tree === tree)));
+};
+
+function checkGraph(stories) {
+  const seen = {};
+  const visit = (id, trail) => {
+    need(seen[id] !== 'open', `stories depend on each other in a circle: ${[...trail, id].join(' -> ')}`);
+    if (seen[id]) return;
+    seen[id] = 'open';
+    for (const d of stories[id].dependsOn) {
+      need(Object.hasOwn(stories, d), `${id} depends on ${d}, which is not in the backlog`);
+      visit(d, [...trail, id]);
+    }
+    seen[id] = 'done';
+  };
+  Object.keys(stories).forEach((id) => visit(id, []));
+}
+
+const HANDLERS = {
+  imported(s, e) {
+    for (const x of e.stories) {
+      need(ID.test(x.id), `"${x.id}" is not a valid story id`);
+      need(PRIORITIES.includes(x.priority), `${x.id}: priority must be one of ${PRIORITIES.join(', ')}`);
+      need(['backlog', 'ready', 'needs_info'].includes(x.state), `${x.id}: a story cannot be imported as ${x.state}`);
+      const { id, title, epic, priority, size, requirements = [], dependsOn = [], spec } = x;
+      const fields = { id, title, epic, priority, size, requirements, dependsOn, spec };
+      const old = Object.hasOwn(s.stories, id) ? s.stories[id] : null;
+      if (!old) s.stories[id] = { ...fields, state: x.state, reason: null, attempt: 0, tries: 0, rounds: 0, replans: 0, gates: {}, locks: null, lease: null, commit: null };
+      else if (old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority) {
+        need(!ACTIVE.includes(old.state) && !FINISHED.includes(old.state), `${id} changed while it is ${old.state}; park it first, or add a new story`);
+        Object.assign(old, fields);
+      }
+    }
+    checkGraph(s.stories);
+  },
+
+  signed(s, e) {
+    need(s.status !== 'stopped', 'the run is stopped');
+    need(e.contract, 'nothing to sign');
+    s.contract = { hash: e.contract, signed: true, how: e.how, at: e.at };
+    s.config = e.config;
+    s.streak = { key: null, stories: [] };
+    if (s.status === 'draft') Object.assign(s, { status: 'running', startedAt: e.at });
+  },
+
+  run(s, e) {
+    need(RUN_MOVES[s.status].includes(e.to), `the run is ${s.status}; it cannot become ${e.to}`);
+    if (e.to === 'paused') s.pausedAt = e.at;
+    else if (s.pausedAt !== null) {
+      s.pausedMs += e.at - s.pausedAt;
+      s.pausedAt = null;
+    }
+    if (e.to === 'running') s.streak = { key: null, stories: [] };
+    s.status = e.to;
+  },
+
+  session(s, e) {
+    s.sessions += 1;
+    s.usd += e.usd || 0;
+  },
+
+  claimed(s, e, story) {
+    need(s.contract.signed, 'the run contract is not signed');
+    need(s.status === 'running', `the run is ${s.status}`);
+    need(e.contract === s.contract.hash, 'the brief or config changed since it was signed; a person must sign again');
+    need(e.owner, 'a claim needs an owner');
+    const over = spent(s, e.at);
+    need(!over, `the budget is spent (${over})`);
+    if (ACTIVE.includes(story.state)) {
+      need(story.lease.until <= e.at, `${story.id} is held by ${story.lease.owner}`);
+    } else {
+      need(story.state === 'ready', `${story.id} is ${story.state}, not ready`);
+      need(depsMet(s, story), `${story.id} depends on stories that are not integrated`);
+      need(story.tries < s.config.caps.storyAttempts, `${story.id} has used its ${s.config.caps.storyAttempts} attempts`);
+      // An abandoned story keeps its slot until someone takes it over.
+      need(activeStories(s).length < s.config.parallel, `${s.config.parallel} already in progress`);
+      Object.assign(story, { state: 'claimed', reason: null, attempt: story.attempt + 1, tries: story.tries + 1, rounds: 0, replans: 0, gates: {}, locks: null });
+    }
+    story.lease = { owner: e.owner, until: 0 };
+  },
+
+  heartbeat(s, e, story) {
+    need(ACTIVE.includes(story.state), `${story.id} is ${story.state}, not in progress`);
+  },
+
+  gate(s, e, story) {
+    need(Object.hasOwn(GATES, e.gate), `unknown gate "${e.gate}"`);
+    need(['pass', 'fail'].includes(e.result), 'a gate result is pass or fail');
+    need(story.state === GATES[e.gate], `the ${e.gate} gate is judged while ${GATES[e.gate]}; ${story.id} is ${story.state}`);
+    need(e.gate === 'plan' || e.tree, `the ${e.gate} gate needs the id of the code it judged`);
+    const { result, tree, commit, command, exit, evidence, by, at } = e;
+    story.gates[e.gate] = { result, tree, commit, command, exit, evidence, by, at };
+  },
+
+  locked(s, e, story) {
+    need(MOVES[story.state].includes('tests_locked'), `${story.id} is ${story.state}; tests are locked after the plan passes`);
+    need(Object.keys(e.files || {}).length, 'no test files to lock');
+    if (story.state !== 'planned') {
+      need(e.reason, 'the tests are locked; changing them needs a reason');
+      rework(s, story);
+    }
+    // Tests that pass before the code exists prove nothing. After a re-plan some may pass, so say why.
+    need(e.exit !== 0 || e.reason, 'the acceptance tests already pass; they must fail before the code is written');
+    const { files, command, exit, commit, reason = null, at } = e;
+    story.locks = { files, command, exit, commit, reason, at };
+    story.state = 'tests_locked';
+  },
+
+  moved(s, e, story) {
+    const from = story.state;
+    const { to } = e;
+    need(STATES.includes(to) && MOVES[from].includes(to), `${story.id} is ${from}; it cannot become ${to}`);
+    need(to !== 'tests_locked', 'locking the tests moves the story there');
+    if (['parked', 'failed', 'needs_info'].includes(to)) need(e.reason, `say why ${story.id} is ${to}`);
+    if (to === 'planned') need(passed(story, 'plan'), `${story.id}: the plan gate has not passed`);
+    if (to === 'reviewing') need(passed(story, 'checks', e.tree), `${story.id}: the checks gate has not passed on this code`);
+    if (to === 'integrated') {
+      for (const g of ['checks', ...REVIEWS, 'integration']) need(passed(story, g, e.tree), `${story.id}: the ${g} gate has not passed on this code`);
+      story.commit = e.commit;
+      s.streak = { key: null, stories: [] };
+    }
+    if (to === 'building' && from !== 'tests_locked') rework(s, story);
+    if (to === 'claimed') {
+      need(ACTIVE.includes(from), `claim ${story.id} instead`);
+      need(story.replans < 1, `${story.id} was already re-planned once`);
+      Object.assign(story, { replans: story.replans + 1, rounds: 0, gates: {}, locks: null });
+    }
+    if (to === 'released') need(e.by === 'person', 'only a person releases');
+    if (to === 'ready' && from !== 'backlog') {
+      if (from !== 'failed') need(e.by === 'person', `${story.id} is ${from}; a person has to answer first`);
+      if (e.by === 'person') story.tries = 0;
+      need(story.tries < s.config.caps.storyAttempts, `${story.id} has used its ${s.config.caps.storyAttempts} attempts`);
+    }
+    // Several stories stopping for the same reason in a row point at the setup, not the stories.
+    if (to === 'failed' || (to === 'parked' && from !== 'failed')) {
+      const key = e.reason.toLowerCase().replace(/\d+/g, '#').trim();
+      if (s.streak.key !== key) s.streak = { key, stories: [] };
+      if (!s.streak.stories.includes(story.id)) s.streak.stories.push(story.id);
+    }
+    story.reason = e.reason || null;
+    story.state = to;
+  },
+};
+
+function rework(s, story) {
+  const cap = s.config.caps.reviewRounds;
+  need(story.rounds < cap, `${story.id} has used its ${cap} review rounds; re-plan it once, or mark it failed`);
+  story.rounds += 1;
+}
+
+const STORY_EVENTS = ['claimed', 'heartbeat', 'gate', 'locked', 'moved'];
+
+function apply(state, e) {
+  if (e.type === 'init') {
+    need(!state, 'the run already exists');
+    return {
+      v: 1, run: e.run, base: e.base, status: 'draft', config: e.config, contract: { hash: e.contract, signed: false },
+      startedAt: null, pausedAt: null, pausedMs: 0, sessions: 0, usd: 0, streak: { key: null, stories: [] }, stories: {},
+    };
+  }
+  need(state, 'there is no run yet');
+  need(Object.hasOwn(HANDLERS, e.type), `unknown event "${e.type}"`);
+  const s = structuredClone(state);
+  if (!STORY_EVENTS.includes(e.type)) {
+    HANDLERS[e.type](s, e);
+    return s;
+  }
+  need(Object.hasOwn(s.stories, e.story), `no story ${e.story}`);
+  const story = s.stories[e.story];
+  const parkedByPerson = e.type === 'moved' && e.to === 'parked' && e.by === 'person';
+  if (story.lease && e.type !== 'claimed' && !parkedByPerson) need(e.owner === story.lease.owner, `${story.id} is held by ${story.lease.owner}`);
+  HANDLERS[e.type](s, e, story);
+  // Every accepted step renews the lease.
+  if (ACTIVE.includes(story.state)) story.lease.until = e.at + s.config.budget.storyMinutes * 60000;
+  else story.lease = null;
+  return s;
+}
+
+// What the engine does by itself: a failed story is tried again until its attempts are used, then parked.
+function settle(s) {
+  return Object.values(s.stories)
+    .filter((x) => x.state === 'failed')
+    .map((x) =>
+      x.tries < s.config.caps.storyAttempts
+        ? { type: 'moved', story: x.id, to: 'ready', reason: x.reason }
+        : { type: 'moved', story: x.id, to: 'parked', reason: `failed ${x.tries} times; last: ${x.reason}` });
+}
+
+function next(s, { now, owner }) {
+  const stop = (reason) => ({ action: 'stop', reason });
+  const stories = Object.values(s.stories);
+  if (s.status === 'draft') return stop('unsigned');
+  if (s.status !== 'running') return stop(s.status);
+  if (!stories.length) return stop('empty');
+  if (stories.every((x) => FINISHED.includes(x.state))) return stop('done');
+  if (spent(s, now)) return stop('budget');
+  if (s.streak.stories.length >= s.config.caps.sameError) return stop('same_failure');
+  const active = activeStories(s);
+  const mine = active.find((x) => x.lease.owner === owner);
+  if (mine) return { action: 'continue', story: mine.id, state: mine.state };
+  const abandoned = active.find((x) => x.lease.until <= now);
+  if (abandoned) return { action: 'claim', story: abandoned.id, takeover: true };
+  const [best] = stories.filter((x) => x.state === 'ready' && depsMet(s, x)).sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority));
+  if (best && active.length < s.config.parallel) return { action: 'claim', story: best.id };
+  return active.length ? { action: 'wait' } : stop('parked_only');
+}
+
+module.exports = { STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, next, settle, spent };

@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Here's docs/brief.md for the clinic booking app. Build the whole thing story by story, I'll sign off once at the start and then leave you to it",
+    "/factory status - which stories are integrated, which are parked and how much of the budget is left?",
+    "The factory run from last night died halfway when my laptop slept. Pick it up again without redoing the stories that were already finished",
+    "Run our 14 story backlog like a software team would: plan, tests first, review, integrate on one branch, and one PR at the end"
+  ],
+  "should_not_trigger": [
+    "Set up a roadmap with milestones and phases for the clinic app in .planning/, I'll drive each phase myself",
+    "Keep looping tonight until all 212 eslint errors in packages/web are gone, max 30 iterations",
+    "Execute docs/plans/2026-11-02-coupons.md task by task with a fresh subagent for each task",
+    "Break the onboarding epic down into stories with acceptance criteria and sizes"
+  ]
+}
