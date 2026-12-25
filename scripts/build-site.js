@@ -3,6 +3,7 @@
 
 // Builds site/index.html: a single static, searchable page of the whole catalog (no dependencies, no
 // external requests). CI deploys it to GitHub Pages; the output isn't committed, so it can't go stale.
+// Usage: node scripts/build-site.js [--health health.json]   (the file scripts/mcp-health.js --out writes)
 
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +14,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog.json'), 'utf
 const profiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'profiles.json'), 'utf8'));
 const pkg = require(path.join(ROOT, 'package.json'));
 const { LANGUAGES } = require('./lib/i18n');
+const { healthTable } = require('./mcp-health');
 
 const repo = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 const KINDS = [
@@ -46,6 +48,8 @@ const languages = [['README.md', 'English'], ...Object.entries(LANGUAGES).map(([
   .map(([file, label]) => `<a href="${esc(`${repo}/blob/main/${file}`)}">${esc(label)}</a>`)
   .join('');
 
+const withHealth = (health) => html.replace(HEALTH_SLOT, () => (health ? `<section class="profiles">${healthTable(health)}</section>` : ''));
+const HEALTH_SLOT = '<!--health-->';
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -96,6 +100,9 @@ input[type=search],select{width:100%;font:inherit;color:var(--text);background:v
 .copy{font:inherit;font-size:13px;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:7px 10px;cursor:pointer;flex:none}
 section.profiles{margin-top:40px}
 h2{font-size:20px;margin:0 0 12px}
+.health{overflow-x:auto;margin-top:12px}
+.health table{border-collapse:collapse;font-size:14px;width:100%}
+.health th,.health td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line)}
 .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));list-style:none;margin:0;padding:0}
 .plist li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .plist p{margin:4px 0 8px;color:var(--muted);font-size:14px}
@@ -122,6 +129,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);f
   <p class="count" id="count" aria-live="polite"></p>
   <ul class="grid" id="grid"></ul>
   <section class="profiles" aria-labelledby="ph"><h2 id="ph">Profiles</h2><ul class="plist" id="plist"></ul></section>
+  ${HEALTH_SLOT}
 </main>
 <footer><div class="wrap">Kete Loom ${esc(catalog.version)} · MIT · Generated from <a href="${esc(`${repo}/blob/main/catalog.json`)}">catalog.json</a></div></footer>
 <script id="data" type="application/json">${data}</script>
@@ -180,8 +188,10 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);f
 </html>
 `;
 
+const at = process.argv.indexOf('--health');
+const health = require.main === module && at > 0 ? JSON.parse(fs.readFileSync(process.argv[at + 1], 'utf8')) : null;
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'index.html'), html);
+fs.writeFileSync(path.join(OUT, 'index.html'), withHealth(health));
 if (require.main === module) console.log(`site/index.html written (${items.length} items, ${Math.round(html.length / 1024)} KB)`);
 
-module.exports = { html, items };
+module.exports = { html, items, withHealth };

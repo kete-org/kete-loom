@@ -14,3 +14,4 @@ site/
 .agents/*
 !.agents/plugins/
 !hooks/protect-lint-config/fixtures/.*
+health.json
