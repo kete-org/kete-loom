@@ -1,0 +1,11 @@
+{
+  "name": "microsoft-learn",
+  "description": "Microsoft's official Learn MCP server: search and read current Microsoft documentation and code samples for Azure, .NET, Microsoft 365, Windows and more. Read-only; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://learn.microsoft.com/api/mcp",
+  "auth": "none",
+  "homepage": "https://learn.microsoft.com/en-us/training/support/mcp"
+}

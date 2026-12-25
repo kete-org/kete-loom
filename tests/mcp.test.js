@@ -129,3 +129,45 @@ process.exit(process.argv[3] === 'get' ? 1 : 0);
   assert.ok(homes.length >= 2, 'get, then add-json');
   assert.ok(homes.every((h) => h === home), `claude ran with HOME=${homes.join(', ')}`);
 });
+
+test('a server that needs a key is registered by variable name only, and skipped where that is not possible', { skip: process.platform === 'win32' }, () => {
+  const home = tmp();
+  const stub = stubClaude(home);
+  for (const d of ['.codex', '.gemini', '.cursor', '.copilot', '.config/opencode', '.config/kete', '.kiro']) fs.mkdirSync(path.join(home, d), { recursive: true });
+  const N = 'PAYSTACK_TEST_SECRET_KEY';
+  const before = process.env[N];
+  process.env[N] = 'the-value-must-not-be-written';
+  let out;
+  try {
+    out = run(['install', '--home', home, '--mcp', 'paystack'], { claudeBin: stub.bin });
+  } finally {
+    if (before === undefined) delete process.env[N]; else process.env[N] = before;
+  }
+  const toml = fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8');
+  const gemini = readJson(home, '.gemini', 'settings.json').mcpServers.paystack;
+  const opencode = readJson(home, '.config', 'opencode', 'opencode.json').mcp.paystack;
+  const kete = readJson(home, '.config', 'kete', 'kete.json').mcp.servers.paystack;
+  const kiro = readJson(home, '.kiro', 'settings', 'mcp.json').mcpServers.paystack;
+  assert.deepStrictEqual(stub.servers().paystack.env, { [N]: `\${${N}:-}` });
+  assert.match(toml, new RegExp(`env_vars = \\["${N}"\\]`));
+  assert.deepStrictEqual(gemini.env, { [N]: `$${N}` });
+  assert.deepStrictEqual(opencode.environment, { [N]: `{env:${N}}` });
+  assert.deepStrictEqual(kete.environment, { [N]: `{env:${N}}` });
+  assert.deepStrictEqual(kiro.env, { [N]: `\${${N}}` });
+  assert.ok(!fs.existsSync(path.join(home, '.cursor', 'mcp.json')) && !fs.existsSync(path.join(home, '.copilot', 'mcp-config.json')));
+  assert.match(out, /cursor[^\n]*PAYSTACK_TEST_SECRET_KEY|PAYSTACK_TEST_SECRET_KEY[^\n]*cursor/i);
+  assert.match(out, /Set PAYSTACK_TEST_SECRET_KEY/);
+  assert.doesNotMatch(JSON.stringify([stub.servers(), toml, gemini, opencode, kete, kiro, out]), /must-not-be-written/);
+  run(['uninstall', '--home', home, '--mcp', 'paystack'], { claudeBin: stub.bin });
+  assert.deepStrictEqual(stub.servers(), {});
+  assert.ok(!fs.existsSync(path.join(home, '.kiro', 'settings', 'mcp.json')));
+});
+
+test('lint accepts variable names for local servers and refuses values', () => {
+  const { lintMcp } = require('../scripts/lint-skills');
+  const base = { name: 'x', dir: 'x', description: 'A server used only by this test.', version: '0.1.0', category: 'coding', risk: 'network', homepage: 'https://example.com' };
+  const local = { ...base, transport: 'stdio', command: 'npx', args: ['-y', 'x@1.0.0'], auth: 'env' };
+  assert.deepStrictEqual(lintMcp({ ...local, env: ['X_KEY'] }), []);
+  for (const env of [['X_KEY=abc'], { X_KEY: 'abc' }, [], undefined]) assert.notDeepStrictEqual(lintMcp({ ...local, env }), []);
+  assert.notDeepStrictEqual(lintMcp({ ...base, transport: 'http', url: 'https://example.com/mcp', auth: 'none', env: ['X_KEY'] }), []);
+});

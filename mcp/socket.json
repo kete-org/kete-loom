@@ -1,0 +1,11 @@
+{
+  "name": "socket",
+  "description": "Socket's remote MCP server: check packages for malware, risky behaviour, known vulnerabilities and licence problems before you install them, signed in with Socket OAuth.",
+  "version": "0.1.0",
+  "category": "security",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.socket.dev/",
+  "auth": "oauth",
+  "homepage": "https://docs.socket.dev/docs/socket-mcp"
+}

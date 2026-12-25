@@ -2,7 +2,8 @@
 
 // Registers curated MCP servers (mcp/<name>.json) with each host (verified against host docs and Kete
 // Code's source, Oct 2026). Servers carry no secrets: remote ones sign in with the host's own OAuth
-// flow, local ones need no tokens. Each host gets the server in its own shape:
+// flow, and a local one that needs a key names an environment variable (`env`), whose value stays with
+// you. Each host gets the server in its own shape:
 //   Claude Code  user: `claude mcp add-json --scope user` (never edits ~/.claude.json); project: .mcp.json
 //   Codex        [mcp_servers.<name>] tables in a marked block of config.toml
 //   Gemini CLI   settings.json `mcpServers` (httpUrl = streamable HTTP)
@@ -27,15 +28,25 @@ const listMcp = (dir = MCP_DIR) =>
     : [];
 
 const http = (s) => s.transport === 'http';
+// How each host's config points at an environment variable. Two are missing on purpose: Cursor has an open bug
+// with names ending in _KEY or _TOKEN, and Copilot CLI doesn't document a way (host docs, Dec 2026).
+const ENV_REF = {
+  claude: (n) => `\${${n}:-}`,
+  gemini: (n) => `$${n}`,
+  opencode: (n) => `{env:${n}}`,
+  kete: (n) => `{env:${n}}`,
+  kiro: (n) => `\${${n}}`,
+};
+const envFor = (host, s, key = 'env') => (s.env ? { [key]: Object.fromEntries(s.env.map((n) => [n, ENV_REF[host](n)])) } : {});
 // Each host's JSON for one server, or null when that host can't run it.
 const RENDER = {
-  claude: (s) => (http(s) ? { type: 'http', url: s.url } : { type: 'stdio', command: s.command, args: s.args }),
-  cursor: (s) => (http(s) ? { url: s.url } : { type: 'stdio', command: s.command, args: s.args }),
-  gemini: (s) => (http(s) ? { httpUrl: s.url } : { command: s.command, args: s.args }),
-  copilot: (s) => (http(s) ? null : { type: 'local', command: s.command, args: s.args, tools: ['*'] }),
-  opencode: (s) => (http(s) ? { type: 'remote', url: s.url, enabled: true } : { type: 'local', command: [s.command, ...s.args], enabled: true }),
-  kete: (s) => (http(s) ? { type: 'remote', url: s.url } : { type: 'local', command: [s.command, ...s.args] }),
-  kiro: (s) => (http(s) ? { url: s.url } : { command: s.command, args: s.args }),
+  claude: (s) => (http(s) ? { type: 'http', url: s.url } : { type: 'stdio', command: s.command, args: s.args, ...envFor('claude', s) }),
+  cursor: (s) => (http(s) ? { url: s.url } : s.env ? null : { type: 'stdio', command: s.command, args: s.args }),
+  gemini: (s) => (http(s) ? { httpUrl: s.url } : { command: s.command, args: s.args, ...envFor('gemini', s) }),
+  copilot: (s) => (http(s) || s.env ? null : { type: 'local', command: s.command, args: s.args, tools: ['*'] }),
+  opencode: (s) => (http(s) ? { type: 'remote', url: s.url, enabled: true } : { type: 'local', command: [s.command, ...s.args], ...envFor('opencode', s, 'environment'), enabled: true }),
+  kete: (s) => (http(s) ? { type: 'remote', url: s.url } : { type: 'local', command: [s.command, ...s.args], ...envFor('kete', s, 'environment') }),
+  kiro: (s) => (http(s) ? { url: s.url } : { command: s.command, args: s.args, ...envFor('kiro', s) }),
 };
 
 const SIGN_IN = {
@@ -82,7 +93,10 @@ function jsonRegister(host, servers, { file, dryRun }) {
   const holder = JSON_HOSTS[host].holder(data);
   const rows = servers.map((s) => {
     const want = RENDER[host](s);
-    if (!want) return { name: s.dir, action: 'skipped', reason: `${host} can't sign in to remote MCP servers yet; add ${s.dir} there yourself`, dest: file };
+    if (!want) {
+      const reason = s.env ? `${host} has no reliable way to read ${s.env.join(', ')} from your environment; add ${s.dir} there yourself` : `${host} can't sign in to remote MCP servers yet; add ${s.dir} there yourself`;
+      return { name: s.dir, action: 'skipped', reason, dest: file };
+    }
     const have = holder[s.dir];
     if (have && !same(have, want)) return { name: s.dir, action: 'skipped', reason: `a server named ${s.dir} already exists there and wasn't installed by kete-loom`, dest: file };
     holder[s.dir] = want;
@@ -121,7 +135,7 @@ const TOML_END = '# kete-loom:mcp:end';
 const TOML_BLOCK_RE = /\n*# kete-loom:mcp:start[^\n]*\n[\s\S]*?# kete-loom:mcp:end\n?/;
 const codexFile = (scope, home, cwd) => (scope === 'project' ? path.join(cwd, '.codex', 'config.toml') : path.join(home, '.codex', 'config.toml'));
 const tomlTable = (s) =>
-  [`[mcp_servers.${s.dir}]`, ...(http(s) ? [`url = ${JSON.stringify(s.url)}`] : [`command = ${JSON.stringify(s.command)}`, `args = ${JSON.stringify(s.args)}`])].join('\n');
+  [`[mcp_servers.${s.dir}]`, ...(http(s) ? [`url = ${JSON.stringify(s.url)}`] : [`command = ${JSON.stringify(s.command)}`, `args = ${JSON.stringify(s.args)}`, ...(s.env ? [`env_vars = ${JSON.stringify(s.env)}`] : [])])].join('\n');
 const blockNames = (text) => [...((TOML_BLOCK_RE.exec(text) || [''])[0].matchAll(/^\[mcp_servers\.([a-z0-9-]+)\]$/gm))].map((m) => m[1]);
 
 function codexWrite(file, text, names, all, dryRun) {
@@ -273,7 +287,9 @@ function installMcp(host, servers, all, { scope = 'user', home, cwd = process.cw
   }
   return rows.map((r) => {
     const s = servers.find((x) => x.dir === r.name);
-    const note = r.action !== 'skipped' && s && http(s) && SIGN_IN[host] ? `Remote MCP servers sign in with OAuth. ${host}: ${SIGN_IN[host]('<server>')}.` : undefined;
+    let note;
+    if (r.action !== 'skipped' && s && http(s) && SIGN_IN[host]) note = `Remote MCP servers sign in with OAuth. ${host}: ${SIGN_IN[host]('<server>')}.`;
+    else if (r.action !== 'skipped' && s && s.env) note = `Set ${s.env.join(', ')} in your environment before you start ${host}${host === 'kiro' ? ', and approve it under "Mcp Approved Env Vars" in Kiro' : ''}; kete-loom never stores its value.`;
     return { target: host, kind: 'mcp', ...r, ...(note ? { note } : {}) };
   });
 }

@@ -1653,7 +1653,7 @@
     },
     {
       "name": "paystack-integration",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -4825,6 +4825,17 @@
       "path": "mcp/atlassian.json"
     },
     {
+      "name": "aws-knowledge",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "AWS's official Knowledge MCP server: search and read AWS documentation and guidance, and check which services are available in which region. Read-only, rate-limited; no AWS account or sign-in needed.",
+      "homepage": "https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server",
+      "path": "mcp/aws-knowledge.json"
+    },
+    {
       "name": "chrome-devtools",
       "version": "0.1.0",
       "category": "testing",
@@ -4946,6 +4957,17 @@
       "path": "mcp/github.json"
     },
     {
+      "name": "grafana",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Grafana Cloud's remote MCP server: dashboards, metrics, logs, traces, alerts and incidents, signed in with Grafana OAuth. For read-only access, clear \"Write access\" and \"Query any data source\" on the sign-in page.",
+      "homepage": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/",
+      "path": "mcp/grafana.json"
+    },
+    {
       "name": "linear",
       "version": "0.1.0",
       "category": "integrations",
@@ -4979,6 +5001,17 @@
       "path": "mcp/memory.json"
     },
     {
+      "name": "microsoft-learn",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Microsoft's official Learn MCP server: search and read current Microsoft documentation and code samples for Azure, .NET, Microsoft 365, Windows and more. Read-only; no sign-in needed.",
+      "homepage": "https://learn.microsoft.com/en-us/training/support/mcp",
+      "path": "mcp/microsoft-learn.json"
+    },
+    {
       "name": "notion",
       "version": "0.1.0",
       "category": "integrations",
@@ -4988,6 +5021,17 @@
       "description": "Notion's remote MCP server: search, read and edit pages and databases, signed in with Notion OAuth.",
       "homepage": "https://developers.notion.com/docs/get-started-with-mcp",
       "path": "mcp/notion.json"
+    },
+    {
+      "name": "paystack",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "env",
+      "description": "Paystack's official MCP server (public preview): look up and call the Paystack API in test mode. It refuses live keys. Reads your test key from PAYSTACK_TEST_SECRET_KEY; version pinned.",
+      "homepage": "https://github.com/PaystackOSS/paystack-mcp-server",
+      "path": "mcp/paystack.json"
     },
     {
       "name": "playwright",
@@ -5023,6 +5067,17 @@
       "path": "mcp/sentry.json"
     },
     {
+      "name": "socket",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Socket's remote MCP server: check packages for malware, risky behaviour, known vulnerabilities and licence problems before you install them, signed in with Socket OAuth.",
+      "homepage": "https://docs.socket.dev/docs/socket-mcp",
+      "path": "mcp/socket.json"
+    },
+    {
       "name": "stripe",
       "version": "0.1.0",
       "category": "integrations",
@@ -5043,6 +5098,17 @@
       "description": "Supabase's remote MCP server in read-only mode: inspect projects, schemas and data, and search the docs, signed in with Supabase OAuth.",
       "homepage": "https://supabase.com/docs/guides/getting-started/mcp",
       "path": "mcp/supabase.json"
+    },
+    {
+      "name": "terraform",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "HashiCorp's Terraform MCP server, limited to the public registry: current provider, module and policy documentation and versions. Can't read your state or run Terraform. Needs Docker; version pinned.",
+      "homepage": "https://developer.hashicorp.com/terraform/mcp-server",
+      "path": "mcp/terraform.json"
     },
     {
       "name": "time",

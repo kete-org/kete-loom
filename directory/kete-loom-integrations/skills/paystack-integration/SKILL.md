@@ -16,7 +16,7 @@ Build a payment flow that can't be faked from the browser and never gives value 
 3. **The server decides the price.** Compute the amount from your own database (order total, plan price). Never trust an amount sent by the client.
 4. **Value is given only after verification.** Either a webhook with a valid signature, or a call to the Verify Transaction endpoint, must confirm `status: "success"` **and** that the amount and currency match what you expected.
 5. **Fulfilment is idempotent.** Store the `reference` with a unique constraint and process each reference once, because Paystack retries webhooks and users refresh pages.
-6. **Test keys first.** Use `sk_test_` / `pk_test_` until the full flow, including failures, works end to end.
+6. **Test keys first.** Use `sk_test_` / `pk_test_` until the full flow, including failures, works end to end. If the `paystack` MCP server is connected, use it to look up endpoints and try requests: it accepts test keys only.
 
 ## Flow
 

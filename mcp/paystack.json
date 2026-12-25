@@ -1,0 +1,21 @@
+{
+  "name": "paystack",
+  "description": "Paystack's official MCP server (public preview): look up and call the Paystack API in test mode. It refuses live keys. Reads your test key from PAYSTACK_TEST_SECRET_KEY; version pinned.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@paystack/mcp-server@0.0.5"
+  ],
+  "auth": "env",
+  "env": [
+    "PAYSTACK_TEST_SECRET_KEY"
+  ],
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/PaystackOSS/paystack-mcp-server"
+}

@@ -249,11 +249,12 @@
     ]
   },
   "mcp-code": {
-    "description": "MCP pack for code hosting and errors: GitHub, local Git, Sentry and language-server navigation (lsp).",
+    "description": "MCP pack for code hosting, errors and dependencies: GitHub, local Git, Sentry, Socket package checks and language-server navigation (lsp).",
     "mcp": [
       "github",
       "git",
       "sentry",
+      "socket",
       "lsp"
     ]
   },
@@ -267,12 +268,22 @@
     ]
   },
   "mcp-cloud": {
-    "description": "MCP pack for cloud and payments: Cloudflare, Vercel, Supabase (read-only) and Stripe.",
+    "description": "MCP pack for cloud, monitoring and payments: Cloudflare, Vercel, Supabase (read-only), Grafana Cloud and Stripe.",
     "mcp": [
       "cloudflare",
       "supabase",
       "stripe",
-      "vercel"
+      "vercel",
+      "grafana"
+    ]
+  },
+  "mcp-docs": {
+    "description": "MCP pack for current documentation: Microsoft Learn, AWS, the Terraform registry (needs Docker) and Context7 for libraries.",
+    "mcp": [
+      "microsoft-learn",
+      "aws-knowledge",
+      "terraform",
+      "context7"
     ]
   },
   "mcp-design": {

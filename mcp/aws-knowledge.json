@@ -1,0 +1,11 @@
+{
+  "name": "aws-knowledge",
+  "description": "AWS's official Knowledge MCP server: search and read AWS documentation and guidance, and check which services are available in which region. Read-only, rate-limited; no AWS account or sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://knowledge-mcp.global.api.aws",
+  "auth": "none",
+  "homepage": "https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "grafana",
+  "description": "Grafana Cloud's remote MCP server: dashboards, metrics, logs, traces, alerts and incidents, signed in with Grafana OAuth. For read-only access, clear \"Write access\" and \"Query any data source\" on the sign-in page.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.grafana.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/"
+}

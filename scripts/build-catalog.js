@@ -64,7 +64,7 @@ const sections = {
   mcp: [
     '| Server | Kind | Sign-in | What it does |',
     '|---|---|---|---|',
-    ...mcp.map((m) => `| [\`${m.dir}\`](mcp/${m.dir}.json) | ${m.transport === 'http' ? 'remote' : 'local'} | ${m.auth === 'oauth' ? 'OAuth' : 'none'} | ${m.description} |`),
+    ...mcp.map((m) => `| [\`${m.dir}\`](mcp/${m.dir}.json) | ${m.transport === 'http' ? 'remote' : 'local'} | ${m.auth === 'oauth' ? 'OAuth' : m.auth === 'env' ? `\`${m.env.join('`, `')}\`` : 'none'} | ${m.description} |`),
   ].join('\n'),
 };
 

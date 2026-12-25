@@ -39,11 +39,12 @@ function lintProfiles(items) {
   return errors;
 }
 
-// mcp/<name>.json: no secrets anywhere, HTTPS remotes that sign in with OAuth, or a local command.
-const MCP_KEYS = new Set(['name', 'description', 'version', 'category', 'risk', 'transport', 'url', 'command', 'args', 'auth', 'requires', 'homepage']);
+// mcp/<name>.json: no secrets anywhere, HTTPS remotes that sign in with OAuth, or a local command,
+// which may name the environment variables it reads (`env`) but never their values.
+const MCP_KEYS = new Set(['name', 'description', 'version', 'category', 'risk', 'transport', 'url', 'command', 'args', 'auth', 'env', 'requires', 'homepage']);
 function lintMcp(server) {
   const errors = [];
-  for (const k of Object.keys(server)) if (!MCP_KEYS.has(k) && !['kind', 'dir', 'file'].includes(k)) errors.push(`unknown key "${k}" (servers carry no headers, env or tokens)`);
+  for (const k of Object.keys(server)) if (!MCP_KEYS.has(k) && !['kind', 'dir', 'file'].includes(k)) errors.push(`unknown key "${k}" (servers carry no headers or tokens)`);
   if (server.name !== server.dir) errors.push(`name "${server.name}" must equal the file name "${server.dir}"`);
   if (!NAME_RE.test(server.dir)) errors.push(`file name must match ${NAME_RE}`);
   if (typeof server.description !== 'string' || server.description.length < 20 || server.description.length > 300) errors.push('description must be 20-300 characters');
@@ -54,8 +55,11 @@ function lintMcp(server) {
   if (server.transport === 'http') {
     if (!/^https:\/\//.test(server.url || '')) errors.push('url must be https');
     if (server.auth !== 'oauth' && server.auth !== 'none') errors.push('auth must be oauth or none');
+    if ('env' in server) errors.push('env is only for local servers; remote ones sign in');
   } else if (server.transport === 'stdio') {
     if (typeof server.command !== 'string' || !Array.isArray(server.args)) errors.push('stdio servers need command and args');
+    const named = Array.isArray(server.env) && server.env.length > 0 && server.env.every((n) => /^[A-Z][A-Z0-9_]*$/.test(n));
+    if (server.auth !== (named ? 'env' : 'none') || ('env' in server && !named)) errors.push('auth must be "env" with env as a list of variable names (no values), or "none" without env');
   } else errors.push('transport must be http or stdio');
   if (/(token|secret|password|api[_-]?key|bearer)\s*[=:]/i.test(JSON.stringify(server.args || []) + (server.url || ''))) errors.push('looks like a secret in args or url; servers must not carry secrets');
   return errors;
@@ -179,4 +183,4 @@ function main() {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { lintItem, lintSkill: lintItem, lintManifests, pluginAgents, pluginHooks, pluginHooksText, PLUGIN_HOOKS_FILE };
+module.exports = { lintMcp, lintItem, lintSkill: lintItem, lintManifests, pluginAgents, pluginHooks, pluginHooksText, PLUGIN_HOOKS_FILE };

@@ -1,0 +1,22 @@
+{
+  "name": "terraform",
+  "description": "HashiCorp's Terraform MCP server, limited to the public registry: current provider, module and policy documentation and versions. Can't read your state or run Terraform. Needs Docker; version pinned.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "docker",
+  "args": [
+    "run",
+    "-i",
+    "--rm",
+    "hashicorp/terraform-mcp-server:1.4.1",
+    "stdio",
+    "--toolsets=registry"
+  ],
+  "auth": "none",
+  "requires": [
+    "docker"
+  ],
+  "homepage": "https://developer.hashicorp.com/terraform/mcp-server"
+}
