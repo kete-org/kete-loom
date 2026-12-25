@@ -4,7 +4,7 @@ description: Pre-merge verification that detects the project's build, lint, type
 license: MIT
 compatibility: Any Agent Skills host. The detection script needs Node 18+; without Node, detect commands by reading project files manually.
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.2.0"
   kete-loom/category: testing
   kete-loom/risk: runs-commands
   kete-loom/requires: "git, node"
@@ -41,6 +41,18 @@ If nothing is detected, ask the user how they verify changes. Don't invent comma
 
 Run each command exactly as the project defines it. Capture the exit code and the first relevant error lines.
 
+### Receipts: don't run the same check twice on the same tree
+
+With Node available, run each check through the receipt helper from this skill's folder, one command per call:
+
+```
+node scripts/receipt.js run -- npm test
+```
+
+It runs the command, passes its exit code on, and records a pass against the exact tracked and untracked files. While nothing has changed, the next call reports `reused` instead of running again; `node scripts/receipt.js check -- npm test` only asks. Any edit, new file or different command needs a new run. Records stay in the checkout's git folder.
+
+A receipt can't see everything. Add `--again` when something outside the tree changed: ignored files such as `.env`, reinstalled dependencies, a new tool version, edits inside a submodule, or a service or database the tests use. Never write a record by hand, and never put a secret in the command, because the command is recorded. The `.handoff/` folder is left out of the tree, so updating a run note doesn't void a receipt.
+
 ## 4. Fix, then re-run
 
 For each failure:
@@ -59,7 +71,7 @@ Re-read the full diff once. Look for: debug prints, commented-out code, secrets 
 
 ## 6. Verdict
 
-Report a table, then one line:
+Report a table, then one line. Mark a reused result as `pass (receipt)`:
 
 | Check | Command | Result |
 |---|---|---|

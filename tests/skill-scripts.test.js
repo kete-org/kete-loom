@@ -10,6 +10,7 @@ const { spawnSync, execFileSync } = require('child_process');
 const SKILLS = path.join(__dirname, '..', 'skills');
 const SCAN = path.join(SKILLS, 'security-review', 'scripts', 'scan-secrets.js');
 const DETECT = path.join(SKILLS, 'verification-loop', 'scripts', 'detect-checks.js');
+const RECEIPT = path.join(SKILLS, 'verification-loop', 'scripts', 'receipt.js');
 const KEY = `sk_live_${'a'.repeat(40)}`;
 
 function tmp() {
@@ -53,6 +54,153 @@ test('detect-checks runs bun scripts with "bun run"', () => {
   fs.writeFileSync(path.join(dir, 'bun.lock'), '');
   const out = JSON.parse(spawnSync(process.execPath, [DETECT, dir], { encoding: 'utf8' }).stdout);
   assert.deepStrictEqual(out.checks.map((c) => c.command), ['bun run build', 'bun run test']);
+});
+
+// A repository with one commit, and a check that counts its own runs in an ignored file.
+function receiptRepo() {
+  const repo = tmp();
+  const git = (...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: repo, encoding: 'utf8' });
+  git('init', '-q');
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'runs.txt\nfail\n');
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'one\n');
+  fs.writeFileSync(path.join(repo, 'check.js'), "const fs = require('fs');\nfs.appendFileSync('runs.txt', 'x');\nif (process.argv[2] === 'write') fs.writeFileSync('made.txt', 'x');\nprocess.exit(fs.existsSync('fail') ? 4 : 0);\n");
+  git('add', '.');
+  git('commit', '-qm', 'init');
+  const receipt = (mode, args = [], opts = []) =>
+    spawnSync(process.execPath, [RECEIPT, mode, ...opts, '--', process.execPath, 'check.js', ...args], { cwd: repo, encoding: 'utf8' });
+  const runs = () => (fs.existsSync(path.join(repo, 'runs.txt')) ? fs.readFileSync(path.join(repo, 'runs.txt'), 'utf8').length : 0);
+  return { repo, git, receipt, runs };
+}
+
+test('receipt reuses a pass on an unchanged tree', () => {
+  const { receipt, runs } = receiptRepo();
+  assert.strictEqual(receipt('check').status, 1, 'no receipt yet');
+  assert.strictEqual(receipt('run').status, 0);
+  const again = receipt('run');
+  assert.strictEqual(again.status, 0, again.stderr);
+  assert.match(again.stdout, /reused/);
+  assert.strictEqual(runs(), 1);
+  assert.strictEqual(receipt('check').status, 0);
+});
+
+test('receipt still stands after the tested changes are committed', () => {
+  const { repo, git, receipt } = receiptRepo();
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'two\n');
+  receipt('run');
+  git('commit', '-qam', 'change');
+  assert.strictEqual(receipt('check').status, 0);
+});
+
+test('receipt does not cover an edit, even one of the same size', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run');
+  assert.strictEqual(receipt('check').status, 0);
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'two\n');
+  assert.strictEqual(receipt('check').status, 1);
+});
+
+test('receipt does not cover a new untracked file', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run');
+  assert.strictEqual(receipt('check').status, 0);
+  fs.writeFileSync(path.join(repo, 'new.txt'), 'x');
+  assert.strictEqual(receipt('check').status, 1);
+});
+
+test('receipt sees edits to a tracked file that is also ignored', () => {
+  const { repo, git, receipt } = receiptRepo();
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'runs.txt\nfail\nforced.txt\n');
+  fs.writeFileSync(path.join(repo, 'forced.txt'), 'one\n');
+  git('add', '-f', 'forced.txt');
+  receipt('run');
+  assert.strictEqual(receipt('check').status, 0);
+  fs.writeFileSync(path.join(repo, 'forced.txt'), 'changed\n');
+  assert.strictEqual(receipt('check').status, 1);
+});
+
+test('receipt does not cover a different command', () => {
+  const { receipt } = receiptRepo();
+  receipt('run');
+  assert.strictEqual(receipt('check').status, 0);
+  assert.strictEqual(receipt('check', ['other']).status, 1);
+});
+
+test('receipt passes on the exit code of a failed check and never reuses it', () => {
+  const { repo, receipt, runs } = receiptRepo();
+  fs.writeFileSync(path.join(repo, 'fail'), '');
+  assert.strictEqual(receipt('run').status, 4);
+  assert.strictEqual(receipt('check').status, 1);
+  receipt('run');
+  assert.strictEqual(runs(), 2);
+});
+
+test('receipt --again reruns, and a failure replaces the earlier pass', () => {
+  const { repo, receipt, runs } = receiptRepo();
+  receipt('run');
+  fs.writeFileSync(path.join(repo, 'fail'), '');
+  assert.strictEqual(receipt('run', [], ['--again']).status, 4);
+  assert.strictEqual(runs(), 2);
+  assert.strictEqual(receipt('check').status, 1);
+});
+
+test('receipt is not recorded when the check changes the tree', () => {
+  const { receipt } = receiptRepo();
+  const r = receipt('run', ['write']);
+  assert.strictEqual(r.status, 0);
+  assert.match(r.stdout, /not recorded/);
+  assert.strictEqual(receipt('check', ['write']).status, 1);
+});
+
+test('receipt drops the earlier pass when a rerun fails and changes files', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run', ['write']); // creates made.txt
+  receipt('run', ['write']); // recorded: nothing changes any more
+  assert.strictEqual(receipt('check', ['write']).status, 0);
+  fs.writeFileSync(path.join(repo, 'check.js'), fs.readFileSync(path.join(repo, 'check.js'), 'utf8').replace("'made.txt', 'x'", "'made.txt', fs.existsSync('fail') ? 'y' : 'x'"));
+  receipt('run', ['write']);
+  fs.writeFileSync(path.join(repo, 'fail'), '');
+  assert.strictEqual(receipt('run', ['write'], ['--again']).status, 4);
+  fs.writeFileSync(path.join(repo, 'made.txt'), 'x');
+  assert.strictEqual(receipt('check', ['write']).status, 1);
+});
+
+test('receipt ignores the handoff note', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run');
+  fs.mkdirSync(path.join(repo, '.handoff'));
+  fs.writeFileSync(path.join(repo, '.handoff', 'main.md'), 'Next: 4\n');
+  assert.strictEqual(receipt('check').status, 0);
+});
+
+test('receipt leaves the index, the working tree and the object store alone', () => {
+  const { repo, git, receipt } = receiptRepo();
+  fs.writeFileSync(path.join(repo, 'staged.txt'), 'x');
+  git('add', 'staged.txt');
+  fs.writeFileSync(path.join(repo, 'loose.txt'), 'y');
+  const state = () => [git('status', '--porcelain'), git('ls-files', '-s'), git('count-objects')];
+  const before = state();
+  receipt('run');
+  assert.deepStrictEqual(state(), before);
+});
+
+test('receipt treats a damaged record as no record', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run');
+  const dir = path.join(repo, '.git', 'kete-loom', 'receipts');
+  for (const f of fs.readdirSync(dir)) fs.writeFileSync(path.join(dir, f), '{');
+  assert.strictEqual(receipt('check').status, 1);
+});
+
+test('receipt explains bad usage, a missing program and a folder outside git', () => {
+  const { repo, receipt } = receiptRepo();
+  const call = (args, cwd) => spawnSync(process.execPath, [RECEIPT, ...args], { cwd, encoding: 'utf8' });
+  assert.strictEqual(call(['run'], repo).status, 2);
+  assert.strictEqual(call(['nope', '--', 'x'], repo).status, 2);
+  assert.strictEqual(call(['run', '--', 'kl-no-such-program'], repo).status, 127);
+  const outside = call(['run', '--', process.execPath, '-v'], tmp());
+  assert.strictEqual(outside.status, 2);
+  assert.match(outside.stderr, /git/i);
+  assert.strictEqual(receipt('check').status, 1);
 });
 
 const MOMO = require(path.join(SKILLS, 'mtn-momo-integration', 'scripts', 'sandbox-setup.js'));
