@@ -35,7 +35,7 @@ const REVIEWS = ['spec-review', 'quality-review', 'security-review'];
 const HAPPY = [
   claim('ST-001'), gate('ST-001', 'plan', null), move('ST-001', 'planned'), LOCK, move('ST-001', 'building'), move('ST-001', 'verifying'),
   gate('ST-001', 'checks', 't1'), move('ST-001', 'reviewing', { tree: 't1' }), ...REVIEWS.map((g) => gate('ST-001', g, 't1')),
-  gate('ST-001', 'integration', 't1'), move('ST-001', 'integrated', { tree: 't1', commit: 'm1' }),
+  gate('ST-001', 'integration', 't1'), move('ST-001', 'integrated', { tree: 't1', commit: 'm1', contract: 'h1' }),
 ];
 
 test('a story reaches integrated only through every gate', () => {
@@ -92,7 +92,7 @@ test('random event sequences never break the invariants', () => {
       const pick = [
         () => claim(id, owner), () => ({ ...LOCK, story: id, owner }),
         // Mostly moves the table allows, or the runs would hardly get anywhere.
-        () => ({ ...move(id, rnd(10) ? MOVES[s.stories[id].state][0] || 'ready' : STATES[rnd(STATES.length)], { tree, commit: 'c', reason: `r${rnd(9)}` }), owner, by: rnd(6) ? 'agent' : 'person' }),
+        () => ({ ...move(id, rnd(10) ? MOVES[s.stories[id].state][0] || 'ready' : STATES[rnd(STATES.length)], { tree, commit: 'c', contract: 'h1', reason: `r${rnd(9)}` }), owner, by: rnd(6) ? 'agent' : 'person' }),
         () => ({ ...gate(id, names[rnd(names.length)] || 'plan', tree, rnd(8) ? 'pass' : 'fail'), owner }),
       ][rnd(4)]();
       let after;

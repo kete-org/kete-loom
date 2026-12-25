@@ -156,3 +156,66 @@ test('preflight says when the chosen tracker is not available', async () => {
   assert.strictEqual(code, 1);
   assert.match(out.checks.find((c) => c.name === 'tracker').note, /jira tracker is not available/);
 });
+
+test('frontmatter the tracker does not understand is refused, not dropped', () => {
+  const dir = tmp();
+  const tracker = openMarkdown(dir);
+  tracker.create(ITEMS);
+  const file = path.join(dir, '.planning/backlog/EPIC-01-accounts/ST-002-sign-in/story.md');
+  const good = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, good.replace('depends_on: [ST-001]', 'depends_on:\n  - ST-001'));
+  assert.throws(() => tracker.list(), /ST-002-sign-in.*- ST-001/);
+  fs.writeFileSync(file, good.replace('labels: []', '# mine\nlabels: [mobile, "needs copy, legal"]\nDue-Date: friday'));
+  const item = tracker.list().find((i) => i.key === 'ST-002');
+  assert.deepStrictEqual(item.labels, ['mobile', 'needs copy, legal']);
+  tracker.update('ST-002', { labels: item.labels }, item.rev);
+  assert.deepStrictEqual(tracker.list().find((i) => i.key === 'ST-002').labels, item.labels);
+});
+
+test('Windows line endings do not change what a story says', () => {
+  const { specOf } = require(path.join(SCRIPTS, 'work-item.js'));
+  const dir = tmp();
+  const tracker = openMarkdown(dir);
+  tracker.create([ITEMS[0], { ...ITEMS[1], description: 'One line.\nAnother line.' }]);
+  const get = () => tracker.list().find((i) => i.key === 'ST-001');
+  const file = path.join(dir, get().url);
+  const before = specOf(get());
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\n/g, '\r\n'));
+  assert.strictEqual(specOf(get()), before);
+  tracker.update('ST-001', { statusCategory: 'in_review' }, get().rev);
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /[^\r]\n/, 'the line endings are kept');
+});
+
+test('a missing backlog is an error, not a reason to park everything', async () => {
+  const { r, state } = await tracked();
+  fs.renameSync(path.join(r.dir, '.planning/backlog'), path.join(r.dir, 'moved'));
+  const { code, out } = await r.f('reconcile');
+  assert.strictEqual(code, 1);
+  assert.match(out.refused, /ST-001.*missing/);
+  assert.strictEqual(await state('ST-001'), 'ready');
+});
+
+test('a story a person started themselves is left to them', async () => {
+  const { r, edit, state, item } = await tracked();
+  edit('ST-001', 'status: todo', 'status: in_progress');
+  await r.ok('reconcile');
+  assert.strictEqual(await state('ST-001'), 'parked');
+  assert.strictEqual(item('ST-001').statusCategory, 'in_progress');
+  await r.ok('answer', 'ST-001', '--how', 'chat');
+  await r.ok('claim', 'ST-001', '--owner', 'a');
+});
+
+test('claims at the same time all end cleanly, also on the board', async () => {
+  const { r, item } = await tracked();
+  const codes = await Promise.all([...'abcdef'].map(async (o) => (await r.f('claim', 'ST-001', '--owner', o)).code));
+  assert.deepStrictEqual(codes.sort(), [0, 1, 1, 1, 1, 1]);
+  assert.deepStrictEqual(item('ST-001').labels, ['kete:working']);
+});
+
+test('a story cancelled while it is being built is not integrated', async () => {
+  const { r, edit, state } = await tracked();
+  await r.ok('claim', 'ST-001', '--owner', 'a');
+  edit('ST-001', 'status: in_progress', 'status: cancelled');
+  assert.match((await r.f('integrate', 'ST-001', '--owner', 'a')).out.refused, /parked/);
+  assert.strictEqual(await state('ST-001'), 'parked');
+});

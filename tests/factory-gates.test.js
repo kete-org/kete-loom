@@ -3,9 +3,11 @@
 const { describe, test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { signedRepo, STORIES } = require('./lib/factory-repo');
+const { SCRIPTS, signedRepo, STORIES } = require('./lib/factory-repo');
+const { runCommand } = require(path.join(SCRIPTS, 'gates.js'));
 
 // The project under test: sum.js must exist and work once a story has built it.
 const TEST = "const assert = require('assert');\nassert.strictEqual(require('./sum')(1, 2), 3);\n";
@@ -184,6 +186,7 @@ describe('factory gates', { concurrency: 4 }, () => {
     const r = await start();
     r.write('two.json', [{ ...STORIES[1], id: 'ST-003', dependsOn: [] }]);
     await r.ok('import', 'two.json');
+    await r.ok('sign', '--how', 'chat');
     await build(r, 'ST-003', { to: 'planned' });
     await r.ok('park', 'ST-003', '--owner', 'a', '--reason', 'later');
     await build(r, 'ST-001');
@@ -204,5 +207,77 @@ describe('factory gates', { concurrency: 4 }, () => {
     fs.renameSync(git, `${git}-gone`);
     await r.ok('rebuild', '--run', 'clinic');
     assert.deepStrictEqual((await r.ok('status')).stories, before);
+  });
+
+  const head = (r) => r.git('rev-parse', 'factory/clinic/integration');
+
+  test('only the reviewed commit is merged, whatever the branch name points at', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001');
+    const reviewed = inTree(worktree, 'rev-parse', 'HEAD');
+    commit(worktree, { 'evil.js': '' });
+    inTree(worktree, 'checkout', '-q', '--detach', reviewed);
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    assert.doesNotMatch(r.git('ls-tree', '--name-only', 'factory/clinic/integration'), /evil/);
+  });
+
+  for (const [what, act] of [
+    ['the brief changed', (r) => r.write('docs/brief.md', 'other\n')],
+    ['the run is paused', (r) => r.ok('pause')],
+    ['the run is stopped', (r) => r.ok('stop')],
+  ]) {
+    test(`claimed work is not integrated when ${what}`, async () => {
+      const r = await start();
+      await build(r, 'ST-001');
+      const before = head(r);
+      await act(r);
+      assert.strictEqual((await r.f('integrate', 'ST-001', '--owner', 'a')).code, 1);
+      assert.strictEqual(head(r), before);
+    });
+  }
+
+  test('a check that runs out of time fails, even if it then exits 0 or ignores being stopped', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-timeout-'));
+    for (const onTerm of ['process.exit(0)', '0']) {
+      fs.writeFileSync(path.join(dir, 'hang.js'), `process.on('SIGTERM', () => { ${onTerm} }); setTimeout(() => {}, 8000);`);
+      const started = Date.now();
+      const { exit, timedOut } = runCommand('node hang.js', dir, path.join(dir, 'log'), 0.02);
+      assert.deepStrictEqual([exit, timedOut], [124, true]);
+      assert.ok(Date.now() - started < 7000);
+    }
+  });
+
+  test('a check that rewrites tracked files does not pass on code nobody committed', async () => {
+    // The lint repairs sum.js, but only where other.js exists: in the merged result.
+    const r = await signedRepo(CONFIG, { ...FILES, 'lint.js': "const fs = require('fs'); if (fs.existsSync('other.js')) fs.writeFileSync('gen.txt', 'new');\n", 'gen.txt': 'old' });
+    await build(r, 'ST-001');
+    const other = path.join(r.dir, '..', `${path.basename(r.dir)}-other`);
+    r.git('worktree', 'add', '-q', other, 'factory/clinic/integration');
+    commit(other, { 'other.js': '' });
+    r.git('worktree', 'remove', '--force', other);
+    const before = head(r);
+    const { code, out } = await r.f('integrate', 'ST-001', '--owner', 'a');
+    assert.strictEqual(code, 1);
+    assert.match(out.failures[0], /gen\.txt/);
+    assert.strictEqual(head(r), before);
+  });
+
+  test('a run whose integrated work is missing from this clone does not start over from the base', async () => {
+    const r = await start();
+    await build(r, 'ST-001');
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    r.git('branch', '-m', 'factory/clinic/integration', 'elsewhere');
+    const { code, out } = await r.f('claim', 'ST-002', '--owner', 'a');
+    assert.strictEqual(code, 1);
+    assert.match(out.refused, /ST-001.*factory\/clinic\/integration/);
+    assert.strictEqual((await r.ok('status')).stories['ST-002'].state, 'ready');
+  });
+
+  test('a worktree folder that was deleted is opened and set up again', async () => {
+    const r = await start();
+    const { worktree } = await r.ok('claim', 'ST-001', '--owner', 'a');
+    fs.rmSync(worktree, { recursive: true });
+    await r.ok('worktree', 'ST-001');
+    assert.ok(fs.existsSync(path.join(worktree, 'installed')));
   });
 });

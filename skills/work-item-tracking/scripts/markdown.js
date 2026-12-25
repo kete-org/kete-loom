@@ -13,7 +13,7 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 const oneLine = (s) => String(s || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
 const plain = /^[A-Za-z0-9][\w .,()/-]*$/;
 const scalar = (s) => (s === '' || plain.test(s) ? s : JSON.stringify(s));
-const list = (v) => `[${v.map((x) => scalar(oneLine(x))).join(', ')}]`;
+const list = (v) => `[${v.map((x) => (x.includes(',') ? JSON.stringify(oneLine(x)) : scalar(oneLine(x)))).join(', ')}]`;
 
 function unquote(raw) {
   const v = raw.trim();
@@ -21,12 +21,13 @@ function unquote(raw) {
   if (/^'.*'$/.test(v)) return v.slice(1, -1).replace(/''/g, "'");
   return v;
 }
-const parseList = (raw) => (raw.trim().replace(/^\[|\]$/g, '').match(/"(?:[^"\\]|\\.)*"|[^,]+/g) || []).map(unquote).filter(Boolean);
+const parseList = (raw) => (raw.trim().replace(/^\[|\]$/g, '').match(/"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^,\s][^,]*/g) || []).map(unquote).filter(Boolean);
 
 function writeAtomic(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(`${file}.tmp`, text);
-  fs.renameSync(`${file}.tmp`, file);
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
 }
 
 function openMarkdown(root) {
@@ -37,25 +38,32 @@ function openMarkdown(root) {
 
   function parse(file, type) {
     const text = fs.readFileSync(file, 'utf8');
-    const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
+    const m = /^---\n([\s\S]*?)\n---(?:\n([\s\S]*))?$/.exec(text.replace(/\r\n/g, '\n'));
     const bad = (why) => new Error(`${url(file)}: ${why}`);
     if (!m) throw bad('no frontmatter (--- ... ---) at the top');
     const data = {};
-    for (const line of m[1].split(/\r?\n/)) {
-      const kv = /^([a-z_]+):(.*)$/.exec(line);
-      if (kv) data[kv[1]] = kv[2].trim();
+    for (const line of m[1].split('\n')) {
+      if (!line.trim() || line.startsWith('#')) continue;
+      const kv = /^([A-Za-z][\w-]*):(.*)$/.exec(line);
+      if (!kv) throw bad(`cannot read "${line.trim()}"; write each field on one line, lists as [a, b]`);
+      data[kv[1]] = kv[2].trim();
     }
-    const field = (k) => {
+    const read = (k, as) => {
       try {
-        return unquote(data[k] || '');
+        return as(data[k] || '');
       } catch {
         throw bad(`${k} has a broken quote`);
       }
     };
+    const field = (k) => read(k, unquote);
+    const many = (k) => {
+      if (data[k] && !/^\[.*\]$/.test(data[k])) throw bad(`${k} must be a list, such as [a, b]`);
+      return read(k, parseList);
+    };
     if (!field('id')) throw bad('no id in the frontmatter');
     const status = field('status') || 'todo';
     if (!STATUSES.includes(status)) throw bad(`status "${status}" must be one of ${STATUSES.join(', ')}`);
-    const [intro, ...sections] = m[2].split(/^## +/m);
+    const [intro, ...sections] = (m[2] || '').split(/^## +/m);
     const section = (name) => {
       const hit = sections.find((s) => s.toLowerCase().startsWith(name));
       return hit ? hit.slice(hit.indexOf('\n') + 1).trim() : '';
@@ -63,8 +71,8 @@ function openMarkdown(root) {
     return {
       key: field('id'), url: url(file), type, title: field('title'), description: intro.trim(),
       acceptanceCriteria: section('acceptance criteria').split(/^[-*] +/m).map((c) => oneLine(c).replace(/^AC\d+: */, '')).filter(Boolean),
-      outOfScope: section('out of scope'), statusCategory: status, labels: parseList(data.labels || ''), parentKey: field('epic') || null,
-      dependsOn: parseList(data.depends_on || ''), requirementIds: parseList(data.requirements || ''), priority: field('priority'), size: field('size'),
+      outOfScope: section('out of scope'), statusCategory: status, labels: many('labels'), parentKey: field('epic') || null,
+      dependsOn: many('depends_on'), requirementIds: many('requirements'), priority: field('priority'), size: field('size'),
       externalKey: field('external_key'), rev: crypto.createHash('sha256').update(text).digest('hex').slice(0, 12), file,
     };
   }
@@ -155,8 +163,8 @@ function openMarkdown(root) {
     let text = fs.readFileSync(item.file, 'utf8');
     const set = (name, value) => {
       const [head] = /^---\r?\n[\s\S]*?\r?\n---/.exec(text);
-      const line = new RegExp(`^${name}:.*$`, 'm');
-      const changed = line.test(head) ? head.replace(line, () => `${name}: ${value}`) : head.replace(/\n---$/, () => `\n${name}: ${value}\n---`);
+      const line = new RegExp(`^${name}:[^\\r\\n]*`, 'm');
+      const changed = line.test(head) ? head.replace(line, () => `${name}: ${value}`) : head.replace(/(\r?\n)---$/, (_, eol) => `${eol}${name}: ${value}${eol}---`);
       text = changed + text.slice(head.length);
     };
     if (statusCategory) {

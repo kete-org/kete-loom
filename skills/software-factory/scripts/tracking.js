@@ -41,9 +41,16 @@ function pull(s, items) {
   const update = [];
   for (const story of Object.values(s.stories).filter((x) => x.key)) {
     const item = byKey.get(story.key);
-    if (!item || CLOSED.includes(item.statusCategory)) {
+    // People cancel stories; they do not vanish. A branch without the backlog would otherwise park everything.
+    if (!item) throw new Refused(`${story.key} is missing from the tracker; bring it back, or set it to cancelled`);
+    if (CLOSED.includes(item.statusCategory)) {
       if (FINISHED.includes(story.state) || story.state === 'parked') continue;
-      park(story.id, `${item ? item.statusCategory : 'removed'} in the tracker by a person`);
+      park(story.id, `${item.statusCategory} in the tracker by a person`);
+      report.closed.push(story.id);
+      continue;
+    }
+    if (['ready', 'needs_info'].includes(story.state) && item.statusCategory !== 'todo' && !item.labels.some((l) => OURS.test(l))) {
+      park(story.id, `a person set it to ${item.statusCategory} in the tracker; answer when the factory should take it`);
       report.closed.push(story.id);
       continue;
     }
@@ -62,22 +69,35 @@ function pull(s, items) {
   return { events, report };
 }
 
-function look(story) {
+// The status and label an item should have.
+function look(story, item) {
   if (story.state === 'integrated') return ['in_review', 'kete:integrated'];
   if (story.state === 'reviewing') return ['in_review', 'kete:working'];
   if (ACTIVE.includes(story.state)) return ['in_progress', 'kete:working'];
   if (story.state === 'needs_info') return ['todo', 'kete:needs-info'];
-  if (story.state === 'parked') return ['todo', 'kete:blocked'];
+  // A person may have started a parked story themselves; only take back a status the factory set.
+  if (story.state === 'parked') return [item.labels.includes('kete:working') ? 'todo' : item.statusCategory, 'kete:blocked'];
   return ['todo', null];
 }
 
 // Shows the run in the tracker. Only a person sets an item to done.
-async function push(tracker, s) {
+async function push(tracker, load) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await show(tracker, load());
+    } catch (e) {
+      // Someone changed an item between reading and writing it. Look again.
+      if (e.code !== 'CONFLICT' || tries >= 4) throw e;
+    }
+  }
+}
+
+async function show(tracker, s) {
   const items = new Map((await tracker.list()).map((i) => [i.key, i]));
   for (const story of Object.values(s.stories)) {
     const item = story.key && items.get(story.key);
     if (!item || CLOSED.includes(item.statusCategory) || story.state === 'released') continue;
-    const [statusCategory, label] = look(story);
+    const [statusCategory, label] = look(story, item);
     const labels = [...item.labels.filter((l) => !OURS.test(l)), ...(label ? [label] : [])];
     if (item.statusCategory !== statusCategory || item.labels.join() !== labels.join()) await tracker.update(item.key, { statusCategory, labels }, item.rev);
     if (['parked', 'needs_info'].includes(story.state) && story.reason) {

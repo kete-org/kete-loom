@@ -33,7 +33,7 @@ const isTextList = (v) => Array.isArray(v) && v.length > 0 && v.every(isText);
 const isCommands = (v) => Array.isArray(v) && v.every((c) => isText(c) && !/[|&;<>$`"'()]/.test(c));
 // Keys whose default does not show every value they may hold.
 const SPECIAL = {
-  'git.integration': [(v) => isText(v) && v.includes('{run}') && /^[\w./{}-]+$/.test(v), 'a branch name containing {run}'],
+  'git.integration': [(v) => isText(v) && v.includes('{run}') && v !== 'factory/{run}' && /^[\w{}-]+([./][\w{}-]+)*$/.test(v), 'a branch name containing {run}, and not factory/{run} itself (story branches live under it)'],
   'budget.spendUsd': [(v) => v === null || (Number.isFinite(v) && v > 0), 'null or a positive number'],
   'budget.hours': [(v) => Number.isFinite(v) && v > 0, 'a positive number'],
   setup: [isCommands, 'a list of commands without shell syntax'],

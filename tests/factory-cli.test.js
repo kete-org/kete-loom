@@ -59,14 +59,20 @@ describe('factory commands', { concurrency: 4 }, () => {
     });
   }
 
-  test('changing a must story after signing needs a new signature; adding a story does not', async () => {
+  test('changing a must story after signing needs a new signature; so does adding one; adding a should story does not', async () => {
     const r = await signedRepo();
-    r.write('more.json', [{ ...STORIES[0], id: 'ST-003' }]);
+    r.write('more.json', [{ ...STORIES[0], id: 'ST-003', priority: 'should' }]);
     await r.ok('import', 'more.json');
     assert.strictEqual((await r.ok('next', '--owner', 'a')).action, 'claim');
     r.write('weaker.json', [{ ...STORIES[1], priority: 'could' }]);
     await r.ok('import', 'weaker.json');
     assert.strictEqual((await r.ok('next', '--owner', 'a')).reason, 'unsigned');
+    for (const story of [{ ...STORIES[0], id: 'ST-004' }, { ...STORIES[0], id: 'ST-003', priority: 'must' }]) {
+      await r.ok('sign', '--how', 'chat');
+      r.write('must.json', [story]);
+      await r.ok('import', 'must.json');
+      assert.strictEqual((await r.ok('next', '--owner', 'a')).reason, 'unsigned', story.id);
+    }
   });
 
   test('importing the same backlog twice changes nothing', async () => {
@@ -174,7 +180,7 @@ describe('factory commands', { concurrency: 4 }, () => {
     assert.strictEqual(loadConfig('{"budget":{"hours":2}}').budget.sessions, 60);
     for (const [text, want] of [
       ['{"budgt":{}}', /budgt/], ['{"caps":{"reviewRounds":"3"}}', /caps\.reviewRounds/], ['{"parallel":4}', /parallel/], ['{"parallel":0}', /parallel/],
-      ['{"tracker":{"kind":"trello"}}', /tracker\.kind/], ['{"git":{"integration":"main"}}', /git\.integration/], ['{"checks":[]}', /checks/],
+      ['{"tracker":{"kind":"trello"}}', /tracker\.kind/], ['{"git":{"integration":"main"}}', /git\.integration/], ['{"git":{"integration":"factory/{run}"}}', /git\.integration/], ['{"checks":[]}', /checks/],
       ['{"budget":{"hours":-1}}', /budget\.hours/], ['{', /JSON/],
     ]) assert.throws(() => loadConfig(text), want, text);
   });

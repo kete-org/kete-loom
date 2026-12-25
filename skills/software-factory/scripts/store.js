@@ -15,9 +15,20 @@ const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
 // Windows refuses to open or replace a file for a moment while another process has it open.
 const busy = (e) => process.platform === 'win32' && ['EPERM', 'EACCES', 'EBUSY'].includes(e.code);
 
+function whileBusy(fn) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return fn();
+    } catch (e) {
+      if (!busy(e) || tries > 50) throw e;
+      sleep(20);
+    }
+  }
+}
+
 function readIfThere(file) {
   try {
-    return fs.readFileSync(file);
+    return whileBusy(() => fs.readFileSync(file));
   } catch (e) {
     if (e.code === 'ENOENT') return null;
     throw e;
@@ -33,14 +44,7 @@ function writeAtomic(file, text) {
   } finally {
     fs.closeSync(fd);
   }
-  for (let tries = 0; ; tries++) {
-    try {
-      return fs.renameSync(tmp, file);
-    } catch (e) {
-      if (!busy(e) || tries > 50) throw e;
-      sleep(20);
-    }
-  }
+  whileBusy(() => fs.renameSync(tmp, file));
 }
 
 // True when the process that wrote the lock is gone.
@@ -87,7 +91,7 @@ function withLock(dir, fn) {
   try {
     return fn();
   } finally {
-    fs.unlinkSync(file);
+    whileBusy(() => fs.unlinkSync(file));
   }
 
   function acquire() {
@@ -98,9 +102,9 @@ function withLock(dir, fn) {
       if (raw && isDead(raw, file) && create(breaker)) {
         try {
           const again = readIfThere(file);
-          if (again && isDead(again, file)) fs.unlinkSync(file);
+          if (again && isDead(again, file)) whileBusy(() => fs.unlinkSync(file));
         } finally {
-          fs.unlinkSync(breaker);
+          whileBusy(() => fs.unlinkSync(breaker));
         }
         continue;
       }

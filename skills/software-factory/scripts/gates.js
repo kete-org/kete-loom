@@ -16,24 +16,30 @@ const branchOf = (state, story) => `${short(state)}${story.id}${story.attempt > 
 const treesDir = (where, state) => path.join(path.dirname(where.main), `${path.basename(where.main)}-factory`, state.run);
 const worktreeOf = (where, state, story) => path.join(treesDir(where, state), path.basename(branchOf(state, story)));
 
+// On Windows, npm, mvn and many others are .cmd files, which only start through a shell.
+function needsShell(program) {
+  if (process.platform !== 'win32' || /\.exe$/i.test(program)) return false;
+  return !(process.env.PATH || '').split(path.delimiter).some((d) => fs.existsSync(path.join(d, `${program}.exe`)));
+}
+
 // Runs one command without a shell and appends its output to the log.
 // shortcut: a timeout ends the command but not programs it left running, use process groups if that bites
 function runCommand(command, cwd, log, minutes) {
   const argv = Array.isArray(command) ? command : command.trim().split(/\s+/);
   const label = argv.join(' ');
-  // npm and friends are .cmd files on Windows, which only start through a shell; refuse what cmd.exe would parse.
-  const shell = process.platform === 'win32' && ['npm', 'npx', 'pnpm', 'yarn', 'bun'].includes(argv[0]);
+  const shell = needsShell(argv[0]);
   if (shell && argv.some((a) => !/^[\w@+=:,./\\-]+$/.test(a))) throw new Refused(`"${label}" has characters cmd.exe would interpret`);
   fs.mkdirSync(path.dirname(log), { recursive: true });
   const fd = fs.openSync(log, 'a');
   try {
     fs.writeSync(fd, `$ ${label}\n`);
     // CI=true keeps test runners from starting in watch mode.
-    const r = spawnSync(argv[0], argv.slice(1), { cwd, shell, stdio: ['ignore', fd, fd], env: { ...process.env, CI: 'true' }, timeout: minutes * 60000 });
-    if (r.error && r.error.code !== 'ETIMEDOUT') throw new Refused(`could not start ${argv[0]} (${r.error.message})`);
-    const exit = r.status === null ? 124 : r.status;
+    const r = spawnSync(shell ? argv[0].replace(/\//g, '\\') : argv[0], argv.slice(1), { cwd, shell, stdio: ['ignore', fd, fd], env: { ...process.env, CI: 'true' }, timeout: minutes * 60000, killSignal: 'SIGKILL' });
+    const timedOut = Boolean(r.error) && r.error.code === 'ETIMEDOUT';
+    if (r.error && !timedOut) throw new Refused(`could not start ${argv[0]} (${r.error.message})`);
+    const exit = timedOut || r.status === null ? 124 : r.status;
     fs.writeSync(fd, `\n[exit ${exit}]\n`);
-    return { label, exit, timedOut: r.status === null };
+    return { label, exit, timedOut };
   } finally {
     fs.closeSync(fd);
   }
@@ -48,17 +54,19 @@ function runAll(commands, cwd, log, minutes) {
 
 const NOTES = ['.planning', '.handoff'];
 
+const dirtyFiles = (dir) => git(['status', '--porcelain', '-uall', '--', '.', ...NOTES.map((n) => `:!${n}`)], dir);
+
 function requireClean(dir) {
-  const dirty = git(['status', '--porcelain', '-uall', '--', '.', ...NOTES.map((n) => `:!${n}`)], dir);
+  const dirty = dirtyFiles(dir);
   if (dirty) throw new Refused(`uncommitted changes in ${dir}; commit them first:\n${dirty}`);
 }
 
 // The id of the committed code. Planning and handoff notes are left out: writing evidence is not a code change.
-function codeTree(dir) {
+function codeTree(dir, commit = 'HEAD') {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-factory-tree-'));
   try {
     const env = { GIT_INDEX_FILE: path.join(scratch, 'index') };
-    git(['read-tree', 'HEAD'], dir, env);
+    git(['read-tree', commit], dir, env);
     git(['rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', '--', ...NOTES], dir, env);
     return git(['write-tree'], dir, env);
   } finally {
@@ -88,14 +96,34 @@ function logFile(store, name) {
   return path.join(store.dir, 'logs', `${name}-${new Date().toISOString().replace(/[:.]/g, '')}.log`);
 }
 
+// Every finished story has to be on the integration branch. In another clone the branch may not be there yet,
+// and starting it again from the base would build on code that lacks them.
+function requireIntegrated(where, state) {
+  const branch = integrationBranch(state);
+  for (const s of Object.values(state.stories).filter((x) => FINISHED.includes(x.state))) {
+    let there = false;
+    try {
+      git(['merge-base', '--is-ancestor', s.commit, `refs/heads/${branch}`], where.main);
+      there = true;
+    } catch { /* not an ancestor, or this clone lacks the commit or the branch */ }
+    if (!there) throw new Refused(`${s.id} is integrated, but its commit is not on ${branch} here; fetch that branch first`);
+  }
+}
+
 // The story's own branch and folder, starting from the work integrated so far.
 function openWorktree({ store, where, state, story }) {
   const branch = branchOf(state, story);
   const dir = worktreeOf(where, state, story);
   const integration = integrationBranch(state);
   if (!hasRef(integration, where.main)) git(['branch', '--no-track', integration, state.base], where.main);
-  if (!fs.existsSync(dir)) git(['worktree', 'add', '-q', ...(hasRef(branch, where.main) ? [dir, branch] : ['--no-track', '-b', branch, dir, integration])], where.main);
   const ready = path.join(store.dir, 'ready', path.basename(dir));
+  if (!fs.existsSync(dir)) {
+    fs.rmSync(ready, { force: true });
+    // A folder that was deleted by hand is still on git's list.
+    const known = git(['worktree', 'list', '--porcelain'], where.main).split('\n').find((l) => l.startsWith('worktree ') && path.resolve(l.slice(9)) === dir);
+    if (known) git(['worktree', 'remove', '--force', dir], where.main);
+    git(['worktree', 'add', '-q', ...(hasRef(branch, where.main) ? [dir, branch] : ['--no-track', '-b', branch, dir, integration])], where.main);
+  }
   if (!fs.existsSync(ready)) {
     const log = logFile(store, `${story.id}-setup`);
     const failures = runAll(state.config.setup, dir, log, state.config.budget.storyMinutes);
@@ -133,8 +161,8 @@ function checksGate({ store, state, story, dir, owner }) {
     if (!found.length) throw new Refused('this project has no build, lint or test command yet; set them up in this story, or list them under checks in factory.json');
     state = store.transact(() => [{ type: 'checks', by: 'engine', checks: found }]).state;
   }
-  const tree = codeTree(dir);
   const commit = git(['rev-parse', 'HEAD'], dir);
+  const tree = codeTree(dir, commit);
   const log = logFile(store, `${story.id}-checks`);
   const failures = judge(state, story, dir, log);
   requireClean(dir);
@@ -146,21 +174,25 @@ function checksGate({ store, state, story, dir, owner }) {
 // A gate a reviewer judged. The engine ties it to the code and to the file that holds the reasons.
 function reviewGate({ store, state, story, dir, owner, gate, result, evidence }) {
   if (!evidence || !fs.existsSync(path.resolve(dir, evidence))) throw new Refused(`the ${gate} gate needs --evidence, a file in ${dir} with what was checked`);
+  const commit = git(['rev-parse', 'HEAD'], dir);
   let tree = null;
   if (gate !== 'plan') {
     requireClean(dir);
-    tree = codeTree(dir);
+    tree = codeTree(dir, commit);
   }
-  store.transact(() => [{ type: 'gate', by: 'agent', story: story.id, owner, gate, result, tree, commit: git(['rev-parse', 'HEAD'], dir), evidence }]);
+  store.transact(() => [{ type: 'gate', by: 'agent', story: story.id, owner, gate, result, tree, commit, evidence }]);
   return { ok: result === 'pass', gate, failures: result === 'pass' ? [] : [`see ${evidence}`], evidence };
 }
 
 // Merges in a scratch worktree, checks the result, and only then moves the integration branch forward.
-function integrate({ store, where, state, story, dir, owner }) {
+function integrate({ store, where, state, story, dir, owner, contractNow }) {
   requireClean(dir);
-  const tree = codeTree(dir);
+  // From here on this commit is meant, not whatever the branch name points at later.
+  const reviewed = git(['rev-parse', 'HEAD'], dir);
+  const tree = codeTree(dir, reviewed);
   if (story.state !== 'reviewing') throw new Refused(`${story.id} is ${story.state}; it is integrated after its reviews`);
   for (const g of ['checks', ...REVIEWS]) if (!passed(story, g, tree)) throw new Refused(`${story.id}: the ${g} gate has not passed on this code`);
+  requireIntegrated(where, state);
   const branch = integrationBranch(state);
   const ref = `refs/heads/${branch}`;
   if (git(['worktree', 'list', '--porcelain'], where.main).split('\n').includes(`branch ${ref}`)) throw new Refused(`${branch} is checked out in a worktree; close that first`);
@@ -172,7 +204,7 @@ function integrate({ store, where, state, story, dir, owner }) {
   let commit;
   try {
     try {
-      git(['merge', '-q', '--no-ff', '-m', `Merge ${story.id}: ${story.title}`, branchOf(state, story)], scratch);
+      git(['merge', '-q', '--no-ff', '-m', `Merge ${story.id}: ${story.title}`, reviewed], scratch);
     } catch (e) {
       const files = git(['diff', '--name-only', '--diff-filter=U'], scratch).split('\n').filter(Boolean);
       if (!files.length) throw e;
@@ -182,6 +214,8 @@ function integrate({ store, where, state, story, dir, owner }) {
       commit = git(['rev-parse', 'HEAD'], scratch);
       failures = runAll(state.config.setup, scratch, log, state.config.budget.storyMinutes);
       if (!failures.length) failures = judge(state, story, scratch, log);
+      const dirty = dirtyFiles(scratch);
+      if (dirty) failures.push(`the checks changed files, so they passed on code that is not committed: ${dirty.replace(/\s*\n\s*/g, ', ')}`);
     }
   } finally {
     git(['worktree', 'remove', '--force', scratch], where.main);
@@ -192,11 +226,16 @@ function integrate({ store, where, state, story, dir, owner }) {
     const after = store.transact((s) => reopen(s, { ...gate, result: 'fail', at: Date.now() }, reason)).state;
     return { ok: false, story: story.id, state: after.stories[story.id].state, failures, evidence: log };
   }
-  // Make sure the claim is still ours before the branch moves. If we are killed after it moved, running this
-  // again finds nothing left to merge and records the result.
-  store.transact(() => [{ type: 'heartbeat', by: 'engine', story: story.id, owner }]);
-  git(['update-ref', '-m', `factory: ${story.id}`, ref, commit, before], where.main);
-  store.transact(() => [{ ...gate, result: 'pass' }, { type: 'moved', by: 'engine', story: story.id, owner, to: 'integrated', tree, commit }]);
+  // The branch moves under the run's lock, after every rule has been checked and just before the record is
+  // written. If we are killed in between, running this again finds nothing left to merge and records the result.
+  store.transact((s) => {
+    const at = Date.now();
+    const events = [{ ...gate, at, result: 'pass' }, { type: 'moved', by: 'engine', at, story: story.id, owner, to: 'integrated', tree, commit, contract: contractNow() }];
+    events.reduce(apply, s);
+    if (git(['rev-parse', ref], where.main) !== before) throw new Refused(`${branch} moved while ${story.id} was being checked; run integrate again`);
+    git(['update-ref', '-m', `factory: ${story.id}`, ref, commit, before], where.main);
+    return events;
+  });
   let note;
   try {
     git(['worktree', 'remove', dir], where.main);
@@ -220,4 +259,4 @@ function reopen(s, gate, reason) {
   }
 }
 
-module.exports = { openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate };
+module.exports = { runCommand, requireIntegrated, openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate };

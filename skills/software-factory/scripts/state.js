@@ -56,6 +56,11 @@ const passed = (story, gate, tree) => {
   return Boolean(g && g.result === 'pass' && (tree === undefined || (tree && g.tree === tree)));
 };
 
+function needSigned(s, e) {
+  need(s.contract.signed, 'the run contract is not signed');
+  need(e.contract === s.contract.hash, 'the brief or config changed since it was signed; a person must sign again');
+}
+
 function checkGraph(stories) {
   const seen = {};
   const visit = (id, trail) => {
@@ -81,11 +86,12 @@ const HANDLERS = {
       const { id, key = null, title, epic, priority, size, requirements = [], dependsOn = [], spec } = x;
       const fields = { id, key, title, epic, priority, size, requirements, dependsOn, spec };
       const old = Object.hasOwn(s.stories, id) ? s.stories[id] : null;
+      const changed = !old || old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority || old.size !== size;
+      // The signature covers what must be built, so a new or changed must needs a new one.
+      if (changed && (priority === 'must' || (old && old.priority === 'must'))) s.contract.signed = false;
       if (!old) s.stories[id] = { ...fields, state: x.state, reason: x.reason || null, attempt: 0, tries: 0, rounds: 0, replans: 0, gates: {}, locks: null, lease: null, commit: null };
-      else if (old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority || old.size !== size) {
+      else if (changed) {
         need(!ACTIVE.includes(old.state) && !FINISHED.includes(old.state), `${id} changed while it is ${old.state}; park it first, or add a new story`);
-        // The signature covers what must be built, so a changed must needs a new one.
-        if (s.contract.signed && old.priority === 'must') s.contract.signed = false;
         Object.assign(old, fields);
         // Once signed, only a person makes an unclear story ready. An edit can always make a ready one unclear.
         if (['backlog', 'needs_info', 'ready'].includes(old.state) && (s.status === 'draft' || x.state !== 'ready')) Object.assign(old, { state: x.state, reason: x.reason || null });
@@ -132,9 +138,8 @@ const HANDLERS = {
   },
 
   claimed(s, e, story) {
-    need(s.contract.signed, 'the run contract is not signed');
+    needSigned(s, e);
     need(s.status === 'running', `the run is ${s.status}`);
-    need(e.contract === s.contract.hash, 'the brief or config changed since it was signed; a person must sign again');
     need(e.owner, 'a claim needs an owner');
     const over = spent(s, e.at);
     need(!over, `the budget is spent (${over})`);
@@ -187,6 +192,8 @@ const HANDLERS = {
     if (to === 'planned') need(passed(story, 'plan'), `${story.id}: the plan gate has not passed`);
     if (to === 'reviewing') need(passed(story, 'checks', e.tree), `${story.id}: the checks gate has not passed on this code`);
     if (to === 'integrated') {
+      need(s.status === 'running', `the run is ${s.status}`);
+      needSigned(s, e);
       for (const g of ['checks', ...REVIEWS, 'integration']) need(passed(story, g, e.tree), `${story.id}: the ${g} gate has not passed on this code`);
       story.commit = e.commit;
       s.streak = { key: null, stories: [] };

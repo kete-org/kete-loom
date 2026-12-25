@@ -185,6 +185,7 @@ const COMMANDS = {
   async claim({ store, where, args: [story], opts }) {
     // A person may have changed or cancelled stories since the last one.
     await reconcile(store, where);
+    Gates.requireIntegrated(where, store.load().state);
     const { state } = store.transact((s) => [{ type: 'claimed', by: 'agent', story, owner: opts.owner, contract: current(where.main, s.brief).hash }]);
     return { ...view(state, story), ...Gates.openWorktree({ store, where, state, story: state.stories[story] }) };
   },
@@ -207,7 +208,16 @@ const COMMANDS = {
     return engine ? Gates.checksGate(run) : Gates.reviewGate({ ...run, gate, result: opts.result, evidence: opts.evidence });
   },
 
-  integrate: (ctx) => Gates.integrate({ store: ctx.store, where: ctx.where, ...active(ctx), owner: ctx.opts.owner }),
+  async integrate(ctx) {
+    const { store, where, opts } = ctx;
+    await reconcile(store, where);
+    const { status, contract: { signed, hash } } = store.load().state;
+    if (status !== 'running') throw new Refused(`the run is ${status}`);
+    const contractNow = () => current(where.main, store.load().state.brief).hash;
+    // Say so before the checks run for nothing; the engine looks again when it records the result.
+    if (!signed || contractNow() !== hash) throw new Refused('the contract no longer covers this work; a person must sign again');
+    return Gates.integrate({ store, where, ...active(ctx), owner: opts.owner, contractNow });
+  },
 
   heartbeat({ store, args: [story], opts }) {
     return view(store.transact(() => [{ type: 'heartbeat', by: 'agent', story, owner: opts.owner }]).state, story);
@@ -355,7 +365,7 @@ async function main(argv) {
       // Also after a refusal: a refused claim may have parked a story a person cancelled.
       if (SHOWN.includes(command)) {
         const { state } = store.load();
-        if (tracked(state)) await Tracking.push(Tracking.openTracker(where, state.config), state);
+        if (tracked(state)) await Tracking.push(Tracking.openTracker(where, state.config), () => store.load().state);
       }
     }
     print(out, opts.json);
