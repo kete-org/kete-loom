@@ -1,0 +1,208 @@
+'use strict';
+
+const { describe, test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { signedRepo, STORIES } = require('./lib/factory-repo');
+
+// The project under test: sum.js must exist and work once a story has built it.
+const TEST = "const assert = require('assert');\nassert.strictEqual(require('./sum')(1, 2), 3);\n";
+const CONFIG = { checks: ['node lint.js'], setup: ['node setup.js'] };
+const FILES = {
+  'lint.js': "process.exit(require('fs').readdirSync('.').includes('bad.js') ? 1 : 0);\n",
+  'setup.js': "require('fs').writeFileSync('installed', '');\n",
+  '.gitignore': 'installed\n',
+};
+const LOCK = ['--', 'node', 'sum.test.js'];
+
+const inTree = (dir, ...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+function commit(dir, files, message = 'work') {
+  for (const [rel, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  }
+  inTree(dir, 'add', '-A');
+  inTree(dir, 'commit', '-qm', message);
+}
+
+// Takes a story to the given state and returns the folder it is built in.
+async function build(r, id, { to = 'reviewing', test: name = 'sum.test.js', files = { 'sum.js': 'module.exports = (a, b) => a + b;\n' }, testText = TEST } = {}) {
+  const me = ['--owner', 'a'];
+  const { worktree } = await r.ok('claim', id, ...me);
+  fs.mkdirSync(path.join(worktree, '.planning'), { recursive: true });
+  fs.writeFileSync(path.join(worktree, '.planning', 'note.md'), 'evidence\n');
+  await r.ok('gate', id, 'plan', '--result', 'pass', '--evidence', '.planning/note.md', ...me);
+  await r.ok('advance', id, 'planned', ...me);
+  if (to === 'planned') return worktree;
+  commit(worktree, { [name]: testText });
+  await r.ok('lock-tests', id, name, ...me, '--', 'node', name);
+  await r.ok('advance', id, 'building', ...me);
+  commit(worktree, files);
+  if (to === 'building') return worktree;
+  await r.ok('advance', id, 'verifying', ...me);
+  if (to === 'verifying') return worktree;
+  await r.ok('gate', id, 'checks', ...me);
+  await r.ok('advance', id, 'reviewing', ...me);
+  for (const g of ['spec-review', 'quality-review', 'security-review']) await r.ok('gate', id, g, '--result', 'pass', '--evidence', '.planning/note.md', ...me);
+  return worktree;
+}
+const start = () => signedRepo(CONFIG, FILES);
+
+// Each test has its own repository and mostly waits for child processes, so they run side by side.
+describe('factory gates', { concurrency: 4 }, () => {
+  test('a story is built in its own worktree and lands on the integration branch, never on the base', async () => {
+    const r = await start();
+    const base = r.git('rev-parse', 'main');
+    const worktree = await build(r, 'ST-001');
+    assert.ok(fs.existsSync(path.join(worktree, 'installed')), 'the setup commands ran');
+    assert.strictEqual(inTree(worktree, 'branch', '--show-current'), 'factory/clinic/ST-001');
+    const out = await r.ok('integrate', 'ST-001', '--owner', 'a');
+    assert.strictEqual(out.state, 'integrated');
+    assert.match(r.git('show', 'factory/clinic/integration:sum.js'), /a \+ b/);
+    assert.strictEqual(r.git('rev-parse', 'main'), base);
+    assert.strictEqual(r.git('worktree', 'list').trim().split('\n').length, 1, 'finished worktrees are cleaned up');
+    // The next story starts from the integrated work.
+    assert.ok(fs.existsSync(path.join((await r.ok('claim', 'ST-002', '--owner', 'a')).worktree, 'sum.js')));
+  });
+
+  test('tests that already pass, do not run, or are not committed cannot be locked', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001', { to: 'planned' });
+    const lock = async (...args) => (await r.f('lock-tests', 'ST-001', ...args)).out.refused;
+    fs.writeFileSync(path.join(worktree, 'sum.test.js'), TEST);
+    assert.match(await lock('sum.test.js', '--owner', 'a', ...LOCK), /uncommitted/);
+    commit(worktree, { 'ok.test.js': '' });
+    assert.match(await lock('ok.test.js', '--owner', 'a', '--', 'node', 'ok.test.js'), /already pass/);
+    assert.match(await lock('sum.test.js', '--owner', 'a', '--', 'no-such-program'), /could not start/);
+    assert.match(await lock('gone.test.js', '--owner', 'a', ...LOCK), /gone\.test\.js/);
+  });
+
+  test('the checks gate fails when a locked test was edited, even if everything passes', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001', { to: 'building' });
+    commit(worktree, { 'sum.test.js': '// too strict\n' });
+    await r.ok('advance', 'ST-001', 'verifying', '--owner', 'a');
+    const out = await r.f('gate', 'ST-001', 'checks', '--owner', 'a');
+    assert.strictEqual(out.code, 1);
+    assert.match(out.out.failures[0], /sum\.test\.js.*locked/);
+    assert.match((await r.f('advance', 'ST-001', 'reviewing', '--owner', 'a')).out.refused, /checks gate/);
+    // Going back with a reason is the way to change a wrong test. It has to fail or say why it does not.
+    const relock = ['lock-tests', 'ST-001', 'sum.test.js', '--owner', 'a'];
+    assert.match((await r.f(...relock, ...LOCK)).out.refused, /reason/);
+    await r.ok(...relock, '--reason', 'the spec says strings are allowed', ...LOCK);
+    assert.strictEqual((await r.ok('status')).stories['ST-001'].state, 'tests_locked');
+  });
+
+  test('the engine runs the checks itself and keeps the output', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001', { to: 'building', files: { 'sum.js': 'module.exports = () => 0;\n', 'bad.js': '' } });
+    await r.ok('advance', 'ST-001', 'verifying', '--owner', 'a');
+    assert.match((await r.f('gate', 'ST-001', 'checks', '--owner', 'a', '--result', 'pass')).err, /runs this gate itself/);
+    const { code, out } = await r.f('gate', 'ST-001', 'checks', '--owner', 'a');
+    assert.strictEqual(code, 1);
+    assert.deepStrictEqual(out.failures, ['node lint.js exited 1', 'node sum.test.js exited 1']);
+    assert.match(fs.readFileSync(out.evidence, 'utf8'), /AssertionError/);
+    // Uncommitted work is not judged: the result would belong to no commit.
+    fs.rmSync(path.join(worktree, 'bad.js'));
+    assert.match((await r.f('gate', 'ST-001', 'checks', '--owner', 'a')).out.refused, /uncommitted/);
+  });
+
+  test('code committed after a review needs the gates again; planning notes do not', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001');
+    commit(worktree, { '.planning/evidence.md': 'reviewed\n' });
+    commit(worktree, { 'sum.js': 'module.exports = (a, b) => b + a;\n' });
+    assert.match((await r.f('integrate', 'ST-001', '--owner', 'a')).out.refused, /checks gate has not passed on this code/);
+    inTree(worktree, 'revert', '--no-edit', 'HEAD');
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+  });
+
+  test('a merge that breaks the suite leaves the integration branch untouched and reopens the story', async () => {
+    const r = await start();
+    await build(r, 'ST-001');
+    // Someone else's work reaches the integration branch first and makes the merged result fail the lint.
+    const other = path.join(r.dir, '..', `${path.basename(r.dir)}-other`);
+    r.git('worktree', 'add', '-q', other, 'factory/clinic/integration');
+    commit(other, { 'bad.js': '' });
+    r.git('worktree', 'remove', '--force', other);
+    const before = r.git('rev-parse', 'factory/clinic/integration');
+    const { code, out } = await r.f('integrate', 'ST-001', '--owner', 'a');
+    assert.strictEqual(code, 1);
+    assert.deepStrictEqual(out.failures, ['node lint.js exited 1']);
+    assert.strictEqual(r.git('rev-parse', 'factory/clinic/integration'), before);
+    assert.strictEqual((await r.ok('status')).stories['ST-001'].state, 'building');
+  });
+
+  test('a merge conflict is reported with its files and changes nothing', async () => {
+    const r = await start();
+    await build(r, 'ST-001');
+    const other = path.join(r.dir, '..', `${path.basename(r.dir)}-other`);
+    r.git('worktree', 'add', '-q', other, 'factory/clinic/integration');
+    commit(other, { 'sum.js': 'module.exports = null;\n' });
+    r.git('worktree', 'remove', '--force', other);
+    const { out } = await r.f('integrate', 'ST-001', '--owner', 'a');
+    assert.deepStrictEqual(out.failures, ['merge conflict in sum.js']);
+    assert.strictEqual(r.git('worktree', 'list').trim().split('\n').length, 2, 'the scratch merge is gone, the story worktree stays');
+  });
+
+  test("a later story cannot quietly change an earlier story's locked test", async () => {
+    const r = await start();
+    await build(r, 'ST-001');
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    const worktree = await build(r, 'ST-002', { to: 'building', test: 'two.test.js', testText: "require('./two');\n", files: { 'two.js': '', 'sum.test.js': '' } });
+    await r.ok('advance', 'ST-002', 'verifying', '--owner', 'a');
+    assert.match((await r.f('gate', 'ST-002', 'checks', '--owner', 'a')).out.failures[0], /sum\.test\.js.*ST-001/);
+    // Locking it as its own, with a reason, is allowed and on the record.
+    assert.ok(worktree);
+    await r.ok('lock-tests', 'ST-002', 'two.test.js', 'sum.test.js', '--owner', 'a', '--reason', 'sums are now rounded', '--', 'node', 'two.test.js');
+    await r.ok('advance', 'ST-002', 'building', '--owner', 'a');
+    await r.ok('advance', 'ST-002', 'verifying', '--owner', 'a');
+    await r.ok('gate', 'ST-002', 'checks', '--owner', 'a');
+  });
+
+  test('integrating again after a kill between the merge and the record finishes the job', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001');
+    // The merge went through but nothing was recorded.
+    r.git('update-ref', 'refs/heads/factory/clinic/integration', inTree(worktree, 'rev-parse', 'HEAD'));
+    assert.strictEqual((await r.ok('integrate', 'ST-001', '--owner', 'a')).state, 'integrated');
+  });
+
+  test('a second attempt starts clean on its own branch', async () => {
+    const r = await start();
+    const first = await build(r, 'ST-001', { to: 'building' });
+    await r.ok('advance', 'ST-001', 'failed', '--owner', 'a', '--reason', 'wrong approach');
+    const second = await r.ok('claim', 'ST-001', '--owner', 'a');
+    assert.strictEqual(second.branch, 'factory/clinic/ST-001-a2');
+    assert.notStrictEqual(second.worktree, first);
+    assert.ok(!fs.existsSync(path.join(second.worktree, 'sum.js')));
+  });
+
+  test('the report leads with what is built, what is not and what a person must do', async () => {
+    const r = await start();
+    r.write('two.json', [{ ...STORIES[1], id: 'ST-003', dependsOn: [] }]);
+    await r.ok('import', 'two.json');
+    await build(r, 'ST-003', { to: 'planned' });
+    await r.ok('park', 'ST-003', '--owner', 'a', '--reason', 'later');
+    await build(r, 'ST-001');
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    await r.ok('decide', 'Sums are integers only');
+    const { report, complete } = await r.ok('report');
+    assert.strictEqual(complete, false);
+    const text = fs.readFileSync(path.join(r.dir, report), 'utf8');
+    const at = ['NOT FINISHED', '## Built', 'ST-001', '## Not built', 'ST-003', '## Needs a person', '- ST-003: later', '## Cost', '## Decided without you', 'integers only'].map((x) => text.indexOf(x));
+    assert.ok(at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])), text);
+  });
+
+  test('another clone can go on from the copy that report leaves', async () => {
+    const r = await start();
+    await r.ok('report');
+    const git = path.join(r.dir, '.git', 'kete-loom');
+    const before = (await r.ok('status')).stories;
+    fs.renameSync(git, `${git}-gone`);
+    await r.ok('rebuild', '--run', 'clinic');
+    assert.deepStrictEqual((await r.ok('status')).stories, before);
+  });
+});

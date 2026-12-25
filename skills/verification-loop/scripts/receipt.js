@@ -44,7 +44,7 @@ try {
 }
 
 // The id of the tracked and untracked files as they are now, built in a scratch index and object
-// store so the user's own are untouched. The handoff note is left out: writing it is not a code change.
+// store so the user's own are untouched. Handoff notes and planning files are left out: writing them is not a code change.
 function treeId() {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-receipt-'));
   try {
@@ -57,7 +57,7 @@ function treeId() {
       fs.utimesSync(env.GIT_INDEX_FILE, seconds, seconds);
     }
     git(['-C', root, 'add', '-A'], env);
-    git(['-C', root, 'rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', '--', '.handoff'], env);
+    git(['-C', root, 'rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', '--', '.handoff', '.planning'], env);
     return git(['-C', root, 'write-tree'], env);
   } catch (e) {
     return fail(`receipt: git could not read the working tree (${String(e.stderr || e.message).trim()})`);

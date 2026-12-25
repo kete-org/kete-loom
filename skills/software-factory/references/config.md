@@ -13,6 +13,7 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
   "budget": { "sessions": 60, "hours": 8, "spendUsd": null, "storySessions": 6, "storyMinutes": 60 },
   "caps": { "reviewRounds": 3, "storyAttempts": 2, "epicRounds": 3, "sameError": 3 },
   "models": { "plan": "default", "build": "default", "review": "default", "evaluate": "default" },
+  "setup": [],
   "checks": "detect",
   "dependencies": { "allowNew": true, "licences": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"] }
 }
@@ -27,4 +28,5 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
 - `caps.reviewRounds`: how often a story goes back to building before it is re-planned (once) or fails.
 - `caps.sameError`: the run stops when this many stories in a row stop for the same reason.
 - `checks`: `detect` finds the project's build, lint, type and test commands when you sign, or list them: `["npm run build", "npm test"]`. They run without a shell, so no pipes or `&&`.
+- `setup`: commands that make a fresh worktree usable, such as `["npm ci"]`. They run for every story and every merge, also without a shell.
 - `models`: use a different model for `review` and `evaluate` than for `build` when you can.

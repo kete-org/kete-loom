@@ -164,6 +164,14 @@ test('receipt drops the earlier pass when a rerun fails and changes files', () =
   assert.strictEqual(receipt('check', ['write']).status, 1);
 });
 
+test('receipt ignores planning files', () => {
+  const { repo, receipt } = receiptRepo();
+  receipt('run');
+  fs.mkdirSync(path.join(repo, '.planning'));
+  fs.writeFileSync(path.join(repo, '.planning', 'STATE.md'), 'Phase: 2\n');
+  assert.strictEqual(receipt('check').status, 0);
+});
+
 test('receipt ignores the handoff note', () => {
   const { repo, receipt } = receiptRepo();
   receipt('run');

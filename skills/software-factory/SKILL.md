@@ -24,10 +24,10 @@ Run `node <this skill's folder>/scripts/factory.js help` for every command. Add 
 1. `init docs/brief.md` starts a run. Settings come from `.planning/factory.json`; read `references/config.md` before writing one.
 2. `import stories.json` adds the backlog, `preflight` checks the setup, and a person runs `sign`.
 3. `next --owner <id>` says what to do: `claim`, `continue`, `wait`, or `stop` with the reason. Use one owner id for the whole session.
-4. `claim`, then `advance` through the states below. `heartbeat` keeps a claim during long work.
+4. `claim` opens a branch and worktree for the story. Work there, commit, and `advance` through the states below. `heartbeat` keeps a claim during long work.
 5. `park` a story that needs a person, and say what is needed. `decide` records a small choice you made without the user and how to undo it.
 
-The record lives in the shared git folder, so every worktree sees the same run and no branch carries it. If the engine was killed, run `rebuild`.
+The record lives in the shared git folder, so every worktree sees the same run and no branch carries it. If the engine was killed, run `rebuild`. `report` writes what is built, what is not and what a person must do to `.planning/factory/<run>/`, with a copy of the run that another clone can load with `rebuild --run <id>`.
 
 ## The contract
 
@@ -40,6 +40,18 @@ The record lives in the shared git folder, so every worktree sees the same run a
 - `needs_info`: the story is too vague to build. A person answers.
 - `parked`: it cannot go on without a person. The reason says what is needed.
 - `failed`: this attempt did not work. The engine tries once more, then parks it.
+
+| Gate | Command | Who judges |
+|------|---------|------------|
+| Plan | `gate <story> plan --result pass --evidence <file>` | a reviewer who did not write the plan |
+| Tests locked | `lock-tests <story> <files> -- <command>` | the engine: the tests are committed and fail |
+| Checks | `gate <story> checks` | the engine: it runs the project's checks and the locked tests, and compares the tests with what was locked |
+| Reviews | `gate <story> spec-review`, `quality-review`, `security-review` | a reviewer who did not build the story |
+| Integration | `integrate <story>` | the engine: it merges in a scratch worktree, checks the result and moves the integration branch only when green |
+
+The engine cannot tell whether a test fails for the right reason, or whether code is a stub or a hard-coded answer. That is the reviewers' job, so write what you checked in the evidence file.
+
+A locked test that turns out wrong goes back through `lock-tests` with `--reason`. It is never edited in place.
 
 A step is refused until its gate has passed on exactly the code being moved. A pass on other code does not count.
 

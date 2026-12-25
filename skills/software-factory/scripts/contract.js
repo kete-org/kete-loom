@@ -15,6 +15,7 @@ const DEFAULTS = {
   budget: { sessions: 60, hours: 8, spendUsd: null, storySessions: 6, storyMinutes: 60 },
   caps: { reviewRounds: 3, storyAttempts: 2, epicRounds: 3, sameError: 3 },
   models: { plan: 'default', build: 'default', review: 'default', evaluate: 'default' },
+  setup: [],
   checks: 'detect',
   dependencies: { allowNew: true, licences: ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'] },
 };
@@ -28,12 +29,15 @@ const CHOICES = {
 };
 const isText = (v) => typeof v === 'string' && v.length > 0;
 const isTextList = (v) => Array.isArray(v) && v.length > 0 && v.every(isText);
+// Commands run without a shell, so anything only a shell understands is a mistake.
+const isCommands = (v) => Array.isArray(v) && v.every((c) => isText(c) && !/[|&;<>$`"'()]/.test(c));
 // Keys whose default does not show every value they may hold.
 const SPECIAL = {
   'git.integration': [(v) => isText(v) && v.includes('{run}') && /^[\w./{}-]+$/.test(v), 'a branch name containing {run}'],
   'budget.spendUsd': [(v) => v === null || (Number.isFinite(v) && v > 0), 'null or a positive number'],
   'budget.hours': [(v) => Number.isFinite(v) && v > 0, 'a positive number'],
-  checks: [(v) => v === 'detect' || isTextList(v), '"detect" or a list of commands'],
+  setup: [isCommands, 'a list of commands without shell syntax'],
+  checks: [(v) => v === 'detect' || (isCommands(v) && v.length > 0), '"detect" or a list of commands without shell syntax'],
   'dependencies.licences': [isTextList, 'a list of licence names'],
 };
 
@@ -98,6 +102,7 @@ Contract: ${contract.hash.slice(0, 12)}
 - **Repository:** push: ${yes(c.git.push)}; open the final pull request: ${yes(c.git.openFinalPr)}; integrates on \`${integration}\`, from \`${c.git.base}\`
 - **Budget:** ${c.budget.sessions} sessions, ${minutes(c.budget.hours * 60)}, ${c.budget.spendUsd ? `$${c.budget.spendUsd}` : 'no spend limit (sessions and time are the budget)'}; per story ${c.budget.storySessions} sessions, ${minutes(c.budget.storyMinutes)}
 - **Checks:** ${state.checks.length ? state.checks.map((x) => `\`${x}\``).join(', ') : 'none found yet; fixed when the first story sets them up'}
+- **Setup:** ${c.setup.map((x) => `\`${x}\``).join(', ') || 'none'}
 - **Stops when:** the release gate passes, the budget is spent, only parked work is left, or ${c.caps.sameError} stories in a row stop for the same reason
 - **Never:** merge to \`${c.git.base}\`, deploy to production, set an item to Done, touch secrets, drop data
 

@@ -74,7 +74,7 @@ function checkGraph(stories) {
 const HANDLERS = {
   imported(s, e) {
     for (const x of e.stories) {
-      need(ID.test(x.id), `"${x.id}" is not a valid story id`);
+      need(ID.test(x.id) && x.id !== 'integration', `"${x.id}" is not a valid story id`);
       need(PRIORITIES.includes(x.priority), `${x.id}: priority must be one of ${PRIORITIES.join(', ')}`);
       need(['S', 'M'].includes(x.size), `${x.id}: size must be S or M; split anything larger`);
       need(['backlog', 'ready', 'needs_info'].includes(x.state), `${x.id}: a story cannot be imported as ${x.state}`);
@@ -111,6 +111,11 @@ const HANDLERS = {
     }
     if (e.to === 'running') s.streak = { key: null, stories: [] };
     s.status = e.to;
+  },
+
+  checks(s, e) {
+    need(!s.checks.length, 'the checks are part of the contract; change factory.json and sign again');
+    s.checks = e.checks;
   },
 
   // Something the factory chose by itself and a person can undo.
@@ -270,4 +275,4 @@ function next(s, { now, owner }) {
   return active.length ? { action: 'wait' } : stop('parked_only');
 }
 
-module.exports = { STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, next, settle, spent };
+module.exports = { STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, passed, next, settle, spent };

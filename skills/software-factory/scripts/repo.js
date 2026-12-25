@@ -2,7 +2,7 @@
 
 // What the engine needs from git: where the run lives and what the main checkout holds.
 
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -34,7 +34,9 @@ const hasRef = (ref, cwd) => {
 function detectChecks(dir) {
   const script = path.join(__dirname, '..', '..', 'verification-loop', 'scripts', 'detect-checks.js');
   if (!fs.existsSync(script)) throw new Error('"checks": "detect" needs the verification-loop skill (npx @ketecode/loom install --skill verification-loop), or list the commands in factory.json');
-  return JSON.parse(execFileSync(process.execPath, [script, dir], { encoding: 'utf8' })).checks.map((c) => c.command);
+  const r = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
+  if (r.status !== 0 && r.status !== 3) throw new Error(`could not detect the project's checks: ${r.stderr.trim()}`); // 3: there are none
+  return JSON.parse(r.stdout).checks.map((c) => c.command);
 }
 
 module.exports = { git, locate, hasRef, detectChecks };

@@ -7,10 +7,12 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline/promises');
-const { Refused, apply, next, settle, spent } = require('./state');
+const { ACTIVE, Refused, apply, next, settle, spent } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
 const { locate, hasRef, detectChecks } = require('./repo');
+const Gates = require('./gates');
+const { report, decisions } = require('./report');
 
 const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
 
@@ -19,21 +21,29 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
   preflight                            check what an unattended run needs
   sign                                 a person signs the contract
   next --owner <id>                    what to do now
-  claim <story> --owner <id>           take a story, or take over an expired claim
+  claim <story> --owner <id>           take a story, or take over an expired claim; opens its worktree
+  worktree <story>                     open the worktree of a claimed story again
   heartbeat <story> --owner <id>       keep a claim during long work
   advance <story> <state> --owner <id> [--reason <why>]
+  lock-tests <story> <file>... --owner <id> [--reason <why>] -- <command>
+                                       record the acceptance tests; the command must fail for now
+  gate <story> checks --owner <id>     the engine runs the project's checks and the locked tests
+  gate <story> plan|spec-review|quality-review|security-review --result pass|fail --evidence <file> --owner <id>
+  integrate <story> --owner <id>       merge, check the result, and move the integration branch if it is green
   park <story> --reason <what is needed> [--owner <id>]
   answer <story> [--reason <answer>]   a person puts a parked or unclear story back
   decide <what was chosen, how to undo> [--story <id>]
   session [--usd <spend>]              count one agent session against the budget
-  status | pause | resume | stop | rebuild
+  report                               write the report and a copy of the run to .planning/factory/<run>/
+  status | pause | resume | stop
+  rebuild [--run <id>]                 repair the run, or load the copy from .planning/ on another machine
 
 Commands for a person ask at the terminal. If the person approved in this chat instead, add --how chat; the
 contract records that, and unattended runs do not accept it.`;
 
 class Usage extends Error {}
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
-const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd'];
+const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence'];
 
 function parse(argv) {
   const opts = { json: false };
@@ -41,6 +51,10 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') opts.json = true;
+    else if (a === '--') {
+      opts.command = argv.slice(i + 1);
+      break;
+    }
     else if (a.startsWith('--')) {
       const name = a.slice(2);
       if (!OPTIONS.includes(name)) throw new Usage(`unknown option ${a}`);
@@ -68,7 +82,13 @@ function current(main, brief) {
   return { text, config, hash: contractHash(text, config) };
 }
 
-function openRun(where, opts) {
+function openRun(where, opts, command) {
+  // The copy that "report" leaves in .planning/ lets another clone go on with the run.
+  const copy = opts.run && path.join(where.main, '.planning', 'factory', opts.run, 'events.jsonl');
+  if (command === 'rebuild' && copy && fs.existsSync(copy) && !fs.existsSync(path.join(where.runs, opts.run))) {
+    fs.mkdirSync(path.join(where.runs, opts.run), { recursive: true });
+    fs.copyFileSync(copy, path.join(where.runs, opts.run, 'events.jsonl'));
+  }
   const runs = fs.existsSync(where.runs) ? fs.readdirSync(where.runs).filter((d) => fs.existsSync(path.join(where.runs, d, 'events.jsonl'))) : [];
   if (opts.run && !runs.includes(opts.run)) throw new Usage(`no factory run "${opts.run}"`);
   const open = (id) => openStore(path.join(where.runs, id));
@@ -150,16 +170,44 @@ const COMMANDS = {
 
   claim({ store, where, args: [story], opts }) {
     const { state } = store.transact((s) => [{ type: 'claimed', by: 'agent', story, owner: opts.owner, contract: current(where.main, s.brief).hash }]);
-    return view(state, story);
+    return { ...view(state, story), ...Gates.openWorktree({ store, where, state, story: state.stories[story] }) };
   },
+
+  worktree: (ctx) => Gates.openWorktree({ ...ctx, ...active(ctx) }),
+
+  'lock-tests'(ctx) {
+    const { args: [story, ...files], opts } = ctx;
+    if (!files.length || !opts.command || !opts.command.length) throw new Usage('lock-tests needs a story, the test files, and -- followed by the command that runs them');
+    return view(Gates.lockTests({ store: ctx.store, ...active(ctx), files, command: opts.command, owner: opts.owner, reason: opts.reason }), story);
+  },
+
+  gate(ctx) {
+    const { args: [, gate], opts } = ctx;
+    const engine = ['checks', 'integration'].includes(gate);
+    if (engine && opts.result) throw new Usage(`the engine runs this gate itself; leave out --result`);
+    if (gate === 'integration') throw new Usage('the integration gate is part of "integrate"');
+    if (!engine && !['pass', 'fail'].includes(opts.result)) throw new Usage('--result is pass or fail');
+    const run = { store: ctx.store, ...active(ctx), owner: opts.owner };
+    return engine ? Gates.checksGate(run) : Gates.reviewGate({ ...run, gate, result: opts.result, evidence: opts.evidence });
+  },
+
+  integrate: (ctx) => Gates.integrate({ store: ctx.store, where: ctx.where, ...active(ctx), owner: ctx.opts.owner }),
 
   heartbeat({ store, args: [story], opts }) {
     return view(store.transact(() => [{ type: 'heartbeat', by: 'agent', story, owner: opts.owner }]).state, story);
   },
 
-  advance({ store, args: [story, to], opts }) {
+  advance(ctx) {
+    const { store, args: [story, to], opts } = ctx;
     if (!to) throw new Usage('advance needs a story and a state');
-    return view(move(store, { by: 'agent', story, to, owner: opts.owner, reason: opts.reason }), story);
+    if (to === 'integrated') throw new Refused(`${story} cannot become integrated this way; run integrate ${story}`);
+    let tree;
+    if (to === 'reviewing') {
+      const { dir } = active(ctx);
+      Gates.requireClean(dir);
+      tree = Gates.codeTree(dir);
+    }
+    return view(move(store, { by: 'agent', story, to, tree, owner: opts.owner, reason: opts.reason }), story);
   },
 
   async park({ store, args: [story], opts }) {
@@ -198,11 +246,31 @@ const COMMANDS = {
     return runTo(store, 'running', { by: 'person', how });
   },
 
+  report({ store, where }) {
+    const { state } = store.load();
+    const dir = path.join(where.main, '.planning', 'factory', state.run);
+    fs.mkdirSync(dir, { recursive: true });
+    writeAtomic(path.join(dir, 'report.md'), report(state, Date.now()));
+    writeAtomic(path.join(dir, 'decisions.md'), `# Decided without you\n\n${decisions(state).join('\n') || '- nothing'}\n`);
+    writeAtomic(path.join(dir, 'state.json'), `${JSON.stringify(state, null, 2)}\n`);
+    fs.copyFileSync(path.join(store.dir, 'events.jsonl'), path.join(dir, 'events.jsonl'));
+    return { complete: false, report: path.relative(where.main, path.join(dir, 'report.md')) };
+  },
+
   rebuild({ store }) {
     const { events, cut } = store.rebuild();
     return { events: events.length, cutBytes: cut };
   },
 };
+
+// The story in the arguments, with the folder it is built in.
+function active({ store, where, args: [id] }) {
+  const { state } = store.load();
+  if (!id || !Object.hasOwn(state.stories, id)) throw new Refused(`no story ${id}`);
+  const story = state.stories[id];
+  if (!ACTIVE.includes(story.state)) throw new Refused(`${id} is ${story.state}, not in progress`);
+  return { state, story, dir: Gates.worktreeOf(where, state, story) };
+}
 
 const runTo = (store, to, extra = { by: 'agent' }) => ({ status: store.transact(() => [{ type: 'run', to, ...extra }]).state.status });
 
@@ -247,7 +315,7 @@ async function main(argv) {
   if (command !== 'init' && !Object.hasOwn(COMMANDS, command || '')) throw new Usage(command ? `unknown command "${command}"` : 'no command given');
   try {
     const where = locate(process.cwd());
-    const out = command === 'init' ? init({ where, args, opts }) : await COMMANDS[command]({ store: openRun(where, opts), where, args, opts });
+    const out = command === 'init' ? init({ where, args, opts }) : await COMMANDS[command]({ store: openRun(where, opts, command), where, args, opts });
     print(out, opts.json);
     if (out.ok === false) process.exitCode = 1;
   } catch (e) {
