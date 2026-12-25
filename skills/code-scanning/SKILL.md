@@ -4,7 +4,7 @@ description: Tool-driven security scan of a whole repository or a pull request d
 license: MIT
 compatibility: Any Agent Skills host that can run commands. Scripts need Node 18+ and git; each scanner is optional and used only if installed. Scanners may update their vulnerability databases over the network.
 metadata:
-  kete-loom/version: "0.1.3"
+  kete-loom/version: "0.1.4"
   kete-loom/category: security
   kete-loom/risk: runs-commands
   kete-loom/requires: "node, git"
@@ -13,7 +13,7 @@ metadata:
 
 # Code scanning
 
-Run deterministic scanners over the code, merge what they say, and prove each finding before reporting it. `security-review` reads a change and reasons about it; this skill is its tool-driven counterpart for whole repositories and CI. Report first; change code only when the user asks for fixes.
+Run deterministic scanners over the code, merge what they say, and prove each finding before reporting it. `security-review` reads a change and reasons about it; this skill is its tool-driven counterpart for whole repositories and CI. For an Android or iOS app, use `mobile-app-security` on the app itself. Report first; change code only when the user asks for fixes.
 
 `<skill-dir>` below is the folder holding this SKILL.md. Run every script from the root of the repository being scanned.
 

@@ -173,7 +173,8 @@
       "threat-model",
       "deps-audit",
       "reverse-engineer",
-      "exposure-audit"
+      "exposure-audit",
+      "mobsf"
     ],
     "rules": [
       "security"

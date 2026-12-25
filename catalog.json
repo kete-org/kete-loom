@@ -354,7 +354,7 @@
     },
     {
       "name": "code-scanning",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "security",
       "risk": "runs-commands",
       "requires": [
@@ -1537,6 +1537,18 @@
       "requires": [],
       "description": "Makes native iOS and Android screens usable with VoiceOver and TalkBack by fixing labels, traits and roles, grouping and reading order, focus moves after navigation, Dynamic Type and sp font scaling, 44pt and 48dp touch targets and colour contrast, across SwiftUI, UIKit, Jetpack Compose and Android Views, then proving it with Accessibility Inspector, Accessibility Scanner and automated audits in UI tests. Use when a native mobile screen must work with a screen reader, large text or switch access, an app store or customer audit flagged accessibility issues, or accessibility checks need adding to XCUITest, Espresso or Compose tests.",
       "path": "skills/mobile-accessibility"
+    },
+    {
+      "name": "mobile-app-security",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [
+        "node",
+        "docker"
+      ],
+      "description": "Security check of an Android or iOS app you own or may test, using MobSF on the built APK, AAB or IPA and mobsfscan on its Kotlin, Java, Swift, Objective-C, React Native or hybrid source, in local containers with no network, then proving each finding in the code, searching for what the scanners miss, listing what was not checked, fixing with approval and rescanning to show what changed. Use when someone mentions MobSF, mobsfscan or MASVS, wants a mobile app scanned or tested for security before release, has a MobSF report full of warnings to sort out, or asks whether a mobile fix really closed a finding.",
+      "path": "skills/mobile-app-security"
     },
     {
       "name": "module-design",
@@ -4160,6 +4172,15 @@
       "requires": [],
       "description": "Run a bounded autonomous loop toward a goal, with a stop condition, a budget and a check after every iteration.",
       "path": "commands/loop.md"
+    },
+    {
+      "name": "mobsf",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [],
+      "description": "Scan an Android or iOS app with MobSF offline, prove which findings are real, check what the scanners miss, and rescan after fixes.",
+      "path": "commands/mobsf.md"
     },
     {
       "name": "model-route",

@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">269 skills · 66 agents · 69 commands · 19 rules · 20 hooks · 120 MCP servers</p>
+<p align="center">270 skills · 66 agents · 70 commands · 19 rules · 20 hooks · 120 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -129,6 +129,17 @@ npx @ketecode/loom install --mcp rea        # optional: Ghidra, jadx and other e
 | See what your own release gives away before you ship it | `/exposure-audit <build>` |
 
 It asks who allowed the analysis before it starts, reads before it runs anything, and never runs a suspicious file on your machine. A small checker refuses findings that go further than their evidence: an "it never does that" from a partial search, or a finding labelled as run-time behaviour that nobody observed. It won't help defeat licence checks, DRM or someone else's access controls.
+
+## Checking a mobile app's security
+
+`/mobsf app-release.apk` or `/mobsf ./android` scans your own Android or iOS app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) and [mobsfscan](https://github.com/MobSF/mobsfscan), then does the part the tools can't:
+
+- **Nothing leaves your computer.** Both scanners run in Docker with no network, and the container is removed afterwards.
+- **An empty result is never called a pass.** It tells you when the scanner read no files, skipped your own code as a "library", or can't read the language, such as Dart in Flutter apps.
+- **Each finding is proven or dismissed** in your code, with the reason, and then it looks for what scanners miss.
+- **Fixes are checked by rescanning.** The comparison separates what is gone from what simply wasn't looked at again.
+
+It needs Docker, and asks before downloading the scanners. It is part of `--profile security`.
 
 ## A development method
 
@@ -450,6 +461,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`metrics-dashboards`](skills/metrics-dashboards/SKILL.md) | data | read-only | Designs business and product metric dashboards that people act on, starting from the decisions the audience makes, writing each metric as a precise definition with formula, grain, filters, time zone and owner, picking a chart type per question, laying out headline numbers then trends then breakdowns, showing data freshness and quality status on the page, and cutting vanity metrics that never change a decision. |
 | [`ml-experiment-workflow`](skills/ml-experiment-workflow/SKILL.md) | ai | runs-commands | Plans and runs machine learning experiments so results can be trusted, from a dumb baseline and leakage-free train, validation and test splits, through tracked runs, metrics chosen to match the business goal, and ablations, to turning a notebook into a repeatable pipeline. |
 | [`mobile-accessibility`](skills/mobile-accessibility/SKILL.md) | coding | writes-files | Makes native iOS and Android screens usable with VoiceOver and TalkBack by fixing labels, traits and roles, grouping and reading order, focus moves after navigation, Dynamic Type and sp font scaling, 44pt and 48dp touch targets and colour contrast, across SwiftUI, UIKit, Jetpack Compose and Android Views, then proving it with Accessibility Inspector, Accessibility Scanner and automated audits in UI tests. |
+| [`mobile-app-security`](skills/mobile-app-security/SKILL.md) | security | runs-commands | Security check of an Android or iOS app you own or may test, using MobSF on the built APK, AAB or IPA and mobsfscan on its Kotlin, Java, Swift, Objective-C, React Native or hybrid source, in local containers with no network, then proving each finding in the code, searching for what the scanners miss, listing what was not checked, fixing with approval and rescanning to show what changed. |
 | [`module-design`](skills/module-design/SKILL.md) | coding | runs-commands | Designs or reviews the shape of modules, classes and packages so that a small interface hides a lot of behaviour, using the deletion test, honest seams, tests through the interface and two or more rival designs compared before choosing. |
 | [`mongodb-patterns`](skills/mongodb-patterns/SKILL.md) | data | runs-commands | MongoDB document modelling and query tuning, from embed-versus-reference decisions and unbounded-array traps to compound indexes ordered by the ESR rule, reading explain executionStats, aggregation pipelines, multi-document transactions on replica sets, and $jsonSchema collection validation. |
 | [`mpesa-daraja-integration`](skills/mpesa-daraja-integration/SKILL.md) | integrations | network | Implements and audits direct Safaricom M-Pesa integrations on the Daraja API in Kenya, including the OAuth client-credentials token, Lipa na M-Pesa Online (STK Push) with the base64 shortcode+passkey+timestamp password, stkCallback parsing, confirmation through the STK Push Query endpoint, C2B URL registration with validation and confirmation, B2C payouts with SecurityCredential, and the sandbox-to-production go-live path. |
@@ -685,6 +697,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/lint-agent-config`](commands/lint-agent-config.md) | meta | runs-commands | Lint a project's agent setup (AGENTS.md and CLAUDE.md, skills, agents, commands, rules, hooks, MCP configs, plugin manifests) for broken references, invalid frontmatter, bloat, conflicts and risky settings. |
 | [`/loom`](commands/loom.md) | meta | runs-commands | Find the Kete Loom skills, agents, commands, rules, hooks or MCP servers that fit what you are doing, and show how to install them. |
 | [`/loop`](commands/loop.md) | meta | writes-files | Run a bounded autonomous loop toward a goal, with a stop condition, a budget and a check after every iteration. |
+| [`/mobsf`](commands/mobsf.md) | security | runs-commands | Scan an Android or iOS app with MobSF offline, prove which findings are real, check what the scanners miss, and rescan after fixes. |
 | [`/model-route`](commands/model-route.md) | ai | read-only | Recommend which model tier to use for a task (fast, balanced or most capable), weighing complexity, risk and cost, and say how to switch in this host. |
 | [`/onboard`](commands/onboard.md) | docs | runs-commands | Get oriented in an unfamiliar codebase: what it does, how it is laid out, how to build, test and run it, and where to start. |
 | [`/orchestrate`](commands/orchestrate.md) | meta | writes-files | Split a large task into independent pieces, run them in parallel subagents, then verify and merge their results. |

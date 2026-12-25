@@ -1,0 +1,18 @@
+{
+  "should_trigger": [
+    "run mobsf on app-release.apk and tell me which of the findings are actually real, last time we got 80 warnings and ignored all of them",
+    "We submit our mobile money app to the Play Store on Friday, can you check it for security problems first? Kotlin source is in android/",
+    "here's the MobSF pdf + json from the pentest company, sort the false positives from the ones we need to fix",
+    "scan our iOS app for anything a bank's security team would reject, they want it mapped to MASVS",
+    "I moved the tokens to the keystore and fixed the exported activity, rescan the app and prove those two are closed",
+    "is our React Native app storing anything it shouldn't on the phone? check the source and the ipa"
+  ],
+  "should_not_trigger": [
+    "run semgrep and gitleaks over our node + terraform monorepo",
+    "decompile this apk, it's ours but we lost the source, and tell me which endpoints it calls at startup",
+    "VoiceOver reads our checkout button as 'image', fix the labels on the iOS screens",
+    "write UI tests for the login screen in our Jetpack Compose app",
+    "review this pull request that adds a password reset endpoint to the API",
+    "what can people pull out of our Electron installer? check for source maps and .env files"
+  ]
+}
