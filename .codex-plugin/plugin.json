@@ -1,7 +1,7 @@
 {
   "name": "kete-loom",
   "version": "0.9.0",
-  "description": "Kete Loom: curated, tested Agent Skills for coding agents (TDD, verification, security review, Paystack, skill authoring).",
+  "description": "Tested skills that teach your coding agent to check its own work: test-first coding, reviews, security checks, and payments from Stripe to M-Pesa.",
   "author": {
     "name": "Kete-org",
     "email": "support@ketecode.ai",
@@ -14,8 +14,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Kete Loom",
-    "shortDescription": "Curated, tested Agent Skills for coding agents.",
-    "longDescription": "Kete Loom is a quality-first Agent Skills library from Kete Code. Every skill is short, versioned, linted and ships trigger evals, and the same skills install unchanged in Codex, Claude Code, OpenCode, Cursor, Gemini CLI and GitHub Copilot.",
+    "shortDescription": "Teach your coding agent to check its own work.",
+    "longDescription": "Kete Loom is the skills library behind Kete Code. Its skills make an agent run the tests, show its evidence and say what it did not check. Every skill is short, versioned and ships trigger evals, and the same skills install unchanged in Codex, Claude Code, OpenCode, Cursor, Gemini CLI and GitHub Copilot.",
     "developerName": "Kete-org",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],

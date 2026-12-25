@@ -5,13 +5,13 @@
     "email": "support@ketecode.ai"
   },
   "metadata": {
-    "description": "Kete Loom: curated, tested, portable Agent Skills"
+    "description": "Kete Loom: tested skills that teach your coding agent to check its own work"
   },
   "plugins": [
     {
       "name": "kete-loom",
       "source": "./",
-      "description": "Curated, tested Agent Skills for coding agents. Every skill is short, versioned, linted and ships trigger evals.",
+      "description": "Tested skills that teach your coding agent to check its own work: test-first coding, reviews, security checks, and payments from Stripe to M-Pesa.",
       "version": "0.9.0",
       "author": {
         "name": "Kete-org",

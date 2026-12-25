@@ -2,7 +2,7 @@
   "name": "kete-loom",
   "displayName": "Kete Loom",
   "version": "0.9.0",
-  "description": "Kete Loom: curated, tested Agent Skills and subagents for coding agents (TDD, verification, security review, Paystack, skill authoring).",
+  "description": "Tested skills that teach your coding agent to check its own work: test-first coding, reviews, security checks, and payments from Stripe to M-Pesa.",
   "author": {
     "name": "Kete-org",
     "email": "support@ketecode.ai"

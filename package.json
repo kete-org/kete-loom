@@ -1,7 +1,7 @@
 {
   "name": "@ketecode/loom",
   "version": "0.9.0",
-  "description": "Kete Loom: curated, tested, portable Agent Skills, subagents, commands, rules, hooks and MCP configs. One source, installable in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.",
+  "description": "Teach your coding agent to check its own work. Tested skills, subagents, commands, hooks and MCP servers for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.",
   "license": "MIT",
   "author": "Kete-org <support@ketecode.ai>",
   "homepage": "https://ketecode.ai",
@@ -20,7 +20,12 @@
     "gemini-cli",
     "copilot",
     "kete-code",
-    "kiro"
+    "kiro",
+    "ai-agents",
+    "subagents",
+    "mcp",
+    "code-review",
+    "developer-tools"
   ],
   "bin": {
     "kete-loom": "bin/kete-loom.js"

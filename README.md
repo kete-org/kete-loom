@@ -4,8 +4,8 @@
 
 <h1 align="center">Kete Loom</h1>
 
-<p align="center"><strong>Curated, tested Agent Skills, subagents and commands for coding agents.</strong><br/>
-One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
+<p align="center"><strong>Teach your coding agent to check its own work.</strong><br/>
+Tested skills, subagents, commands and hooks for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
 <p align="center">270 skills · 66 agents · 70 commands · 19 rules · 20 hooks · 120 MCP servers</p>
@@ -17,7 +17,29 @@ One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini C
 
 ---
 
-Kete Loom is the skills library behind [Kete Code](https://ketecode.ai). It ships **skills** (folders the agent loads when relevant), **agents** (subagents it delegates to), **commands** (slash commands you type), **rules** (short always-on guidance), **hooks** (checks that run around the agent's tool calls and when it finishes) and **MCP server configs**. It takes a quality-first approach: fewer items, and every one of them is
+Coding agents are quick to say "done". Kete Loom gives them working habits: write the test first, run the checks, show the evidence, and say what wasn't checked.
+
+```bash
+npx @ketecode/loom install --profile developer
+```
+
+Then, in your agent:
+
+| Type | To |
+|---|---|
+| `/plan-feature` | Get a step-by-step plan before any code is written |
+| `/tdd` | Build a change with a failing test first |
+| `/review` | Have your changes checked for bugs and missing tests |
+| `/verify` | Run the build, lint and tests, and see what passed |
+| `/commit` | Commit the work with a clear message |
+
+You don't have to type a command: skills also load by themselves when they fit.
+
+Leave out `--profile developer` to install everything. That adds, among others, `/grill-me` to question your plan, `/mobsf` to check a mobile app before release, and payments with Stripe, Paystack, Flutterwave, M-Pesa, MTN MoMo and Hubtel.
+
+## What's inside
+
+Kete Loom is the skills library behind [Kete Code](https://ketecode.ai). It ships **skills** (folders the agent loads when relevant), **agents** (subagents it delegates to), **commands** (slash commands you type), **rules** (short always-on guidance), **hooks** (checks that run around the agent's tool calls and when it finishes) and **MCP server configs**. Every item is held to the same standard:
 
 - **portable**: uses the strictest common subset of the [Agent Skills](https://agentskills.io) format, so no host rejects it;
 - **tested**: skills and agents ship trigger evals that check they load for the right requests and stay out of the way for the wrong ones, and the discipline skills add behaviour evals that check the agent actually follows them under pressure, compared with a run without the skill;
