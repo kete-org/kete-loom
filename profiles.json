@@ -175,6 +175,12 @@
       "scan-read-injection"
     ]
   },
+  "seo": {
+    "description": "Search and AI-search visibility: an evidence-based site audit, an independent check of its findings, and a loop that fixes one problem at a time and proves it on the live site.",
+    "skills": ["seo-audit", "web-performance", "article-writing", "fact-checking", "conversion-optimization"],
+    "agents": ["seo-finding-checker"],
+    "commands": ["seo-loop"]
+  },
   "ai": {
     "description": "Building AI features: LLM apps, prompts, evals, RAG, MCP servers, agents and ML, on top of core.",
     "extends": [

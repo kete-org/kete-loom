@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">258 skills · 62 agents · 60 commands · 19 rules · 20 hooks · 22 MCP servers</p>
+<p align="center">258 skills · 63 agents · 61 commands · 19 rules · 20 hooks · 22 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -64,6 +64,7 @@ Or pick a profile instead of installing everything:
 | `security` | Every security and compliance item, plus the safety hooks |
 | `ai`, `data` | `core` plus every AI or data item |
 | `business` | Marketing, LinkedIn content, research, investor, writing, PRD and operations skills |
+| `seo` | Search and AI-search visibility: an evidence-based site audit, an independent check of its findings, and a loop that fixes one problem at a time and proves it on the live site |
 | `design` | `core` plus UI work: design systems from product context with contrast-checked tokens and a DESIGN.md, polish, accessibility, motion, the UI auditor and `/design-ui` |
 | `full` | Everything, with every hook that isn't opt-in |
 
@@ -220,6 +221,22 @@ The skills work out of the box for writing code against the Jira, Confluence, Tr
 4. **Try a read-only request**, for example "list my Atlassian sites and the Jira projects I can see" or "show the open requests in our IT Help desk". Nothing is changed until you approve an exact change.
 
 If you connected Atlassian earlier through a connector that uses the old `/v1/mcp` endpoint, remove it and add the `atlassian` server again: the v1 endpoint stops working on 1 March 2027, and the Jira Service Management, Bitbucket and Loom tools only exist on v2 (`https://mcp.atlassian.com/v2/mcp`).
+
+### SEO and AI search
+
+`--profile seo` audits a site for search engines and for AI answers (ChatGPT, Claude, Perplexity, Copilot, Google's AI Overviews), then proves each fix on the live site:
+
+| Need | Use |
+|---|---|
+| Why pages aren't indexed, ranking or cited, as a fix list with evidence | `seo-audit` |
+| Which search, user-request and training bots your `robots.txt` lets in | `robots-check.js` in the skill |
+| A second opinion on an audit, yours or an agency's, before anyone changes the site | the `seo-finding-checker` agent |
+| One fix at a time, with your approval, then a check that it worked | `/seo-loop <site> audit`, `fix`, `verify` or `review` |
+| How often AI answers really cite you, with the margin of error | `answer-share.js` in the skill, on answers you collected |
+
+Two snapshots of the site are compared, and a problem counts as fixed only if the second one read the page again and didn't find it. There is no overall score, no invented traffic figure and no ranking promise: what wasn't measured is reported as not measured. The scripts read one site at a time, obey its `robots.txt` and don't run JavaScript. Audit only sites you own or have permission to crawl.
+
+The profile, the agent and `/seo-loop` are available from the first release after 0.8.0.
 
 ### Learning from every session
 
@@ -454,7 +471,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`scientific-simulation`](skills/scientific-simulation/SKILL.md) | data | runs-commands | Numerical simulation discipline for physics, chemistry, materials and engineering codes - checking stability limits such as the CFL and explicit diffusion conditions, choosing explicit or implicit time stepping and linear or nonlinear solvers with stated tolerances, running grid and time-step convergence studies with observed order and Richardson extrapolation, keeping code verification against analytic or manufactured solutions separate from validation against experiment, planning parameter sweeps, and making runs and post-processing reproducible. |
 | [`search-first`](skills/search-first/SKILL.md) | meta | network | Reuse-before-build check that runs before writing any new helper, utility, component or integration. |
 | [`security-review`](skills/security-review/SKILL.md) | security | read-only | Security review of a code change or module covering secrets, injection, authentication and authorization, input validation, data exposure, dependencies and unsafe configuration, with findings ranked by severity and concrete fixes. |
-| [`seo-audit`](skills/seo-audit/SKILL.md) | business | network | Technical and on-page SEO audit of a website or its source code, covering crawlability, robots.txt and sitemaps, indexation and canonicals, titles and meta descriptions, structured data, Core Web Vitals, and internal linking, ending in a fix list ranked by impact and effort. |
+| [`seo-audit`](skills/seo-audit/SKILL.md) | business | network | Technical, on-page and AI-search audit of a website or its source code, covering crawlability, robots.txt and AI crawlers, sitemaps, indexation and canonicals, titles, structured data, Core Web Vitals, internal links, and whether ChatGPT, Perplexity, Claude or Google AI Overviews can read and cite the site, ending in a ranked fix list with evidence and a before/after check that proves each fix. |
 | [`session-handoff`](skills/session-handoff/SKILL.md) | meta | writes-files | Writes a structured handoff note into the repo (goal, current state, decisions with reasons, exact next steps, open questions) so a later agent session or a teammate can pick up mid-task, and resumes work from such a note by re-checking it against the code before acting. |
 | [`skill-authoring`](skills/skill-authoring/SKILL.md) | meta | writes-files | Creates or improves an Agent Skill (a SKILL.md folder) so it loads reliably and works unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and Kete Code, including portable frontmatter, a tight trigger description, short instructions, helper scripts and trigger evals. |
 | [`skill-observations`](skills/skill-observations/SKILL.md) | meta | writes-files | Keeps a durable log of what real work teaches about the skills, rules and agents in use (user corrections, rules the agent broke, missing steps, workflows that deserve their own skill), written as one structured observation per finding through the kete-loom observe CLI, so a later /skill-review can turn it into approved changes. |
@@ -564,6 +581,7 @@ Subagents your agent can delegate to. Each runs in its own context and returns a
 | [`rust-build-resolver`](agents/rust-build-resolver/AGENT.md) | coding | runs-commands | Repairs failing cargo build, cargo check and cargo test compilation by reading rustc error codes and fixing borrow checker conflicts, lifetime mismatches, unsatisfied trait bounds, missing feature flags and conflicting dependency versions with the smallest diff, then re-running cargo to prove the build is green. |
 | [`rust-reviewer`](agents/rust-reviewer/AGENT.md) | coding | runs-commands | Rust-specific change reviewer that hunts for unwrap and expect outside tests, reachable panics and indexing, unsound or undocumented unsafe blocks, blocking calls and std Mutex guards held across await in tokio code, needless clones, and swallowed or stringly-typed errors, then returns verified findings without touching files. |
 | [`security-reviewer`](agents/security-reviewer/AGENT.md) | security | runs-commands | Isolated security pass over a diff, branch or pull request that traces untrusted input to where it is used and reports only exploitable problems - leaked secrets, SQL, shell and template injection, path traversal and SSRF, missing or broken authorization (IDOR), weak input validation, and sensitive data in responses or logs - each ranked by severity with an attack scenario and a fix, never modifying the code. |
+| [`seo-finding-checker`](agents/seo-finding-checker/AGENT.md) | business | network | Independent checker for a finished or draft SEO or AI-visibility audit that takes each finding, re-opens the evidence it rests on (snapshot, source file, robots.txt or export) and tries to prove it wrong, returning confirmed, refuted or unproven per finding plus any invented figure, unsupported promise or missed blocker, without editing the site or the report. |
 | [`silent-failure-hunter`](agents/silent-failure-hunter/AGENT.md) | coding | runs-commands | Read-only auditor that searches a diff, module or service for places where failures vanish without a trace, such as empty or catch-all exception handlers, discarded error returns, unawaited promises, fallback values that mask a broken dependency, and error paths with no log or metric, then reports each with its concrete consequence. |
 | [`solidity-reviewer`](agents/solidity-reviewer/AGENT.md) | security | runs-commands | Read-only Solidity diff reviewer that inspects changed contracts in its own context for reentrancy through external calls made before state updates, privileged or initializer functions left without access control, low-level calls whose return value is ignored, unsafe downcasts and rounding that favours the caller, storage layout collisions between proxy implementation versions, and state changes that emit no event, then returns line-anchored findings it has traced or proven with a test, never editing files. |
 | [`spec-reviewer`](agents/spec-reviewer/AGENT.md) | coding | runs-commands | Requirements-conformance reviewer that compares a finished change against the ticket, task or spec it was supposed to satisfy, reading the real code and tests instead of believing the implementer's summary. |
@@ -633,6 +651,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/rules-review`](commands/rules-review.md) | meta | runs-commands | Review recent local agent session logs, read-only, against AGENTS.md, CLAUDE.md, rules and installed skills; report broken, missing, stale and untriggered guidance, and edit only what you approve. |
 | [`/save-session`](commands/save-session.md) | meta | writes-files | Save a handoff note recording the current goal, progress, decisions and next steps so a later session can resume. |
 | [`/security-scan`](commands/security-scan.md) | security | runs-commands | Scan the current change for vulnerabilities, leaked secrets and unsafe dependencies, and report findings by severity. |
+| [`/seo-loop`](commands/seo-loop.md) | business | writes-files | Run one bounded turn of an SEO routine - audit (snapshot and checked fix list), fix (one finding, with approval), verify (prove it on the live site) or review (what changed since last time, from real data). |
 | [`/sessions`](commands/sessions.md) | meta | writes-files | List the session handoff notes in this repository with their branch, date and next step, and tidy up ones that are finished, only with the user's go-ahead. |
 | [`/skill-create`](commands/skill-create.md) | meta | writes-files | Create a new Agent Skill for a repeated workflow, to the Kete Loom spec, with trigger evals, and check it before use. |
 | [`/skill-review`](commands/skill-review.md) | meta | writes-files | Review the skill observation log and turn open findings into staged, approved changes to skills, rules, hooks or instructions files, one decision at a time. |

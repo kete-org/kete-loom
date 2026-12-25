@@ -75,6 +75,7 @@
     "./agents/rust-build-resolver/AGENT.md",
     "./agents/rust-reviewer/AGENT.md",
     "./agents/security-reviewer/AGENT.md",
+    "./agents/seo-finding-checker/AGENT.md",
     "./agents/silent-failure-hunter/AGENT.md",
     "./agents/solidity-reviewer/AGENT.md",
     "./agents/spec-reviewer/AGENT.md",
