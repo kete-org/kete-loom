@@ -17,7 +17,7 @@ function git(args, cwd, env) {
 // Every worktree of a repository shares one git folder, so every session finds the same run there.
 function locate(cwd) {
   const common = git(['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd);
-  const main = path.resolve(/^worktree (.*)$/m.exec(git(['worktree', 'list', '--porcelain'], cwd))[1]);
+  const main = fs.realpathSync.native(/^worktree (.*)$/m.exec(git(['worktree', 'list', '--porcelain'], cwd))[1]);
   return { main, runs: path.join(common, 'kete-loom', 'factory') };
 }
 

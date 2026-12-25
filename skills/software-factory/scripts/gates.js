@@ -16,10 +16,16 @@ const branchOf = (state, story) => `${short(state)}${story.id}${story.attempt > 
 const treesDir = (where, state) => path.join(path.dirname(where.main), `${path.basename(where.main)}-factory`, state.run);
 const worktreeOf = (where, state, story) => path.join(treesDir(where, state), path.basename(branchOf(state, story)));
 
-// On Windows, npm, mvn and many others are .cmd files, which only start through a shell.
-function needsShell(program) {
-  if (process.platform !== 'win32' || /\.exe$/i.test(program)) return false;
-  return !(process.env.PATH || '').split(path.delimiter).some((d) => fs.existsSync(path.join(d, `${program}.exe`)));
+// How to start a program on Windows, or null when there is none. npm, mvn and many others are .cmd files, which
+// only start through a shell, and a shell reports an unknown program as an ordinary failure.
+function windowsProgram(program, cwd, env) {
+  const dirs = /[\\/]/.test(program) ? [cwd] : (env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    for (const ext of /\.(exe|com|cmd|bat)$/i.test(program) ? [''] : ['.exe', '.com', '.cmd', '.bat']) {
+      if (fs.existsSync(path.resolve(dir, program + ext))) return { shell: /\.(cmd|bat)$/i.test(program + ext) };
+    }
+  }
+  return null;
 }
 
 // Runs one command without a shell and appends its output to the log.
@@ -27,7 +33,9 @@ function needsShell(program) {
 function runCommand(command, cwd, log, minutes) {
   const argv = Array.isArray(command) ? command : command.trim().split(/\s+/);
   const label = argv.join(' ');
-  const shell = needsShell(argv[0]);
+  const found = process.platform === 'win32' ? windowsProgram(argv[0], cwd, process.env) : { shell: false };
+  if (!found) throw new Refused(`could not start ${argv[0]} (not found)`);
+  const { shell } = found;
   if (shell && argv.some((a) => !/^[\w@+=:,./\\-]+$/.test(a))) throw new Refused(`"${label}" has characters cmd.exe would interpret`);
   fs.mkdirSync(path.dirname(log), { recursive: true });
   const fd = fs.openSync(log, 'a');
@@ -259,4 +267,4 @@ function reopen(s, gate, reason) {
   }
 }
 
-module.exports = { runCommand, requireIntegrated, openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate };
+module.exports = { runCommand, windowsProgram, requireIntegrated, openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate };

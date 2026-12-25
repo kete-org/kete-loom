@@ -332,8 +332,11 @@ function view(state, id) {
 function init({ where, args: [brief], opts }) {
   if (!brief) throw new Usage('init needs the path of the brief');
   const file = path.resolve(brief);
-  const rel = path.relative(where.main, file).split(path.sep).join('/');
-  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Usage(`the brief must be inside ${where.main}`);
+  if (!fs.existsSync(file)) throw new Usage(`no brief at ${file}`);
+  // One folder can have several names: links, and short names such as RUNNER~1 on Windows. Compare the real ones.
+  const real = fs.realpathSync.native(file);
+  const rel = path.relative(where.main, real).split(path.sep).join('/');
+  if (rel.startsWith('..') || path.isAbsolute(rel) || !fs.statSync(real).isFile()) throw new Usage(`the brief must be a file inside ${where.main}`);
   const run = opts.run || `${new Date().toISOString().slice(0, 10)}-${path.basename(rel, path.extname(rel)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`.slice(0, 41);
   const { text, config, hash } = current(where.main, rel);
   if (!hasRef(config.git.base, where.main)) throw new Usage(`the base branch ${config.git.base} does not exist; set git.base in .planning/factory.json`);

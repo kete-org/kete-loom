@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { SCRIPTS, signedRepo, STORIES } = require('./lib/factory-repo');
-const { runCommand } = require(path.join(SCRIPTS, 'gates.js'));
+const { runCommand, windowsProgram } = require(path.join(SCRIPTS, 'gates.js'));
 
 // The project under test: sum.js must exist and work once a story has built it.
 const TEST = "const assert = require('assert');\nassert.strictEqual(require('./sum')(1, 2), 3);\n";
@@ -245,6 +245,17 @@ describe('factory gates', { concurrency: 4 }, () => {
       assert.deepStrictEqual([exit, timedOut], [124, true]);
       assert.ok(Date.now() - started < 7000);
     }
+  });
+
+  test('on Windows a program is looked up first, so a typo is not taken for a failing test', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-path-'));
+    for (const f of ['node.exe', 'npm', 'npm.cmd', 'gradlew.bat']) fs.writeFileSync(path.join(dir, f), '');
+    const env = { PATH: ['/nowhere', dir].join(path.delimiter) };
+    assert.deepStrictEqual(windowsProgram('node', '/', env), { shell: false });
+    assert.deepStrictEqual(windowsProgram('npm', '/', env), { shell: true });
+    assert.deepStrictEqual(windowsProgram('npm.cmd', '/', env), { shell: true });
+    assert.deepStrictEqual(windowsProgram('./gradlew', dir, { PATH: '' }), { shell: true });
+    assert.strictEqual(windowsProgram('no-such-program', '/', env), null);
   });
 
   test('a check that rewrites tracked files does not pass on code nobody committed', async () => {

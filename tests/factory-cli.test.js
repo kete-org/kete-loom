@@ -185,6 +185,22 @@ describe('factory commands', { concurrency: 4 }, () => {
     ]) assert.throws(() => loadConfig(text), want, text);
   });
 
+  test('the brief is found through another name for the same folder', async () => {
+    const r = repo();
+    // A link here; on Windows also the short form of a long folder name.
+    const link = `${r.dir}-link`;
+    fs.symlinkSync(r.dir, link, 'junction');
+    await r.ok('init', path.join(link, 'docs', 'brief.md'), '--run', 'clinic');
+    assert.strictEqual((await r.f('init', path.join(link, 'gone.md'), '--run', 'x')).code, 2);
+    assert.match((await r.f('init', path.join(r.dir, '..'), '--run', 'x')).err, /must be a file inside/);
+  });
+
+  test('line endings that git changed in the brief do not void the signature', async () => {
+    const r = await signedRepo();
+    r.write('docs/brief.md', '# Clinic booking\r\n');
+    await r.ok('claim', 'ST-001', '--owner', 'a');
+  });
+
   test('a new project with no checks yet can be signed', async () => {
     const r = repo();
     r.write('package.json', {});

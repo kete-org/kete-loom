@@ -79,7 +79,9 @@ function loadConfig(text) {
 }
 
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
-const contractHash = (brief, config) => sha(JSON.stringify([sha(brief), config]));
+// Git may change line endings on checkout; that is not a change of the brief.
+const briefHash = (brief) => sha(String(brief).replace(/\r\n/g, '\n'));
+const contractHash = (brief, config) => sha(JSON.stringify([briefHash(brief), config]));
 
 const minutes = (n) => (n % 60 ? `${n} minutes` : `${n / 60} hour${n === 60 ? '' : 's'}`);
 
@@ -94,7 +96,7 @@ function render(state, brief) {
 Status: ${signed}
 Contract: ${contract.hash.slice(0, 12)}
 
-- **Brief:** ${state.brief} @ ${sha(brief).slice(0, 12)}
+- **Brief:** ${state.brief} @ ${briefHash(brief).slice(0, 12)}
 - **Mode:** ${c.mode}
 - **Tracker:** ${[c.tracker.kind, c.tracker.project, c.tracker.area].filter(Boolean).join(' / ')}. **Wiki:** ${[c.wiki.kind, c.wiki.space].filter(Boolean).join(' / ')}
 - **May write:** items this run created or lists, \`kete:*\` labels, comments, branches under \`factory/${state.run}/\`
@@ -114,4 +116,4 @@ ${stories.map((s) => `- ${s.id} ${s.title} (${s.priority}, ${s.size}${s.dependsO
 `;
 }
 
-module.exports = { DEFAULTS, loadConfig, contractHash, render, sha };
+module.exports = { DEFAULTS, loadConfig, contractHash, render };
