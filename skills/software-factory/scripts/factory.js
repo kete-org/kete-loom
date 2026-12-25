@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+'use strict';
+
+// The factory engine. It keeps the run's state, decides what comes next and refuses any step whose gate has
+// not passed. Exit codes: 0 done, 1 refused or not ready (the reason is printed), 2 wrong usage or setup.
+
+const fs = require('fs');
+const path = require('path');
+const readline = require('readline/promises');
+const { Refused, apply, next, settle, spent } = require('./state');
+const { openStore, writeAtomic } = require('./store');
+const { loadConfig, contractHash, render } = require('./contract');
+const { locate, hasRef, detectChecks } = require('./repo');
+
+const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
+
+  init <brief> [--run <id>]            start a run (config: .planning/factory.json)
+  import <stories.json>                add or update stories
+  preflight                            check what an unattended run needs
+  sign                                 a person signs the contract
+  next --owner <id>                    what to do now
+  claim <story> --owner <id>           take a story, or take over an expired claim
+  heartbeat <story> --owner <id>       keep a claim during long work
+  advance <story> <state> --owner <id> [--reason <why>]
+  park <story> --reason <what is needed> [--owner <id>]
+  answer <story> [--reason <answer>]   a person puts a parked or unclear story back
+  decide <what was chosen, how to undo> [--story <id>]
+  session [--usd <spend>]              count one agent session against the budget
+  status | pause | resume | stop | rebuild
+
+Commands for a person ask at the terminal. If the person approved in this chat instead, add --how chat; the
+contract records that, and unattended runs do not accept it.`;
+
+class Usage extends Error {}
+const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
+const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd'];
+
+function parse(argv) {
+  const opts = { json: false };
+  const args = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') opts.json = true;
+    else if (a.startsWith('--')) {
+      const name = a.slice(2);
+      if (!OPTIONS.includes(name)) throw new Usage(`unknown option ${a}`);
+      if (argv[i + 1] === undefined) throw new Usage(`${a} needs a value`);
+      opts[name] = argv[++i];
+    } else args.push(a);
+  }
+  if (opts.run !== undefined && !RUN_ID.test(opts.run)) throw new Usage('--run takes lower-case letters, digits and dashes');
+  if (opts.how !== undefined && opts.how !== 'chat') throw new Usage('--how only takes "chat"');
+  if (opts.usd !== undefined && !(Number(opts.usd) >= 0)) throw new Usage('--usd takes a number');
+  return { command: args.shift(), args, opts };
+}
+
+function readConfig(main) {
+  const file = path.join(main, '.planning', 'factory.json');
+  return loadConfig(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{}');
+}
+
+// The brief and config as they are on disk now.
+function current(main, brief) {
+  const file = path.join(main, brief);
+  if (!fs.existsSync(file)) throw new Refused(`the brief ${brief} is missing from ${main}`);
+  const text = fs.readFileSync(file);
+  const config = readConfig(main);
+  return { text, config, hash: contractHash(text, config) };
+}
+
+function openRun(where, opts) {
+  const runs = fs.existsSync(where.runs) ? fs.readdirSync(where.runs).filter((d) => fs.existsSync(path.join(where.runs, d, 'events.jsonl'))) : [];
+  if (opts.run && !runs.includes(opts.run)) throw new Usage(`no factory run "${opts.run}"`);
+  const open = (id) => openStore(path.join(where.runs, id));
+  if (opts.run) return open(opts.run);
+  if (!runs.length) throw new Usage('no factory run here; start one with init <brief>');
+  const live = runs.length === 1 ? runs : runs.filter((id) => open(id).load().state.status !== 'stopped');
+  if (live.length !== 1) throw new Usage(`several runs (${runs.join(', ')}); choose one with --run`);
+  return open(live[0]);
+}
+
+async function person(opts, run, what) {
+  if (opts.how === 'chat') return 'chat';
+  if (!process.stdin.isTTY) throw new Refused(`${what} needs a person at a terminal. If they approved in this chat, add --how chat`);
+  const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    if ((await rl.question(`Type ${run} to ${what}: `)).trim() !== run) throw new Refused('not confirmed');
+  } finally {
+    rl.close();
+  }
+  return 'terminal';
+}
+
+function saveContract(where, state, brief) {
+  const file = path.join(where.main, '.planning', 'factory', state.run, 'contract.md');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeAtomic(file, render(state, brief));
+  return path.relative(where.main, file);
+}
+
+function preflight(where, state) {
+  const checks = [];
+  const add = (name, ok, note) => checks.push({ name, ok, note });
+  let now;
+  try {
+    now = current(where.main, state.brief);
+    add('brief and config', true, state.contract.signed && now.hash !== state.contract.hash ? 'changed since the contract was signed' : 'readable');
+  } catch (e) {
+    add('brief and config', false, e.message);
+  }
+  add('base branch', hasRef(state.base, where.main), state.base);
+  try {
+    const found = now && now.config.checks !== 'detect' ? now.config.checks : detectChecks(where.main);
+    add('checks', true, found.join(', ') || 'none found; the first story has to set up tests');
+  } catch (e) {
+    add('checks', false, e.message);
+  }
+  return { ok: checks.every((c) => c.ok), checks };
+}
+
+const COMMANDS = {
+  async sign({ store, where, opts }) {
+    const { state } = store.load();
+    const { text, config, hash } = current(where.main, state.brief);
+    const checks = config.checks === 'detect' ? detectChecks(where.main) : config.checks;
+    // Show the person what they are signing, then sign exactly that.
+    const draft = { ...state, config, checks, contract: { hash, signed: false } };
+    if (!opts.how) process.stderr.write(`${render(draft, text)}\n`);
+    const how = await person(opts, state.run, 'sign this contract');
+    const signed = store.transact(() => [{ type: 'signed', by: 'person', contract: hash, config, checks, how }]).state;
+    return { run: state.run, how, contract: hash.slice(0, 12), file: saveContract(where, signed, text) };
+  },
+
+  import({ store, where, args: [file] }) {
+    if (!file) throw new Usage('import needs a JSON file of stories');
+    const stories = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!Array.isArray(stories)) throw new Usage('the file must hold a list of stories');
+    const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories }]);
+    saveContract(where, state, current(where.main, state.brief).text);
+    return { stories: Object.keys(state.stories).length, signed: state.contract.signed };
+  },
+
+  preflight: ({ store, where }) => preflight(where, store.load().state),
+
+  next({ store, where, opts }) {
+    const { state } = store.load();
+    if (state.contract.signed && current(where.main, state.brief).hash !== state.contract.hash) return { action: 'stop', reason: 'unsigned' };
+    return next(state, { now: Date.now(), owner: opts.owner });
+  },
+
+  claim({ store, where, args: [story], opts }) {
+    const { state } = store.transact((s) => [{ type: 'claimed', by: 'agent', story, owner: opts.owner, contract: current(where.main, s.brief).hash }]);
+    return view(state, story);
+  },
+
+  heartbeat({ store, args: [story], opts }) {
+    return view(store.transact(() => [{ type: 'heartbeat', by: 'agent', story, owner: opts.owner }]).state, story);
+  },
+
+  advance({ store, args: [story, to], opts }) {
+    if (!to) throw new Usage('advance needs a story and a state');
+    return view(move(store, { by: 'agent', story, to, owner: opts.owner, reason: opts.reason }), story);
+  },
+
+  async park({ store, args: [story], opts }) {
+    // Without the claim's owner this is a person stopping a story someone else holds.
+    const how = opts.owner ? undefined : await person(opts, store.load().state.run, `park ${story}`);
+    return view(move(store, { by: how ? 'person' : 'agent', how, story, to: 'parked', owner: opts.owner, reason: opts.reason }), story);
+  },
+
+  async answer({ store, args: [story], opts }) {
+    const how = await person(opts, store.load().state.run, `put ${story} back to ready`);
+    return view(move(store, { by: 'person', how, story, to: 'ready', reason: opts.reason }), story);
+  },
+
+  decide({ store, args: [text], opts }) {
+    return { decisions: store.transact(() => [{ type: 'decided', by: 'agent', text, story: opts.story }]).state.decisions.length };
+  },
+
+  session({ store, opts }) {
+    const { sessions, usd } = store.transact(() => [{ type: 'session', by: 'engine', usd: Number(opts.usd || 0) }]).state;
+    return { sessions, usd };
+  },
+
+  status({ store }) {
+    const { state } = store.load();
+    const now = Date.now();
+    const count = {};
+    for (const s of Object.values(state.stories)) count[s.state] = (count[s.state] || 0) + 1;
+    const { sessions, usd, startedAt } = state;
+    return { run: state.run, status: state.status, signed: state.contract.signed, count, sessions, usd, startedAt, spent: startedAt === null ? null : spent(state, now), stories: state.stories, decisions: state.decisions };
+  },
+
+  pause: ({ store }) => runTo(store, 'paused'),
+  stop: ({ store }) => runTo(store, 'stopped'),
+  async resume({ store, opts }) {
+    const how = await person(opts, store.load().state.run, 'resume the run');
+    return runTo(store, 'running', { by: 'person', how });
+  },
+
+  rebuild({ store }) {
+    const { events, cut } = store.rebuild();
+    return { events: events.length, cutBytes: cut };
+  },
+};
+
+const runTo = (store, to, extra = { by: 'agent' }) => ({ status: store.transact(() => [{ type: 'run', to, ...extra }]).state.status });
+
+// Moves a story and records what follows by itself (a failed story is retried or parked) in the same write.
+function move(store, event) {
+  return store.transact((s) => {
+    const moved = { type: 'moved', at: Date.now(), ...event };
+    return [moved, ...settle(apply(s, moved)).map((e) => ({ ...e, by: 'engine' }))];
+  }).state;
+}
+
+function view(state, id) {
+  const { state: at, attempt, rounds, reason, lease } = state.stories[id];
+  return { story: id, state: at, attempt, rounds, reason, until: lease && new Date(lease.until).toISOString() };
+}
+
+function init({ where, args: [brief], opts }) {
+  if (!brief) throw new Usage('init needs the path of the brief');
+  const file = path.resolve(brief);
+  const rel = path.relative(where.main, file).split(path.sep).join('/');
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Usage(`the brief must be inside ${where.main}`);
+  const run = opts.run || `${new Date().toISOString().slice(0, 10)}-${path.basename(rel, path.extname(rel)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`.slice(0, 41);
+  const { text, config, hash } = current(where.main, rel);
+  if (!hasRef(config.git.base, where.main)) throw new Usage(`the base branch ${config.git.base} does not exist; set git.base in .planning/factory.json`);
+  const store = openStore(path.join(where.runs, run));
+  const { state } = store.transact(() => [{ type: 'init', by: 'engine', run, base: config.git.base, brief: rel, config, contract: hash }]);
+  return { run, contract: saveContract(where, state, text) };
+}
+
+function print(out, json) {
+  if (json) return console.log(JSON.stringify(out));
+  for (const [k, v] of Object.entries(out)) {
+    if (k === 'stories' && typeof v === 'object') for (const s of Object.values(v)) console.log(`  ${s.id}  ${s.state.padEnd(12)} ${s.title}${s.reason ? `  (${s.reason})` : ''}`);
+    else if (k === 'checks') for (const c of v) console.log(`  ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}: ${c.note}`);
+    else if (v !== null && v !== undefined) console.log(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+  }
+}
+
+async function main(argv) {
+  const { command, args, opts } = parse(argv);
+  if (command === 'help') return console.log(USAGE);
+  if (command !== 'init' && !Object.hasOwn(COMMANDS, command || '')) throw new Usage(command ? `unknown command "${command}"` : 'no command given');
+  try {
+    const where = locate(process.cwd());
+    const out = command === 'init' ? init({ where, args, opts }) : await COMMANDS[command]({ store: openRun(where, opts), where, args, opts });
+    print(out, opts.json);
+    if (out.ok === false) process.exitCode = 1;
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    if (opts.json) print({ refused: e.message }, true);
+    else console.error(`refused: ${e.message}`);
+    process.exitCode = 1;
+  }
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2)).catch((e) => {
+    console.error(`factory: ${e.message}${e instanceof Usage ? '\nRun "factory.js help" for the commands.' : ''}`);
+    process.exitCode = 2;
+  });
+}
+
+module.exports = { main };

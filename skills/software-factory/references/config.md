@@ -1,0 +1,30 @@
+# .planning/factory.json
+
+Every key is optional; these are the defaults. Unknown keys and wrong types are refused. The signature covers this file, so settle it before signing.
+
+```json
+{
+  "version": 1,
+  "mode": "auto",
+  "tracker": { "kind": "markdown", "project": null, "area": null },
+  "wiki": { "kind": "none", "space": null },
+  "git": { "base": "main", "integration": "factory/{run}/integration", "push": false, "openFinalPr": false },
+  "parallel": 1,
+  "budget": { "sessions": 60, "hours": 8, "spendUsd": null, "storySessions": 6, "storyMinutes": 60 },
+  "caps": { "reviewRounds": 3, "storyAttempts": 2, "epicRounds": 3, "sameError": 3 },
+  "models": { "plan": "default", "build": "default", "review": "default", "evaluate": "default" },
+  "checks": "detect",
+  "dependencies": { "allowNew": true, "licences": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"] }
+}
+```
+
+- `mode`: `guided` stops for approval at each stage; `auto` asks once, before the start.
+- `tracker.kind`: `markdown`, `kete`, `jira` or `azure-boards`. `wiki.kind`: `none`, `confluence` or `azure-wiki`.
+- `git.integration`: must contain `{run}`, so two runs never share a branch.
+- `parallel`: 1 to 3 stories at a time.
+- `budget.hours`: time since signing, without pauses. `spendUsd` only works on hosts that report spend; otherwise sessions and hours are the budget.
+- `budget.storyMinutes`: how long a claim holds without a sign of life. After that another session may take the story over.
+- `caps.reviewRounds`: how often a story goes back to building before it is re-planned (once) or fails.
+- `caps.sameError`: the run stops when this many stories in a row stop for the same reason.
+- `checks`: `detect` finds the project's build, lint, type and test commands when you sign, or list them: `["npm run build", "npm test"]`. They run without a shell, so no pipes or `&&`.
+- `models`: use a different model for `review` and `evaluate` than for `build` when you can.

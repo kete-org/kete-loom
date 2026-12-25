@@ -251,3 +251,28 @@ test('when several processes claim one story, exactly one wins', async () => {
   assert.deepStrictEqual(results.sort(), ['Refused', 'Refused', 'Refused', 'Refused', 'Refused', 'won']);
   assert.strictEqual(store.load().events.filter((e) => e.type === 'claimed').length, 1);
 });
+
+test('a process killed while writing leaves a run that opens and goes on', async () => {
+  const store = storeWith(FULL.slice(0, 3));
+  // Records decisions as fast as it can until it is killed.
+  const code = `
+    const store = require(${JSON.stringify(path.join(SCRIPTS, 'store.js'))}).openStore(process.argv[1]);
+    for (;;) { store.transact(() => [{ type: 'decided', by: 'agent', text: 'x' }]); process.stdout.write('.'); }`;
+  let last = store.load().events.length;
+  for (let i = 0; i < 6; i++) {
+    let written = 0;
+    await new Promise((done) => {
+      const p = spawn(process.execPath, ['-e', code, store.dir]);
+      p.stdout.on('data', (d) => {
+        written += d.length;
+        if (written > 3 + i) p.kill('SIGKILL');
+      });
+      p.on('close', done);
+    });
+    const { state, events } = store.rebuild();
+    assert.ok(events.length >= last + written, 'nothing that was reported as written is lost');
+    assert.strictEqual(JSON.stringify(state), JSON.stringify(events.reduce(apply, null)));
+    last = events.length;
+  }
+  store.transact(() => [claim('ST-001')]);
+});

@@ -50,7 +50,7 @@ function isDead(raw, file) {
   try {
     held = JSON.parse(raw);
   } catch {
-    // Its owner is between creating and filling it, or died there.
+    // Damaged, for example by a power cut. Leave it a while in case its owner is still there.
     const stat = fs.statSync(file, { throwIfNoEntry: false });
     return Boolean(stat) && Date.now() - stat.mtimeMs > LOCK_WAIT_MS / 2;
   }
@@ -66,9 +66,12 @@ function isDead(raw, file) {
 function withLock(dir, fn) {
   const file = path.join(dir, 'lock');
   const breaker = path.join(dir, 'lock.break');
+  const mine = `${file}.${process.pid}`;
+  fs.writeFileSync(mine, JSON.stringify({ pid: process.pid, host: os.hostname() }));
+  // Linking a finished file means a lock is never seen half written, even if its owner is killed.
   const create = (f) => {
     try {
-      fs.writeFileSync(f, JSON.stringify({ pid: process.pid, host: os.hostname() }), { flag: 'wx' });
+      fs.linkSync(mine, f);
       return true;
     } catch (e) {
       if (e.code === 'EEXIST' || busy(e)) return false;
@@ -76,25 +79,33 @@ function withLock(dir, fn) {
     }
   };
   const until = Date.now() + LOCK_WAIT_MS;
-  while (!create(file)) {
-    if (Date.now() > until) throw new Error(`another process holds ${file}; if none is running, delete it${fs.existsSync(breaker) ? ` and ${breaker}` : ''}`);
-    const raw = readIfThere(file);
-    // Only one process may remove a dead lock, and it looks again first: the lock may be a new one by now.
-    if (raw && isDead(raw, file) && create(breaker)) {
-      try {
-        const again = readIfThere(file);
-        if (again && isDead(again, file)) fs.unlinkSync(file);
-      } finally {
-        fs.unlinkSync(breaker);
-      }
-      continue;
-    }
-    sleep(15);
+  try {
+    acquire();
+  } finally {
+    fs.rmSync(mine, { force: true });
   }
   try {
     return fn();
   } finally {
     fs.unlinkSync(file);
+  }
+
+  function acquire() {
+    while (!create(file)) {
+      if (Date.now() > until) throw new Error(`another process holds ${file}; if none is running, delete it${fs.existsSync(breaker) ? ` and ${breaker}` : ''}`);
+      const raw = readIfThere(file);
+      // Only one process may remove a dead lock, and it looks again first: the lock may be a new one by now.
+      if (raw && isDead(raw, file) && create(breaker)) {
+        try {
+          const again = readIfThere(file);
+          if (again && isDead(again, file)) fs.unlinkSync(file);
+        } finally {
+          fs.unlinkSync(breaker);
+        }
+        continue;
+      }
+      sleep(15);
+    }
   }
 }
 

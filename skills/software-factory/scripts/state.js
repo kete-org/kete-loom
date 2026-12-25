@@ -76,6 +76,7 @@ const HANDLERS = {
     for (const x of e.stories) {
       need(ID.test(x.id), `"${x.id}" is not a valid story id`);
       need(PRIORITIES.includes(x.priority), `${x.id}: priority must be one of ${PRIORITIES.join(', ')}`);
+      need(['S', 'M'].includes(x.size), `${x.id}: size must be S or M; split anything larger`);
       need(['backlog', 'ready', 'needs_info'].includes(x.state), `${x.id}: a story cannot be imported as ${x.state}`);
       const { id, title, epic, priority, size, requirements = [], dependsOn = [], spec } = x;
       const fields = { id, title, epic, priority, size, requirements, dependsOn, spec };
@@ -83,6 +84,8 @@ const HANDLERS = {
       if (!old) s.stories[id] = { ...fields, state: x.state, reason: null, attempt: 0, tries: 0, rounds: 0, replans: 0, gates: {}, locks: null, lease: null, commit: null };
       else if (old.spec !== spec || JSON.stringify(old.dependsOn) !== JSON.stringify(dependsOn) || old.priority !== priority) {
         need(!ACTIVE.includes(old.state) && !FINISHED.includes(old.state), `${id} changed while it is ${old.state}; park it first, or add a new story`);
+        // The signature covers what must be built, so a changed must needs a new one.
+        if (s.contract.signed && old.priority === 'must') s.contract.signed = false;
         Object.assign(old, fields);
       }
     }
@@ -94,6 +97,7 @@ const HANDLERS = {
     need(e.contract, 'nothing to sign');
     s.contract = { hash: e.contract, signed: true, how: e.how, at: e.at };
     s.config = e.config;
+    if (e.checks) s.checks = e.checks;
     s.streak = { key: null, stories: [] };
     if (s.status === 'draft') Object.assign(s, { status: 'running', startedAt: e.at });
   },
@@ -107,6 +111,12 @@ const HANDLERS = {
     }
     if (e.to === 'running') s.streak = { key: null, stories: [] };
     s.status = e.to;
+  },
+
+  // Something the factory chose by itself and a person can undo.
+  decided(s, e) {
+    need(e.text, 'say what was decided and how to undo it');
+    s.decisions.push({ text: e.text, story: e.story || null, at: e.at });
   },
 
   session(s, e) {
@@ -209,8 +219,8 @@ function apply(state, e) {
   if (e.type === 'init') {
     need(!state, 'the run already exists');
     return {
-      v: 1, run: e.run, base: e.base, status: 'draft', config: e.config, contract: { hash: e.contract, signed: false },
-      startedAt: null, pausedAt: null, pausedMs: 0, sessions: 0, usd: 0, streak: { key: null, stories: [] }, stories: {},
+      v: 1, run: e.run, base: e.base, brief: e.brief, status: 'draft', config: e.config, contract: { hash: e.contract, signed: false },
+      startedAt: null, pausedAt: null, pausedMs: 0, sessions: 0, usd: 0, streak: { key: null, stories: [] }, checks: [], decisions: [], stories: {},
     };
   }
   need(state, 'there is no run yet');
@@ -244,7 +254,7 @@ function settle(s) {
 function next(s, { now, owner }) {
   const stop = (reason) => ({ action: 'stop', reason });
   const stories = Object.values(s.stories);
-  if (s.status === 'draft') return stop('unsigned');
+  if (!s.contract.signed) return stop('unsigned');
   if (s.status !== 'running') return stop(s.status);
   if (!stories.length) return stop('empty');
   if (stories.every((x) => FINISHED.includes(x.state))) return stop('done');
