@@ -1,0 +1,11 @@
+{
+  "name": "jam",
+  "description": "Jam's remote MCP server: read bug reports with their recordings, console logs and network requests, signed in with Jam OAuth.",
+  "version": "0.1.0",
+  "category": "testing",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.jam.dev/mcp",
+  "auth": "oauth",
+  "homepage": "https://jam.dev"
+}

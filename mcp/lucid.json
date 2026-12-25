@@ -1,0 +1,11 @@
+{
+  "name": "lucid",
+  "description": "Lucid's remote MCP server for Lucidchart and Lucidspark documents, signed in with Lucid OAuth.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.lucid.app/mcp",
+  "auth": "oauth",
+  "homepage": "https://lucid.co"
+}

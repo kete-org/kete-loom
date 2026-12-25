@@ -1,0 +1,17 @@
+{
+  "name": "dart",
+  "description": "The Dart and Flutter MCP server that ships with the Dart SDK: analyse and fix code, run tests, search pub.dev and inspect a running Flutter app.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "dart",
+  "args": [
+    "mcp-server"
+  ],
+  "auth": "none",
+  "requires": [
+    "dart"
+  ],
+  "homepage": "https://docs.flutter.dev/ai/mcp-server"
+}

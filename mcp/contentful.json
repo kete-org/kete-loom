@@ -1,0 +1,11 @@
+{
+  "name": "contentful",
+  "description": "Contentful's remote MCP server: work with entries, assets and content types, signed in with Contentful OAuth. Choose read-only per tool group in Contentful's MCP app. EU spaces use mcp.eu.contentful.com.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.contentful.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.contentful.com/developers/docs/tools/mcp-server/"
+}

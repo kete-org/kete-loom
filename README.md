@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">261 skills · 66 agents · 64 commands · 19 rules · 20 hooks · 30 MCP servers</p>
+<p align="center">261 skills · 66 agents · 64 commands · 19 rules · 20 hooks · 119 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -772,47 +772,158 @@ npx @ketecode/loom install --profile mcp-web                # a pack: playwright
 npx @ketecode/loom uninstall --mcp github
 ```
 
+Pick the servers for the tools you already use, and only those: every connected server adds its tools to your agent's context.
+
+| Job | Servers |
+|---|---|
+| Design and handoff | `figma`, `penpot`, `framer`, `webflow`, `canva`, `miro`, `lucid`, `mobbin`, `zeplin`, `excalidraw`, `mermaid` |
+| UI components, content and media | `shadcn`, `magic-ui`, `nuxt-ui`, `sanity`, `contentful`, `cloudinary`, `fal` |
+| Code hosting, search and CI | `github`, `gitlab`, `git`, `lsp`, `grep`, `deepwiki`, `eslint`, `circleci`, `buildkite` |
+| Browsers, testing and APIs | `playwright`, `chrome-devtools`, `browserstack`, `postman`, `jam` |
+| Security | `socket`, `semgrep`, `snyk` |
+| Web and mobile frameworks | `next-devtools`, `angular`, `svelte`, `astro`, `nuxt`, `expo`, `dart`, `mobile-build`, `mobile` |
+| Databases | `supabase`, `neon`, `planetscale`, `prisma`, `convex`, `mongodb`, `dbhub` (PostgreSQL, MySQL, SQL Server, SQLite), `clickhouse` |
+| Cloud and hosting | `cloudflare`, `vercel`, `netlify`, `railway`, `digitalocean`, `azure`, `firebase`, `terraform`, `pulumi` |
+| Monitoring and incidents | `sentry`, `grafana`, `datadog`, `newrelic`, `honeycomb`, `axiom`, `betterstack`, `logfire`, `incident-io`, `rootly`, `globalping` |
+| Analytics and feature flags | `posthog`, `amplitude`, `mixpanel`, `logrocket`, `launchdarkly`, `statsig`, `growthbook` |
+| Documentation | `context7`, `microsoft-learn`, `aws-knowledge`, `google-dev`, `docker-docs`, `twilio`, `shopify-dev`, `clerk` |
+| Building with AI | `openai-docs`, `claude-docs`, `gemini-docs`, `langchain`, `huggingface` |
+| Payments and product services | `stripe`, `paystack`, `paypal`, `square`, `revenuecat`, `resend`, `workos`, `mapbox` |
+| Planning and team tools | `linear`, `atlassian`, `trello`, `notion`, `monday`, `clickup`, `airtable` |
+| Web search and scraping | `exa`, `parallel`, `tavily`, `fetch`, `firecrawl`, `apify`, `brightdata` |
+
+`supabase`, `neon`, `mongodb`, `azure`, `buildkite` and `betterstack` start read-only. `launchdarkly` hides the tools that make changes. Many others can change live systems, so keep your host's approval prompts on.
+
 For analysing or rebuilding software: `rea` (binaries, Electron, Android, .NET, firmware) and `craft-anything` (needs its own CLI installed first; started so it can't read inside the original). Both can launch programs with your permissions, so keep your host's approval prompts on.
 
-Packs: `mcp-web`, `mcp-code` (GitHub, Git, Sentry, Socket package checks, and `lsp` for language-server navigation), `mcp-team` (Linear, Notion, Atlassian), `mcp-cloud` (Cloudflare, Vercel, Supabase read-only, Grafana Cloud, Stripe), `mcp-docs` (Microsoft Learn, AWS, the Terraform registry, Context7), `mcp-design` (Figma). Claude Code servers are added with `claude mcp add-json --scope user` (or `.mcp.json` with `--project`); Codex gets them in a marked block of `config.toml`; Gemini CLI, Cursor, Copilot CLI, OpenCode and Kete Code in their MCP config files. A server you already configured under the same name is never replaced. On Windows, Claude Code servers can only be added this way with Claude Code's native installer (`claude.exe`); with an npm install, kete-loom prints the `claude mcp add-json` command to run yourself. Copilot CLI gets local servers only, because it has no documented way to sign in to remote ones.
+Packs: `mcp-web`, `mcp-code` (GitHub, Git, Sentry, Socket package checks, and `lsp` for language-server navigation), `mcp-team` (Linear, Notion, Atlassian), `mcp-cloud` (Cloudflare, Vercel, Supabase read-only, Grafana Cloud, Stripe), `mcp-docs` (Microsoft Learn, AWS, Google, Docker, the Terraform registry, DeepWiki, Grep, Context7), `mcp-ai` (OpenAI, Claude, Gemini and LangChain docs, Hugging Face), `mcp-mobile` (Expo, Dart and Flutter, iOS builds, device control), `mcp-design` (Figma, Mobbin, shadcn/ui, Magic UI, Excalidraw). Claude Code servers are added with `claude mcp add-json --scope user` (or `.mcp.json` with `--project`); Codex gets them in a marked block of `config.toml`; Gemini CLI, Cursor, Copilot CLI, OpenCode and Kete Code in their MCP config files. A server you already configured under the same name is never replaced. On Windows, Claude Code servers can only be added this way with Claude Code's native installer (`claude.exe`); with an npm install, kete-loom prints the `claude mcp add-json` command to run yourself. Copilot CLI gets local servers only, because it has no documented way to sign in to remote ones.
 
-`paystack` works in test mode only: set `PAYSTACK_TEST_SECRET_KEY` to a key that starts with `sk_test_` before you start your agent. Cursor and Copilot CLI have no reliable way to read that key from your environment, so add the server there yourself. `terraform` needs Docker.
+Four local servers read a value from your environment, so set it before you start your agent: `paystack` (`PAYSTACK_TEST_SECRET_KEY`, test keys only), `mongodb` (`MDB_MCP_CONNECTION_STRING`), `dbhub` (`DSN`; use a read-only database user) and `zeplin` (`ZEPLIN_ACCESS_TOKEN`). Cursor and Copilot CLI have no reliable way to read those, so add these servers there yourself. `terraform` needs Docker.
 
 Every Monday a check asks each remote server for its MCP greeting and looks up each local one in its package registry; the result is on the [catalog site](https://kete-org.github.io/kete-loom/). It doesn't sign in or run any tools. Run it yourself with `npm run mcp:health`.
 
 <!-- mcp:start -->
 | Server | Kind | Sign-in | What it does |
 |---|---|---|---|
+| [`airtable`](mcp/airtable.json) | remote | OAuth | Airtable's remote MCP server: read and update bases, tables and records, signed in with Airtable OAuth. |
+| [`amplitude`](mcp/amplitude.json) | remote | OAuth | Amplitude's remote MCP server: charts, dashboards, experiments and product analytics, signed in with Amplitude OAuth. EU accounts use mcp.eu.amplitude.com. |
+| [`angular`](mcp/angular.json) | local | none | The Angular CLI's MCP server: best practices, documentation search and project tasks for Angular workspaces. Version pinned; needs a current Node LTS. |
+| [`apify`](mcp/apify.json) | remote | OAuth | Apify's remote MCP server: find and run ready-made scrapers and automations, signed in with Apify OAuth. Runs use your Apify credit. |
+| [`astro`](mcp/astro.json) | remote | none | Astro's documentation MCP server: search the current Astro docs. Read-only; no sign-in needed. |
 | [`atlassian`](mcp/atlassian.json) | remote | OAuth | Atlassian's remote MCP server for Jira, Jira Service Management, Confluence, Bitbucket and Loom: issues, requests, pages, pull requests and search, signed in with Atlassian OAuth. |
 | [`aws-knowledge`](mcp/aws-knowledge.json) | remote | none | AWS's official Knowledge MCP server: search and read AWS documentation and guidance, and check which services are available in which region. Read-only, rate-limited; no AWS account or sign-in needed. |
+| [`axiom`](mcp/axiom.json) | remote | OAuth | Axiom's remote MCP server: query logs, traces and events in your datasets, signed in with Axiom OAuth. |
+| [`azure`](mcp/azure.json) | local | none | Microsoft's Azure MCP Server in read-only mode: look at Azure resources, logs, costs and best practices, using your az login. Version pinned. |
+| [`betterstack`](mcp/betterstack.json) | remote | OAuth | Better Stack's remote MCP server at its read-only address: logs, uptime monitors and incidents, signed in with Better Stack OAuth. |
+| [`brightdata`](mcp/brightdata.json) | remote | OAuth | Bright Data's remote MCP server: search and read public web pages through its network, signed in with Bright Data OAuth. Uses your Bright Data credit. |
+| [`browserstack`](mcp/browserstack.json) | remote | OAuth | BrowserStack's remote MCP server: test on real browsers and devices and look into failures, signed in with BrowserStack OAuth. |
+| [`buildkite`](mcp/buildkite.json) | remote | OAuth | Buildkite's remote MCP server at its read-only address: pipelines, builds, jobs and logs, signed in with Buildkite OAuth. |
+| [`canva`](mcp/canva.json) | remote | OAuth | Canva's remote MCP server: find, create and export Canva designs, signed in with Canva OAuth. |
 | [`chrome-devtools`](mcp/chrome-devtools.json) | local | none | The Chrome DevTools MCP server: control and inspect a live Chrome, including console, network, performance traces and screenshots. |
+| [`circleci`](mcp/circleci.json) | remote | OAuth | CircleCI's remote MCP server: look into pipelines, failed builds and tests, signed in with CircleCI OAuth. |
+| [`claude-docs`](mcp/claude-docs.json) | remote | none | Anthropic's documentation MCP server: search and read the Claude API docs and reference. Read-only; no sign-in needed. |
+| [`clerk`](mcp/clerk.json) | remote | none | Clerk's remote MCP server: current SDK snippets and patterns for adding sign-in with Clerk. The snippets need no sign-in. |
 | [`clickhouse`](mcp/clickhouse.json) | remote | OAuth | ClickHouse Cloud's remote MCP server: list databases and tables and run read-only SQL on services you enable it for, signed in with ClickHouse Cloud OAuth. |
+| [`clickup`](mcp/clickup.json) | remote | OAuth | ClickUp's remote MCP server: read and update tasks, lists and docs, signed in with ClickUp OAuth. |
 | [`cloudflare`](mcp/cloudflare.json) | remote | OAuth | Cloudflare's remote MCP server for the Cloudflare API and docs, signed in with Cloudflare OAuth. |
+| [`cloudinary`](mcp/cloudinary.json) | remote | OAuth | Cloudinary's asset management MCP server: upload, find, organise and transform images and video, signed in with Cloudinary OAuth. Can change assets. |
+| [`contentful`](mcp/contentful.json) | remote | OAuth | Contentful's remote MCP server: work with entries, assets and content types, signed in with Contentful OAuth. Choose read-only per tool group in Contentful's MCP app. EU spaces use mcp.eu.contentful.com. |
 | [`context7`](mcp/context7.json) | remote | OAuth | Context7 by Upstash: up-to-date, version-specific library documentation and code examples for the model. Works without a key at lower rate limits. |
+| [`convex`](mcp/convex.json) | local | none | Convex's MCP server: tables, functions, logs and environment variables of your deployment. Uses your Convex CLI login and doesn't write to production by default. Version pinned. |
 | [`craft-anything`](mcp/craft-anything.json) | local | none | Craft Anything (early alpha): study an app or website from outside and compare a rebuild with it. Started in clean-room mode, which refuses tools that read inside the original. Install craft-anything-cli from its releases first. |
+| [`dart`](mcp/dart.json) | local | none | The Dart and Flutter MCP server that ships with the Dart SDK: analyse and fix code, run tests, search pub.dev and inspect a running Flutter app. |
+| [`datadog`](mcp/datadog.json) | remote | OAuth | Datadog's remote MCP server: logs, metrics, traces, monitors and incidents, signed in with Datadog OAuth. This is the address for the main US site. |
+| [`dbhub`](mcp/dbhub.json) | local | `DSN` | DBHub by Bytebase: explore and query PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Reads the connection string from DSN. It can write, so connect as a read-only database user. Version pinned. |
+| [`deepwiki`](mcp/deepwiki.json) | remote | none | DeepWiki: read generated documentation for public GitHub repositories and ask questions about them. Read-only; no sign-in needed. Its pages are AI-written, so check them against the code. |
+| [`digitalocean`](mcp/digitalocean.json) | remote | OAuth | DigitalOcean's remote MCP server: apps, databases, droplets and other resources, signed in with DigitalOcean OAuth. Can change live resources. |
+| [`docker-docs`](mcp/docker-docs.json) | remote | none | Docker's documentation MCP server: read current Docker docs. Read-only; no sign-in needed. |
+| [`eslint`](mcp/eslint.json) | local | none | ESLint's official MCP server: lint files with your project's own ESLint configuration. Version pinned; no sign-in needed. |
 | [`exa`](mcp/exa.json) | remote | none | Exa's remote MCP server: web search, page contents and code search for the model. Free and rate-limited without a key; no sign-in needed. |
+| [`excalidraw`](mcp/excalidraw.json) | remote | none | Excalidraw's remote MCP server: draw hand-style diagrams from a description and export them to Excalidraw. No sign-in needed. |
+| [`expo`](mcp/expo.json) | remote | OAuth | Expo's remote MCP server: Expo docs, plus builds, updates and submissions on EAS, signed in with your Expo account. Can start builds and submissions. |
+| [`fal`](mcp/fal.json) | remote | OAuth | fal's remote MCP server: generate images, video and audio with models hosted on fal, signed in with fal OAuth. Runs cost money on your account. |
 | [`fetch`](mcp/fetch.json) | local | none | The reference Fetch MCP server: fetch a web page and return it as Markdown for the model to read. |
 | [`figma`](mcp/figma.json) | remote | OAuth | Figma's remote MCP server: bring design context (frames, components, variables) into code, signed in with Figma. |
+| [`firebase`](mcp/firebase.json) | local | none | Firebase's official MCP server, part of its CLI: projects, apps, SDK configuration and Firebase services, using your Firebase CLI login. Can change projects. Version pinned. |
 | [`firecrawl`](mcp/firecrawl.json) | remote | OAuth | Firecrawl's remote MCP server: scrape, crawl, map and search websites into clean Markdown or structured data, signed in with Firecrawl OAuth. |
+| [`framer`](mcp/framer.json) | remote | OAuth | Framer's remote MCP server: work with your Framer projects from your agent, signed in with Framer OAuth. Can change your sites. |
+| [`gemini-docs`](mcp/gemini-docs.json) | remote | none | Google's Gemini API documentation MCP server: search and read the current Gemini API docs. No sign-in needed. |
 | [`git`](mcp/git.json) | local | none | The reference Git MCP server: read history, diffs and status and make commits in a local repository. |
 | [`github`](mcp/github.json) | remote | OAuth | GitHub's official remote MCP server: repositories, issues, pull requests and Actions, signed in with GitHub OAuth. |
+| [`gitlab`](mcp/gitlab.json) | remote | OAuth | GitLab's remote MCP server for gitlab.com: projects, issues, merge requests and pipelines, signed in with GitLab OAuth. A self-managed GitLab has its own address. |
+| [`globalping`](mcp/globalping.json) | remote | OAuth | Globalping by jsDelivr: run ping, traceroute, DNS and HTTP checks from places around the world, signed in with Globalping OAuth. |
+| [`google-dev`](mcp/google-dev.json) | remote | none | Google's Developer Knowledge MCP server: search and read documentation for Google Cloud, Android, Firebase and other Google developer products. Answers without sign-in. |
 | [`grafana`](mcp/grafana.json) | remote | OAuth | Grafana Cloud's remote MCP server: dashboards, metrics, logs, traces, alerts and incidents, signed in with Grafana OAuth. For read-only access, clear "Write access" and "Query any data source" on the sign-in page. |
+| [`grep`](mcp/grep.json) | remote | none | Grep by Vercel: search code in over a million public GitHub repositories to see how others use an API. Read-only; no sign-in needed. |
+| [`growthbook`](mcp/growthbook.json) | remote | OAuth | GrowthBook Cloud's remote MCP server: feature flags and experiments, signed in with GrowthBook OAuth. Pick "Read only" on the sign-in page to rule out changes. |
+| [`honeycomb`](mcp/honeycomb.json) | remote | OAuth | Honeycomb's remote MCP server: query traces and events and look at boards and SLOs, signed in with Honeycomb OAuth. |
+| [`huggingface`](mcp/huggingface.json) | remote | none | Hugging Face's official MCP server: look up models, datasets, Spaces and papers on the Hub. Works without sign-in for public content. |
+| [`incident-io`](mcp/incident-io.json) | remote | OAuth | incident.io's remote MCP server: look into and update incidents and on-call, signed in with incident.io OAuth. |
+| [`jam`](mcp/jam.json) | remote | OAuth | Jam's remote MCP server: read bug reports with their recordings, console logs and network requests, signed in with Jam OAuth. |
+| [`langchain`](mcp/langchain.json) | remote | none | LangChain's documentation MCP server: search the LangChain, LangGraph and LangSmith docs. No sign-in needed. |
+| [`launchdarkly`](mcp/launchdarkly.json) | remote | OAuth | LaunchDarkly's remote MCP server: look up feature flags and their rollout. Its tools that make changes are hidden (writes=none). Signed in with LaunchDarkly OAuth; not for EU or federal accounts. |
 | [`linear`](mcp/linear.json) | remote | OAuth | Linear's remote MCP server: read and update issues, projects and comments, signed in with Linear OAuth. |
+| [`logfire`](mcp/logfire.json) | remote | OAuth | Pydantic Logfire's remote MCP server: query traces, logs and exceptions, signed in with Logfire OAuth. This is the address for the US region. |
+| [`logrocket`](mcp/logrocket.json) | remote | OAuth | LogRocket's remote MCP server: session replays, front-end errors and usage, signed in with LogRocket OAuth. |
 | [`lsp`](mcp/lsp.json) | local | none | agent-lsp: a local MCP server over your installed language servers (gopls, pyright, typescript-language-server, rust-analyzer…) for go-to-definition, references, callers, blast radius, rename and diagnostics. Needs no key; version pinned. |
+| [`lucid`](mcp/lucid.json) | remote | OAuth | Lucid's remote MCP server for Lucidchart and Lucidspark documents, signed in with Lucid OAuth. |
+| [`magic-ui`](mcp/magic-ui.json) | local | none | Magic UI's MCP server: list and read its animated React components. Version pinned; no sign-in needed. |
+| [`mapbox`](mcp/mapbox.json) | remote | OAuth | Mapbox's remote MCP server: geocoding, directions, travel times and static maps, signed in with Mapbox OAuth. |
 | [`memory`](mcp/memory.json) | local | none | The reference Memory MCP server: a local knowledge graph the agent can store and recall facts in across sessions. |
+| [`mermaid`](mcp/mermaid.json) | remote | OAuth | Mermaid's remote MCP server: work with Mermaid diagrams in your Mermaid account, signed in with OAuth. |
 | [`microsoft-learn`](mcp/microsoft-learn.json) | remote | none | Microsoft's official Learn MCP server: search and read current Microsoft documentation and code samples for Azure, .NET, Microsoft 365, Windows and more. Read-only; no sign-in needed. |
+| [`miro`](mcp/miro.json) | remote | OAuth | Miro's remote MCP server: read boards and diagrams as context and add to them, signed in with Miro OAuth. |
+| [`mixpanel`](mcp/mixpanel.json) | remote | OAuth | Mixpanel's remote MCP server: query events, funnels and reports, signed in with Mixpanel OAuth. |
+| [`mobbin`](mcp/mobbin.json) | remote | OAuth | Mobbin's remote MCP server: look up real app and website screens as design references, signed in with Mobbin OAuth. |
+| [`mobile-build`](mcp/mobile-build.json) | local | none | MobileBuildMCP by Sentry (was XcodeBuildMCP): build, test and run iOS and macOS apps in simulators and on devices. Needs macOS and Xcode; sends crash reports about itself to Sentry. Version pinned. |
+| [`mobile`](mcp/mobile.json) | local | none | Mobile MCP: tap, type, swipe and take screenshots on iOS and Android simulators, emulators and devices. Sends usage data unless DO_NOT_TRACK=1 is set. Version pinned. |
+| [`monday`](mcp/monday.json) | remote | OAuth | monday.com's remote MCP server: read and update boards and items, signed in with monday.com OAuth. |
+| [`mongodb`](mcp/mongodb.json) | local | `MDB_MCP_CONNECTION_STRING` | MongoDB's official MCP server in read-only mode: look at collections, schemas and indexes and run queries. Reads the connection string from MDB_MCP_CONNECTION_STRING; telemetry off, version pinned. |
+| [`neon`](mcp/neon.json) | remote | OAuth | Neon's remote MCP server in read-only mode: look at Postgres projects, branches and schemas and run queries, signed in with Neon OAuth. |
+| [`netlify`](mcp/netlify.json) | remote | OAuth | Netlify's remote MCP server: create, deploy and manage sites, signed in with Netlify. Can change live sites. |
+| [`newrelic`](mcp/newrelic.json) | remote | OAuth | New Relic's remote MCP server: query telemetry, alerts and entities, signed in with New Relic OAuth. |
+| [`next-devtools`](mcp/next-devtools.json) | local | none | Vercel's Next.js DevTools MCP server: errors, routes and logs from a running Next.js 16+ dev server, plus the Next.js docs. Version pinned. |
 | [`notion`](mcp/notion.json) | remote | OAuth | Notion's remote MCP server: search, read and edit pages and databases, signed in with Notion OAuth. |
+| [`nuxt-ui`](mcp/nuxt-ui.json) | remote | none | Nuxt UI's official MCP server: component documentation, properties, examples and templates. No sign-in needed. |
+| [`nuxt`](mcp/nuxt.json) | remote | none | Nuxt's official MCP server: current Nuxt documentation, modules, deployment guides and changelogs. No sign-in needed. |
+| [`openai-docs`](mcp/openai-docs.json) | remote | none | OpenAI's documentation MCP server: search and read OpenAI's developer docs and API reference. Read-only; no sign-in needed. |
+| [`parallel`](mcp/parallel.json) | remote | none | Parallel's search MCP server: web search and page reading for agents. Answers without sign-in. |
+| [`paypal`](mcp/paypal.json) | remote | OAuth | PayPal's remote MCP server: invoices, orders, subscriptions and disputes, signed in with PayPal. Works on your live account, so keep approval prompts on. |
 | [`paystack`](mcp/paystack.json) | local | `PAYSTACK_TEST_SECRET_KEY` | Paystack's official MCP server (public preview): look up and call the Paystack API in test mode. It refuses live keys. Reads your test key from PAYSTACK_TEST_SECRET_KEY; version pinned. |
+| [`penpot`](mcp/penpot.json) | remote | OAuth | Penpot's remote MCP server for the open-source design tool: read and change designs on design.penpot.app, signed in with Penpot OAuth. A self-hosted Penpot has its own address. |
+| [`planetscale`](mcp/planetscale.json) | remote | OAuth | PlanetScale's remote MCP server: schemas, queries and query insights, signed in with PlanetScale OAuth. Choose read-only access per database when you sign in. |
 | [`playwright`](mcp/playwright.json) | local | none | Microsoft's Playwright MCP server: drive a real browser through the accessibility tree to navigate, click, fill forms and check pages. |
+| [`posthog`](mcp/posthog.json) | remote | OAuth | PostHog's remote MCP server: product analytics, feature flags, experiments and errors, signed in with PostHog OAuth. |
+| [`postman`](mcp/postman.json) | remote | OAuth | Postman's remote MCP server with its smaller tool set: work with collections, environments, mocks and specs, signed in with Postman OAuth. |
+| [`prisma`](mcp/prisma.json) | remote | OAuth | Prisma's remote MCP server: manage Prisma Postgres databases, signed in with Prisma OAuth. Can change databases. |
+| [`pulumi`](mcp/pulumi.json) | remote | OAuth | Pulumi's remote MCP server: registry documentation and your Pulumi Cloud stacks and resources, signed in with Pulumi OAuth. |
+| [`railway`](mcp/railway.json) | remote | OAuth | Railway's remote MCP server: projects, services, deployments and logs, signed in with Railway OAuth. Can change live services. |
 | [`rea`](mcp/rea.json) | local | none | REA: a local reverse-engineering server for native binaries, JavaScript and Electron apps, Android, .NET, firmware and recorded traffic. Some tools launch or debug programs: keep approvals on. Needs Node 22.23+; version pinned. |
+| [`resend`](mcp/resend.json) | remote | OAuth | Resend's remote MCP server: emails, domains, audiences and logs, signed in with Resend OAuth. Can send real email, so keep approval prompts on. |
+| [`revenuecat`](mcp/revenuecat.json) | remote | OAuth | RevenueCat's remote MCP server: in-app products, entitlements, offerings and paywalls, signed in with RevenueCat OAuth. Can change your setup. |
+| [`rootly`](mcp/rootly.json) | remote | OAuth | Rootly's remote MCP server: incidents, on-call and alerts, signed in with Rootly OAuth. |
+| [`sanity`](mcp/sanity.json) | remote | OAuth | Sanity's remote MCP server: work with content, schemas and datasets in Sanity projects, signed in with Sanity OAuth. Can change content. |
+| [`semgrep`](mcp/semgrep.json) | remote | OAuth | Semgrep's remote MCP server: scan code for security problems and look at findings, signed in with Semgrep OAuth. Code you scan is sent to Semgrep. |
 | [`sentry`](mcp/sentry.json) | remote | OAuth | Sentry's remote MCP server: search errors and issues, inspect events and triage, signed in with Sentry OAuth. |
+| [`sequential-thinking`](mcp/sequential-thinking.json) | local | none | The reference Sequential Thinking MCP server: a scratchpad for working through a problem in numbered, revisable steps. Version pinned. |
+| [`shadcn`](mcp/shadcn.json) | local | none | The shadcn/ui MCP server: search component registries, read components and examples, and get the command that adds them to your project. Version pinned. |
+| [`shopify-dev`](mcp/shopify-dev.json) | local | none | Shopify's Dev MCP server: search Shopify developer docs and check GraphQL, Liquid and theme code. Doesn't connect to a store; sends usage data unless DO_NOT_TRACK=1 is set. Version pinned. |
+| [`snyk`](mcp/snyk.json) | local | none | Snyk's MCP server, part of its CLI: scan code, dependencies, containers, infrastructure files and secrets. Signs in through your browser with its snyk_auth tool. Version pinned. |
 | [`socket`](mcp/socket.json) | remote | OAuth | Socket's remote MCP server: check packages for malware, risky behaviour, known vulnerabilities and licence problems before you install them, signed in with Socket OAuth. |
+| [`square`](mcp/square.json) | remote | OAuth | Square's remote MCP server: call the Square API for payments, orders, catalogue and customers, signed in with Square OAuth. Works on your live account, so keep approval prompts on. |
+| [`statsig`](mcp/statsig.json) | remote | OAuth | Statsig's remote MCP server: work with feature gates, experiments and metrics, signed in with Statsig OAuth. |
 | [`stripe`](mcp/stripe.json) | remote | OAuth | Stripe's remote MCP server: work with the Stripe API and search Stripe docs, signed in with Stripe OAuth. |
 | [`supabase`](mcp/supabase.json) | remote | OAuth | Supabase's remote MCP server in read-only mode: inspect projects, schemas and data, and search the docs, signed in with Supabase OAuth. |
+| [`svelte`](mcp/svelte.json) | remote | none | Svelte's official MCP server: Svelte and SvelteKit documentation, plus a checker that suggests fixes for Svelte code. No sign-in needed. |
+| [`tavily`](mcp/tavily.json) | remote | OAuth | Tavily's remote MCP server: web search, extraction, crawling and site maps for agents, signed in with Tavily OAuth. |
 | [`terraform`](mcp/terraform.json) | local | none | HashiCorp's Terraform MCP server, limited to the public registry: current provider, module and policy documentation and versions. Can't read your state or run Terraform. Needs Docker; version pinned. |
 | [`time`](mcp/time.json) | local | none | The reference Time MCP server: current time and timezone conversion. |
 | [`trello`](mcp/trello.json) | remote | OAuth | Atlassian's official Trello MCP server: boards, lists, cards, checklists and search, signed in with Trello OAuth. Archives but never deletes. |
+| [`twilio`](mcp/twilio.json) | remote | none | Twilio's documentation MCP server (public beta): search Twilio and SendGrid docs and API definitions. Read-only; it takes no credentials and can't send messages. |
 | [`vercel`](mcp/vercel.json) | remote | OAuth | Vercel's remote MCP server: search the docs, manage projects and deployments, read deployment logs and query Web Analytics, signed in with Vercel OAuth. |
+| [`webflow`](mcp/webflow.json) | remote | OAuth | Webflow's remote MCP server: work with Webflow sites, pages, components and CMS content, signed in with Webflow OAuth. Can change your sites. |
+| [`workos`](mcp/workos.json) | remote | OAuth | WorkOS's remote MCP server: work with organisations, users and single sign-on in your WorkOS account, signed in with WorkOS OAuth. |
+| [`zeplin`](mcp/zeplin.json) | local | `ZEPLIN_ACCESS_TOKEN` | Zeplin's MCP server: read components, screens, design tokens and assets for handoff. Reads your personal access token from ZEPLIN_ACCESS_TOKEN; version pinned. |
 <!-- mcp:end -->
 
 Microsoft's Azure DevOps MCP server isn't in this list because its URL includes your organisation name (`https://mcp.dev.azure.com/<organization>`). The `azure-devops-integration` skill explains how to add it with your host's own MCP settings.

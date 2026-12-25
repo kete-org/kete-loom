@@ -1,0 +1,11 @@
+{
+  "name": "fal",
+  "description": "fal's remote MCP server: generate images, video and audio with models hosted on fal, signed in with fal OAuth. Runs cost money on your account.",
+  "version": "0.1.0",
+  "category": "ai",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.fal.ai/mcp-relay",
+  "auth": "oauth",
+  "homepage": "https://fal.ai/docs/model-apis/mcp"
+}

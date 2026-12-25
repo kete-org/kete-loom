@@ -1,0 +1,18 @@
+{
+  "name": "eslint",
+  "description": "ESLint's official MCP server: lint files with your project's own ESLint configuration. Version pinned; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@eslint/mcp@0.3.17"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://eslint.org/docs/latest/use/mcp"
+}

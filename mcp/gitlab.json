@@ -1,0 +1,11 @@
+{
+  "name": "gitlab",
+  "description": "GitLab's remote MCP server for gitlab.com: projects, issues, merge requests and pipelines, signed in with GitLab OAuth. A self-managed GitLab has its own address.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://gitlab.com/api/v4/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.gitlab.com"
+}

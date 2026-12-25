@@ -1,0 +1,11 @@
+{
+  "name": "langchain",
+  "description": "LangChain's documentation MCP server: search the LangChain, LangGraph and LangSmith docs. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://docs.langchain.com/mcp",
+  "auth": "none",
+  "homepage": "https://docs.langchain.com/use-these-docs"
+}

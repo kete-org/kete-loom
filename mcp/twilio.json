@@ -1,0 +1,11 @@
+{
+  "name": "twilio",
+  "description": "Twilio's documentation MCP server (public beta): search Twilio and SendGrid docs and API definitions. Read-only; it takes no credentials and can't send messages.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.twilio.com/docs",
+  "auth": "none",
+  "homepage": "https://www.twilio.com/docs/ai/mcp"
+}

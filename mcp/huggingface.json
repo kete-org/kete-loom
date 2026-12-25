@@ -1,0 +1,11 @@
+{
+  "name": "huggingface",
+  "description": "Hugging Face's official MCP server: look up models, datasets, Spaces and papers on the Hub. Works without sign-in for public content.",
+  "version": "0.1.0",
+  "category": "ai",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://huggingface.co/mcp",
+  "auth": "none",
+  "homepage": "https://huggingface.co/docs/hub/hf-mcp-server"
+}

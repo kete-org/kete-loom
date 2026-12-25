@@ -1,0 +1,11 @@
+{
+  "name": "buildkite",
+  "description": "Buildkite's remote MCP server at its read-only address: pipelines, builds, jobs and logs, signed in with Buildkite OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.buildkite.com/mcp/readonly",
+  "auth": "oauth",
+  "homepage": "https://buildkite.com/docs"
+}

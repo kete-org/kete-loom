@@ -1,0 +1,11 @@
+{
+  "name": "sanity",
+  "description": "Sanity's remote MCP server: work with content, schemas and datasets in Sanity projects, signed in with Sanity OAuth. Can change content.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.sanity.io",
+  "auth": "oauth",
+  "homepage": "https://www.sanity.io"
+}

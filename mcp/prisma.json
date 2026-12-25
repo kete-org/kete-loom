@@ -1,0 +1,11 @@
+{
+  "name": "prisma",
+  "description": "Prisma's remote MCP server: manage Prisma Postgres databases, signed in with Prisma OAuth. Can change databases.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.prisma.io/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.prisma.io/docs"
+}

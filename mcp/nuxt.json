@@ -1,0 +1,11 @@
+{
+  "name": "nuxt",
+  "description": "Nuxt's official MCP server: current Nuxt documentation, modules, deployment guides and changelogs. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://nuxt.com/mcp",
+  "auth": "none",
+  "homepage": "https://nuxt.com/docs/4.x/guide/ai/mcp"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "posthog",
+  "description": "PostHog's remote MCP server: product analytics, feature flags, experiments and errors, signed in with PostHog OAuth.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.posthog.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://posthog.com/docs/model-context-protocol"
+}

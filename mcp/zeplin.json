@@ -1,0 +1,21 @@
+{
+  "name": "zeplin",
+  "description": "Zeplin's MCP server: read components, screens, design tokens and assets for handoff. Reads your personal access token from ZEPLIN_ACCESS_TOKEN; version pinned.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@zeplin/mcp-server@1.0.6"
+  ],
+  "auth": "env",
+  "env": [
+    "ZEPLIN_ACCESS_TOKEN"
+  ],
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/zeplin/mcp-server"
+}

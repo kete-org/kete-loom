@@ -1,0 +1,11 @@
+{
+  "name": "airtable",
+  "description": "Airtable's remote MCP server: read and update bases, tables and records, signed in with Airtable OAuth.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.airtable.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://airtable.com"
+}

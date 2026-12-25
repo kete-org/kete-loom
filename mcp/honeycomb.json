@@ -1,0 +1,11 @@
+{
+  "name": "honeycomb",
+  "description": "Honeycomb's remote MCP server: query traces and events and look at boards and SLOs, signed in with Honeycomb OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.honeycomb.io/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.honeycomb.io"
+}

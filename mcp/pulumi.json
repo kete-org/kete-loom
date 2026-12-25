@@ -1,0 +1,11 @@
+{
+  "name": "pulumi",
+  "description": "Pulumi's remote MCP server: registry documentation and your Pulumi Cloud stacks and resources, signed in with Pulumi OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.ai.pulumi.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.pulumi.com/docs/"
+}

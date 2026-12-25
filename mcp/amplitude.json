@@ -1,0 +1,11 @@
+{
+  "name": "amplitude",
+  "description": "Amplitude's remote MCP server: charts, dashboards, experiments and product analytics, signed in with Amplitude OAuth. EU accounts use mcp.eu.amplitude.com.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.amplitude.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://amplitude.com/docs"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "logfire",
+  "description": "Pydantic Logfire's remote MCP server: query traces, logs and exceptions, signed in with Logfire OAuth. This is the address for the US region.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://logfire-us.pydantic.dev/mcp",
+  "auth": "oauth",
+  "homepage": "https://logfire.pydantic.dev/docs/"
+}

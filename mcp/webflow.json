@@ -1,0 +1,11 @@
+{
+  "name": "webflow",
+  "description": "Webflow's remote MCP server: work with Webflow sites, pages, components and CMS content, signed in with Webflow OAuth. Can change your sites.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.webflow.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://webflow.com"
+}

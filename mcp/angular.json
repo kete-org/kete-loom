@@ -1,0 +1,19 @@
+{
+  "name": "angular",
+  "description": "The Angular CLI's MCP server: best practices, documentation search and project tasks for Angular workspaces. Version pinned; needs a current Node LTS.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@angular/cli@22.3.2",
+    "mcp"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://angular.dev/ai/mcp"
+}

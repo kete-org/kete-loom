@@ -1,0 +1,11 @@
+{
+  "name": "docker-docs",
+  "description": "Docker's documentation MCP server: read current Docker docs. Read-only; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp-docs.docker.com/mcp",
+  "auth": "none",
+  "homepage": "https://docs.docker.com"
+}

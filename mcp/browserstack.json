@@ -1,0 +1,11 @@
+{
+  "name": "browserstack",
+  "description": "BrowserStack's remote MCP server: test on real browsers and devices and look into failures, signed in with BrowserStack OAuth.",
+  "version": "0.1.0",
+  "category": "testing",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.browserstack.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.browserstack.com/docs"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "sequential-thinking",
+  "description": "The reference Sequential Thinking MCP server: a scratchpad for working through a problem in numbered, revisable steps. Version pinned.",
+  "version": "0.1.0",
+  "category": "ai",
+  "risk": "read-only",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-sequential-thinking@2.2.2"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking"
+}

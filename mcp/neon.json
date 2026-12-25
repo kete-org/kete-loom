@@ -1,0 +1,11 @@
+{
+  "name": "neon",
+  "description": "Neon's remote MCP server in read-only mode: look at Postgres projects, branches and schemas and run queries, signed in with Neon OAuth.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.neon.tech/mcp?readonly=true",
+  "auth": "oauth",
+  "homepage": "https://neon.com/docs/ai/neon-mcp-server"
+}

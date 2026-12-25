@@ -1,0 +1,11 @@
+{
+  "name": "deepwiki",
+  "description": "DeepWiki: read generated documentation for public GitHub repositories and ask questions about them. Read-only; no sign-in needed. Its pages are AI-written, so check them against the code.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.deepwiki.com/mcp",
+  "auth": "none",
+  "homepage": "https://deepwiki.com"
+}

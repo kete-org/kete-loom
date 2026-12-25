@@ -1,0 +1,11 @@
+{
+  "name": "canva",
+  "description": "Canva's remote MCP server: find, create and export Canva designs, signed in with Canva OAuth.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.canva.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.canva.com"
+}

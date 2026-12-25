@@ -1,0 +1,11 @@
+{
+  "name": "claude-docs",
+  "description": "Anthropic's documentation MCP server: search and read the Claude API docs and reference. Read-only; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://platform.claude.com/docs/mcp",
+  "auth": "none",
+  "homepage": "https://platform.claude.com/docs"
+}

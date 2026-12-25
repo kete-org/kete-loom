@@ -1,0 +1,11 @@
+{
+  "name": "parallel",
+  "description": "Parallel's search MCP server: web search and page reading for agents. Answers without sign-in.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://search.parallel.ai/mcp",
+  "auth": "none",
+  "homepage": "https://docs.parallel.ai"
+}

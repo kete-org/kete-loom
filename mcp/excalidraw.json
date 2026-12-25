@@ -1,0 +1,11 @@
+{
+  "name": "excalidraw",
+  "description": "Excalidraw's remote MCP server: draw hand-style diagrams from a description and export them to Excalidraw. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.excalidraw.com/mcp",
+  "auth": "none",
+  "homepage": "https://excalidraw.com"
+}

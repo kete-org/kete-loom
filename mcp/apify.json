@@ -1,0 +1,11 @@
+{
+  "name": "apify",
+  "description": "Apify's remote MCP server: find and run ready-made scrapers and automations, signed in with Apify OAuth. Runs use your Apify credit.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.apify.com",
+  "auth": "oauth",
+  "homepage": "https://docs.apify.com"
+}

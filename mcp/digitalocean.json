@@ -1,0 +1,11 @@
+{
+  "name": "digitalocean",
+  "description": "DigitalOcean's remote MCP server: apps, databases, droplets and other resources, signed in with DigitalOcean OAuth. Can change live resources.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.digitalocean.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.digitalocean.com/reference/mcp/configure-mcp/"
+}

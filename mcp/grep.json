@@ -1,0 +1,11 @@
+{
+  "name": "grep",
+  "description": "Grep by Vercel: search code in over a million public GitHub repositories to see how others use an API. Read-only; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.grep.app",
+  "auth": "none",
+  "homepage": "https://vercel.com/blog/grep-a-million-github-repositories-via-mcp"
+}

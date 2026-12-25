@@ -1,0 +1,18 @@
+{
+  "name": "next-devtools",
+  "description": "Vercel's Next.js DevTools MCP server: errors, routes and logs from a running Next.js 16+ dev server, plus the Next.js docs. Version pinned.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "next-devtools-mcp@0.4.2"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/vercel/next-devtools-mcp"
+}

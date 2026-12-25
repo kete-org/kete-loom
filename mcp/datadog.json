@@ -1,0 +1,11 @@
+{
+  "name": "datadog",
+  "description": "Datadog's remote MCP server: logs, metrics, traces, monitors and incidents, signed in with Datadog OAuth. This is the address for the main US site.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.datadoghq.com/v1/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.datadoghq.com"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "svelte",
+  "description": "Svelte's official MCP server: Svelte and SvelteKit documentation, plus a checker that suggests fixes for Svelte code. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.svelte.dev/mcp",
+  "auth": "none",
+  "homepage": "https://svelte.dev/docs/mcp"
+}

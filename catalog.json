@@ -4814,6 +4814,61 @@
   ],
   "mcp": [
     {
+      "name": "airtable",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Airtable's remote MCP server: read and update bases, tables and records, signed in with Airtable OAuth.",
+      "homepage": "https://airtable.com",
+      "path": "mcp/airtable.json"
+    },
+    {
+      "name": "amplitude",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Amplitude's remote MCP server: charts, dashboards, experiments and product analytics, signed in with Amplitude OAuth. EU accounts use mcp.eu.amplitude.com.",
+      "homepage": "https://amplitude.com/docs",
+      "path": "mcp/amplitude.json"
+    },
+    {
+      "name": "angular",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "The Angular CLI's MCP server: best practices, documentation search and project tasks for Angular workspaces. Version pinned; needs a current Node LTS.",
+      "homepage": "https://angular.dev/ai/mcp",
+      "path": "mcp/angular.json"
+    },
+    {
+      "name": "apify",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Apify's remote MCP server: find and run ready-made scrapers and automations, signed in with Apify OAuth. Runs use your Apify credit.",
+      "homepage": "https://docs.apify.com",
+      "path": "mcp/apify.json"
+    },
+    {
+      "name": "astro",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Astro's documentation MCP server: search the current Astro docs. Read-only; no sign-in needed.",
+      "homepage": "https://docs.astro.build",
+      "path": "mcp/astro.json"
+    },
+    {
       "name": "atlassian",
       "version": "0.2.0",
       "category": "integrations",
@@ -4836,6 +4891,83 @@
       "path": "mcp/aws-knowledge.json"
     },
     {
+      "name": "axiom",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Axiom's remote MCP server: query logs, traces and events in your datasets, signed in with Axiom OAuth.",
+      "homepage": "https://axiom.co/docs",
+      "path": "mcp/axiom.json"
+    },
+    {
+      "name": "azure",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Microsoft's Azure MCP Server in read-only mode: look at Azure resources, logs, costs and best practices, using your az login. Version pinned.",
+      "homepage": "https://github.com/microsoft/mcp/tree/main/servers/Azure.Mcp.Server",
+      "path": "mcp/azure.json"
+    },
+    {
+      "name": "betterstack",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Better Stack's remote MCP server at its read-only address: logs, uptime monitors and incidents, signed in with Better Stack OAuth.",
+      "homepage": "https://betterstack.com/docs/getting-started/integrations/mcp/",
+      "path": "mcp/betterstack.json"
+    },
+    {
+      "name": "brightdata",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Bright Data's remote MCP server: search and read public web pages through its network, signed in with Bright Data OAuth. Uses your Bright Data credit.",
+      "homepage": "https://docs.brightdata.com",
+      "path": "mcp/brightdata.json"
+    },
+    {
+      "name": "browserstack",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "BrowserStack's remote MCP server: test on real browsers and devices and look into failures, signed in with BrowserStack OAuth.",
+      "homepage": "https://www.browserstack.com/docs",
+      "path": "mcp/browserstack.json"
+    },
+    {
+      "name": "buildkite",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Buildkite's remote MCP server at its read-only address: pipelines, builds, jobs and logs, signed in with Buildkite OAuth.",
+      "homepage": "https://buildkite.com/docs",
+      "path": "mcp/buildkite.json"
+    },
+    {
+      "name": "canva",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Canva's remote MCP server: find, create and export Canva designs, signed in with Canva OAuth.",
+      "homepage": "https://www.canva.com",
+      "path": "mcp/canva.json"
+    },
+    {
       "name": "chrome-devtools",
       "version": "0.1.0",
       "category": "testing",
@@ -4845,6 +4977,39 @@
       "description": "The Chrome DevTools MCP server: control and inspect a live Chrome, including console, network, performance traces and screenshots.",
       "homepage": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
       "path": "mcp/chrome-devtools.json"
+    },
+    {
+      "name": "circleci",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "CircleCI's remote MCP server: look into pipelines, failed builds and tests, signed in with CircleCI OAuth.",
+      "homepage": "https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-mcp-server/",
+      "path": "mcp/circleci.json"
+    },
+    {
+      "name": "claude-docs",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Anthropic's documentation MCP server: search and read the Claude API docs and reference. Read-only; no sign-in needed.",
+      "homepage": "https://platform.claude.com/docs",
+      "path": "mcp/claude-docs.json"
+    },
+    {
+      "name": "clerk",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Clerk's remote MCP server: current SDK snippets and patterns for adding sign-in with Clerk. The snippets need no sign-in.",
+      "homepage": "https://clerk.com/docs",
+      "path": "mcp/clerk.json"
     },
     {
       "name": "clickhouse",
@@ -4858,6 +5023,17 @@
       "path": "mcp/clickhouse.json"
     },
     {
+      "name": "clickup",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "ClickUp's remote MCP server: read and update tasks, lists and docs, signed in with ClickUp OAuth.",
+      "homepage": "https://clickup.com",
+      "path": "mcp/clickup.json"
+    },
+    {
       "name": "cloudflare",
       "version": "0.1.0",
       "category": "devops",
@@ -4867,6 +5043,28 @@
       "description": "Cloudflare's remote MCP server for the Cloudflare API and docs, signed in with Cloudflare OAuth.",
       "homepage": "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
       "path": "mcp/cloudflare.json"
+    },
+    {
+      "name": "cloudinary",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Cloudinary's asset management MCP server: upload, find, organise and transform images and video, signed in with Cloudinary OAuth. Can change assets.",
+      "homepage": "https://cloudinary.com/documentation",
+      "path": "mcp/cloudinary.json"
+    },
+    {
+      "name": "contentful",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Contentful's remote MCP server: work with entries, assets and content types, signed in with Contentful OAuth. Choose read-only per tool group in Contentful's MCP app. EU spaces use mcp.eu.contentful.com.",
+      "homepage": "https://www.contentful.com/developers/docs/tools/mcp-server/",
+      "path": "mcp/contentful.json"
     },
     {
       "name": "context7",
@@ -4880,6 +5078,17 @@
       "path": "mcp/context7.json"
     },
     {
+      "name": "convex",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Convex's MCP server: tables, functions, logs and environment variables of your deployment. Uses your Convex CLI login and doesn't write to production by default. Version pinned.",
+      "homepage": "https://docs.convex.dev/ai/convex-mcp-server",
+      "path": "mcp/convex.json"
+    },
+    {
       "name": "craft-anything",
       "version": "0.1.0",
       "category": "coding",
@@ -4891,6 +5100,83 @@
       "path": "mcp/craft-anything.json"
     },
     {
+      "name": "dart",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "The Dart and Flutter MCP server that ships with the Dart SDK: analyse and fix code, run tests, search pub.dev and inspect a running Flutter app.",
+      "homepage": "https://docs.flutter.dev/ai/mcp-server",
+      "path": "mcp/dart.json"
+    },
+    {
+      "name": "datadog",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Datadog's remote MCP server: logs, metrics, traces, monitors and incidents, signed in with Datadog OAuth. This is the address for the main US site.",
+      "homepage": "https://docs.datadoghq.com",
+      "path": "mcp/datadog.json"
+    },
+    {
+      "name": "dbhub",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "env",
+      "description": "DBHub by Bytebase: explore and query PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Reads the connection string from DSN. It can write, so connect as a read-only database user. Version pinned.",
+      "homepage": "https://github.com/bytebase/dbhub",
+      "path": "mcp/dbhub.json"
+    },
+    {
+      "name": "deepwiki",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "DeepWiki: read generated documentation for public GitHub repositories and ask questions about them. Read-only; no sign-in needed. Its pages are AI-written, so check them against the code.",
+      "homepage": "https://deepwiki.com",
+      "path": "mcp/deepwiki.json"
+    },
+    {
+      "name": "digitalocean",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "DigitalOcean's remote MCP server: apps, databases, droplets and other resources, signed in with DigitalOcean OAuth. Can change live resources.",
+      "homepage": "https://docs.digitalocean.com/reference/mcp/configure-mcp/",
+      "path": "mcp/digitalocean.json"
+    },
+    {
+      "name": "docker-docs",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Docker's documentation MCP server: read current Docker docs. Read-only; no sign-in needed.",
+      "homepage": "https://docs.docker.com",
+      "path": "mcp/docker-docs.json"
+    },
+    {
+      "name": "eslint",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "ESLint's official MCP server: lint files with your project's own ESLint configuration. Version pinned; no sign-in needed.",
+      "homepage": "https://eslint.org/docs/latest/use/mcp",
+      "path": "mcp/eslint.json"
+    },
+    {
       "name": "exa",
       "version": "0.1.0",
       "category": "docs",
@@ -4900,6 +5186,39 @@
       "description": "Exa's remote MCP server: web search, page contents and code search for the model. Free and rate-limited without a key; no sign-in needed.",
       "homepage": "https://exa.ai/docs/reference/exa-mcp",
       "path": "mcp/exa.json"
+    },
+    {
+      "name": "excalidraw",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Excalidraw's remote MCP server: draw hand-style diagrams from a description and export them to Excalidraw. No sign-in needed.",
+      "homepage": "https://excalidraw.com",
+      "path": "mcp/excalidraw.json"
+    },
+    {
+      "name": "expo",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Expo's remote MCP server: Expo docs, plus builds, updates and submissions on EAS, signed in with your Expo account. Can start builds and submissions.",
+      "homepage": "https://docs.expo.dev/eas/ai/mcp/",
+      "path": "mcp/expo.json"
+    },
+    {
+      "name": "fal",
+      "version": "0.1.0",
+      "category": "ai",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "fal's remote MCP server: generate images, video and audio with models hosted on fal, signed in with fal OAuth. Runs cost money on your account.",
+      "homepage": "https://fal.ai/docs/model-apis/mcp",
+      "path": "mcp/fal.json"
     },
     {
       "name": "fetch",
@@ -4924,6 +5243,17 @@
       "path": "mcp/figma.json"
     },
     {
+      "name": "firebase",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Firebase's official MCP server, part of its CLI: projects, apps, SDK configuration and Firebase services, using your Firebase CLI login. Can change projects. Version pinned.",
+      "homepage": "https://firebase.google.com/docs/ai-assistance/mcp-server",
+      "path": "mcp/firebase.json"
+    },
+    {
       "name": "firecrawl",
       "version": "0.1.0",
       "category": "data",
@@ -4933,6 +5263,28 @@
       "description": "Firecrawl's remote MCP server: scrape, crawl, map and search websites into clean Markdown or structured data, signed in with Firecrawl OAuth.",
       "homepage": "https://docs.firecrawl.dev/mcp-server",
       "path": "mcp/firecrawl.json"
+    },
+    {
+      "name": "framer",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Framer's remote MCP server: work with your Framer projects from your agent, signed in with Framer OAuth. Can change your sites.",
+      "homepage": "https://www.framer.com/mcp/",
+      "path": "mcp/framer.json"
+    },
+    {
+      "name": "gemini-docs",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Google's Gemini API documentation MCP server: search and read the current Gemini API docs. No sign-in needed.",
+      "homepage": "https://ai.google.dev/gemini-api/docs/coding-agents",
+      "path": "mcp/gemini-docs.json"
     },
     {
       "name": "git",
@@ -4957,6 +5309,39 @@
       "path": "mcp/github.json"
     },
     {
+      "name": "gitlab",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "GitLab's remote MCP server for gitlab.com: projects, issues, merge requests and pipelines, signed in with GitLab OAuth. A self-managed GitLab has its own address.",
+      "homepage": "https://docs.gitlab.com",
+      "path": "mcp/gitlab.json"
+    },
+    {
+      "name": "globalping",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Globalping by jsDelivr: run ping, traceroute, DNS and HTTP checks from places around the world, signed in with Globalping OAuth.",
+      "homepage": "https://github.com/jsdelivr/globalping-mcp-server",
+      "path": "mcp/globalping.json"
+    },
+    {
+      "name": "google-dev",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Google's Developer Knowledge MCP server: search and read documentation for Google Cloud, Android, Firebase and other Google developer products. Answers without sign-in.",
+      "homepage": "https://developers.google.com/knowledge",
+      "path": "mcp/google-dev.json"
+    },
+    {
       "name": "grafana",
       "version": "0.1.0",
       "category": "devops",
@@ -4966,6 +5351,94 @@
       "description": "Grafana Cloud's remote MCP server: dashboards, metrics, logs, traces, alerts and incidents, signed in with Grafana OAuth. For read-only access, clear \"Write access\" and \"Query any data source\" on the sign-in page.",
       "homepage": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/",
       "path": "mcp/grafana.json"
+    },
+    {
+      "name": "grep",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Grep by Vercel: search code in over a million public GitHub repositories to see how others use an API. Read-only; no sign-in needed.",
+      "homepage": "https://vercel.com/blog/grep-a-million-github-repositories-via-mcp",
+      "path": "mcp/grep.json"
+    },
+    {
+      "name": "growthbook",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "GrowthBook Cloud's remote MCP server: feature flags and experiments, signed in with GrowthBook OAuth. Pick \"Read only\" on the sign-in page to rule out changes.",
+      "homepage": "https://docs.growthbook.io/integrations/mcp",
+      "path": "mcp/growthbook.json"
+    },
+    {
+      "name": "honeycomb",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Honeycomb's remote MCP server: query traces and events and look at boards and SLOs, signed in with Honeycomb OAuth.",
+      "homepage": "https://docs.honeycomb.io",
+      "path": "mcp/honeycomb.json"
+    },
+    {
+      "name": "huggingface",
+      "version": "0.1.0",
+      "category": "ai",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Hugging Face's official MCP server: look up models, datasets, Spaces and papers on the Hub. Works without sign-in for public content.",
+      "homepage": "https://huggingface.co/docs/hub/hf-mcp-server",
+      "path": "mcp/huggingface.json"
+    },
+    {
+      "name": "incident-io",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "incident.io's remote MCP server: look into and update incidents and on-call, signed in with incident.io OAuth.",
+      "homepage": "https://docs.incident.io",
+      "path": "mcp/incident-io.json"
+    },
+    {
+      "name": "jam",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Jam's remote MCP server: read bug reports with their recordings, console logs and network requests, signed in with Jam OAuth.",
+      "homepage": "https://jam.dev",
+      "path": "mcp/jam.json"
+    },
+    {
+      "name": "langchain",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "LangChain's documentation MCP server: search the LangChain, LangGraph and LangSmith docs. No sign-in needed.",
+      "homepage": "https://docs.langchain.com/use-these-docs",
+      "path": "mcp/langchain.json"
+    },
+    {
+      "name": "launchdarkly",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "LaunchDarkly's remote MCP server: look up feature flags and their rollout. Its tools that make changes are hidden (writes=none). Signed in with LaunchDarkly OAuth; not for EU or federal accounts.",
+      "homepage": "https://launchdarkly.com/docs/home/getting-started/mcp-hosted",
+      "path": "mcp/launchdarkly.json"
     },
     {
       "name": "linear",
@@ -4979,6 +5452,28 @@
       "path": "mcp/linear.json"
     },
     {
+      "name": "logfire",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Pydantic Logfire's remote MCP server: query traces, logs and exceptions, signed in with Logfire OAuth. This is the address for the US region.",
+      "homepage": "https://logfire.pydantic.dev/docs/",
+      "path": "mcp/logfire.json"
+    },
+    {
+      "name": "logrocket",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "LogRocket's remote MCP server: session replays, front-end errors and usage, signed in with LogRocket OAuth.",
+      "homepage": "https://docs.logrocket.com/docs/mcp",
+      "path": "mcp/logrocket.json"
+    },
+    {
       "name": "lsp",
       "version": "0.1.0",
       "category": "coding",
@@ -4988,6 +5483,39 @@
       "description": "agent-lsp: a local MCP server over your installed language servers (gopls, pyright, typescript-language-server, rust-analyzer…) for go-to-definition, references, callers, blast radius, rename and diagnostics. Needs no key; version pinned.",
       "homepage": "https://github.com/blackwell-systems/agent-lsp",
       "path": "mcp/lsp.json"
+    },
+    {
+      "name": "lucid",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Lucid's remote MCP server for Lucidchart and Lucidspark documents, signed in with Lucid OAuth.",
+      "homepage": "https://lucid.co",
+      "path": "mcp/lucid.json"
+    },
+    {
+      "name": "magic-ui",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Magic UI's MCP server: list and read its animated React components. Version pinned; no sign-in needed.",
+      "homepage": "https://github.com/magicuidesign/mcp",
+      "path": "mcp/magic-ui.json"
+    },
+    {
+      "name": "mapbox",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Mapbox's remote MCP server: geocoding, directions, travel times and static maps, signed in with Mapbox OAuth.",
+      "homepage": "https://docs.mapbox.com",
+      "path": "mcp/mapbox.json"
     },
     {
       "name": "memory",
@@ -5001,6 +5529,17 @@
       "path": "mcp/memory.json"
     },
     {
+      "name": "mermaid",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Mermaid's remote MCP server: work with Mermaid diagrams in your Mermaid account, signed in with OAuth.",
+      "homepage": "https://mermaid.ai/docs/ai/mcp-server",
+      "path": "mcp/mermaid.json"
+    },
+    {
       "name": "microsoft-learn",
       "version": "0.1.0",
       "category": "docs",
@@ -5010,6 +5549,127 @@
       "description": "Microsoft's official Learn MCP server: search and read current Microsoft documentation and code samples for Azure, .NET, Microsoft 365, Windows and more. Read-only; no sign-in needed.",
       "homepage": "https://learn.microsoft.com/en-us/training/support/mcp",
       "path": "mcp/microsoft-learn.json"
+    },
+    {
+      "name": "miro",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Miro's remote MCP server: read boards and diagrams as context and add to them, signed in with Miro OAuth.",
+      "homepage": "https://miro.com",
+      "path": "mcp/miro.json"
+    },
+    {
+      "name": "mixpanel",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Mixpanel's remote MCP server: query events, funnels and reports, signed in with Mixpanel OAuth.",
+      "homepage": "https://docs.mixpanel.com",
+      "path": "mcp/mixpanel.json"
+    },
+    {
+      "name": "mobbin",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Mobbin's remote MCP server: look up real app and website screens as design references, signed in with Mobbin OAuth.",
+      "homepage": "https://mobbin.com",
+      "path": "mcp/mobbin.json"
+    },
+    {
+      "name": "mobile-build",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "MobileBuildMCP by Sentry (was XcodeBuildMCP): build, test and run iOS and macOS apps in simulators and on devices. Needs macOS and Xcode; sends crash reports about itself to Sentry. Version pinned.",
+      "homepage": "https://github.com/getsentry/MobileBuildMCP",
+      "path": "mcp/mobile-build.json"
+    },
+    {
+      "name": "mobile",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Mobile MCP: tap, type, swipe and take screenshots on iOS and Android simulators, emulators and devices. Sends usage data unless DO_NOT_TRACK=1 is set. Version pinned.",
+      "homepage": "https://github.com/mobile-next/mobile-mcp",
+      "path": "mcp/mobile.json"
+    },
+    {
+      "name": "monday",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "monday.com's remote MCP server: read and update boards and items, signed in with monday.com OAuth.",
+      "homepage": "https://monday.com",
+      "path": "mcp/monday.json"
+    },
+    {
+      "name": "mongodb",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "env",
+      "description": "MongoDB's official MCP server in read-only mode: look at collections, schemas and indexes and run queries. Reads the connection string from MDB_MCP_CONNECTION_STRING; telemetry off, version pinned.",
+      "homepage": "https://github.com/mongodb-js/mongodb-mcp-server",
+      "path": "mcp/mongodb.json"
+    },
+    {
+      "name": "neon",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Neon's remote MCP server in read-only mode: look at Postgres projects, branches and schemas and run queries, signed in with Neon OAuth.",
+      "homepage": "https://neon.com/docs/ai/neon-mcp-server",
+      "path": "mcp/neon.json"
+    },
+    {
+      "name": "netlify",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Netlify's remote MCP server: create, deploy and manage sites, signed in with Netlify. Can change live sites.",
+      "homepage": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/",
+      "path": "mcp/netlify.json"
+    },
+    {
+      "name": "newrelic",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "New Relic's remote MCP server: query telemetry, alerts and entities, signed in with New Relic OAuth.",
+      "homepage": "https://docs.newrelic.com",
+      "path": "mcp/newrelic.json"
+    },
+    {
+      "name": "next-devtools",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Vercel's Next.js DevTools MCP server: errors, routes and logs from a running Next.js 16+ dev server, plus the Next.js docs. Version pinned.",
+      "homepage": "https://github.com/vercel/next-devtools-mcp",
+      "path": "mcp/next-devtools.json"
     },
     {
       "name": "notion",
@@ -5023,6 +5683,61 @@
       "path": "mcp/notion.json"
     },
     {
+      "name": "nuxt-ui",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Nuxt UI's official MCP server: component documentation, properties, examples and templates. No sign-in needed.",
+      "homepage": "https://ui.nuxt.com/docs/getting-started/ai/mcp",
+      "path": "mcp/nuxt-ui.json"
+    },
+    {
+      "name": "nuxt",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Nuxt's official MCP server: current Nuxt documentation, modules, deployment guides and changelogs. No sign-in needed.",
+      "homepage": "https://nuxt.com/docs/4.x/guide/ai/mcp",
+      "path": "mcp/nuxt.json"
+    },
+    {
+      "name": "openai-docs",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "OpenAI's documentation MCP server: search and read OpenAI's developer docs and API reference. Read-only; no sign-in needed.",
+      "homepage": "https://developers.openai.com/learn/docs-mcp",
+      "path": "mcp/openai-docs.json"
+    },
+    {
+      "name": "parallel",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Parallel's search MCP server: web search and page reading for agents. Answers without sign-in.",
+      "homepage": "https://docs.parallel.ai",
+      "path": "mcp/parallel.json"
+    },
+    {
+      "name": "paypal",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "PayPal's remote MCP server: invoices, orders, subscriptions and disputes, signed in with PayPal. Works on your live account, so keep approval prompts on.",
+      "homepage": "https://developer.paypal.com",
+      "path": "mcp/paypal.json"
+    },
+    {
       "name": "paystack",
       "version": "0.1.0",
       "category": "integrations",
@@ -5032,6 +5747,28 @@
       "description": "Paystack's official MCP server (public preview): look up and call the Paystack API in test mode. It refuses live keys. Reads your test key from PAYSTACK_TEST_SECRET_KEY; version pinned.",
       "homepage": "https://github.com/PaystackOSS/paystack-mcp-server",
       "path": "mcp/paystack.json"
+    },
+    {
+      "name": "penpot",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Penpot's remote MCP server for the open-source design tool: read and change designs on design.penpot.app, signed in with Penpot OAuth. A self-hosted Penpot has its own address.",
+      "homepage": "https://help.penpot.app/mcp",
+      "path": "mcp/penpot.json"
+    },
+    {
+      "name": "planetscale",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "PlanetScale's remote MCP server: schemas, queries and query insights, signed in with PlanetScale OAuth. Choose read-only access per database when you sign in.",
+      "homepage": "https://planetscale.com/docs/connect/mcp",
+      "path": "mcp/planetscale.json"
     },
     {
       "name": "playwright",
@@ -5045,6 +5782,61 @@
       "path": "mcp/playwright.json"
     },
     {
+      "name": "posthog",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "PostHog's remote MCP server: product analytics, feature flags, experiments and errors, signed in with PostHog OAuth.",
+      "homepage": "https://posthog.com/docs/model-context-protocol",
+      "path": "mcp/posthog.json"
+    },
+    {
+      "name": "postman",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Postman's remote MCP server with its smaller tool set: work with collections, environments, mocks and specs, signed in with Postman OAuth.",
+      "homepage": "https://www.postman.com",
+      "path": "mcp/postman.json"
+    },
+    {
+      "name": "prisma",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Prisma's remote MCP server: manage Prisma Postgres databases, signed in with Prisma OAuth. Can change databases.",
+      "homepage": "https://www.prisma.io/docs",
+      "path": "mcp/prisma.json"
+    },
+    {
+      "name": "pulumi",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Pulumi's remote MCP server: registry documentation and your Pulumi Cloud stacks and resources, signed in with Pulumi OAuth.",
+      "homepage": "https://www.pulumi.com/docs/",
+      "path": "mcp/pulumi.json"
+    },
+    {
+      "name": "railway",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Railway's remote MCP server: projects, services, deployments and logs, signed in with Railway OAuth. Can change live services.",
+      "homepage": "https://docs.railway.com",
+      "path": "mcp/railway.json"
+    },
+    {
       "name": "rea",
       "version": "0.1.0",
       "category": "security",
@@ -5054,6 +5846,61 @@
       "description": "REA: a local reverse-engineering server for native binaries, JavaScript and Electron apps, Android, .NET, firmware and recorded traffic. Some tools launch or debug programs: keep approvals on. Needs Node 22.23+; version pinned.",
       "homepage": "https://github.com/morluto/rea",
       "path": "mcp/rea.json"
+    },
+    {
+      "name": "resend",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Resend's remote MCP server: emails, domains, audiences and logs, signed in with Resend OAuth. Can send real email, so keep approval prompts on.",
+      "homepage": "https://resend.com/docs",
+      "path": "mcp/resend.json"
+    },
+    {
+      "name": "revenuecat",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "RevenueCat's remote MCP server: in-app products, entitlements, offerings and paywalls, signed in with RevenueCat OAuth. Can change your setup.",
+      "homepage": "https://www.revenuecat.com/docs/tools/mcp",
+      "path": "mcp/revenuecat.json"
+    },
+    {
+      "name": "rootly",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Rootly's remote MCP server: incidents, on-call and alerts, signed in with Rootly OAuth.",
+      "homepage": "https://docs.rootly.com",
+      "path": "mcp/rootly.json"
+    },
+    {
+      "name": "sanity",
+      "version": "0.1.0",
+      "category": "data",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Sanity's remote MCP server: work with content, schemas and datasets in Sanity projects, signed in with Sanity OAuth. Can change content.",
+      "homepage": "https://www.sanity.io",
+      "path": "mcp/sanity.json"
+    },
+    {
+      "name": "semgrep",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Semgrep's remote MCP server: scan code for security problems and look at findings, signed in with Semgrep OAuth. Code you scan is sent to Semgrep.",
+      "homepage": "https://semgrep.dev",
+      "path": "mcp/semgrep.json"
     },
     {
       "name": "sentry",
@@ -5067,6 +5914,50 @@
       "path": "mcp/sentry.json"
     },
     {
+      "name": "sequential-thinking",
+      "version": "0.1.0",
+      "category": "ai",
+      "risk": "read-only",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "The reference Sequential Thinking MCP server: a scratchpad for working through a problem in numbered, revisable steps. Version pinned.",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking",
+      "path": "mcp/sequential-thinking.json"
+    },
+    {
+      "name": "shadcn",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "The shadcn/ui MCP server: search component registries, read components and examples, and get the command that adds them to your project. Version pinned.",
+      "homepage": "https://ui.shadcn.com/docs/mcp",
+      "path": "mcp/shadcn.json"
+    },
+    {
+      "name": "shopify-dev",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Shopify's Dev MCP server: search Shopify developer docs and check GraphQL, Liquid and theme code. Doesn't connect to a store; sends usage data unless DO_NOT_TRACK=1 is set. Version pinned.",
+      "homepage": "https://shopify.dev/docs/apps/build/devmcp",
+      "path": "mcp/shopify-dev.json"
+    },
+    {
+      "name": "snyk",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Snyk's MCP server, part of its CLI: scan code, dependencies, containers, infrastructure files and secrets. Signs in through your browser with its snyk_auth tool. Version pinned.",
+      "homepage": "https://docs.snyk.io",
+      "path": "mcp/snyk.json"
+    },
+    {
       "name": "socket",
       "version": "0.1.0",
       "category": "security",
@@ -5076,6 +5967,28 @@
       "description": "Socket's remote MCP server: check packages for malware, risky behaviour, known vulnerabilities and licence problems before you install them, signed in with Socket OAuth.",
       "homepage": "https://docs.socket.dev/docs/socket-mcp",
       "path": "mcp/socket.json"
+    },
+    {
+      "name": "square",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Square's remote MCP server: call the Square API for payments, orders, catalogue and customers, signed in with Square OAuth. Works on your live account, so keep approval prompts on.",
+      "homepage": "https://developer.squareup.com",
+      "path": "mcp/square.json"
+    },
+    {
+      "name": "statsig",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Statsig's remote MCP server: work with feature gates, experiments and metrics, signed in with Statsig OAuth.",
+      "homepage": "https://docs.statsig.com",
+      "path": "mcp/statsig.json"
     },
     {
       "name": "stripe",
@@ -5098,6 +6011,28 @@
       "description": "Supabase's remote MCP server in read-only mode: inspect projects, schemas and data, and search the docs, signed in with Supabase OAuth.",
       "homepage": "https://supabase.com/docs/guides/getting-started/mcp",
       "path": "mcp/supabase.json"
+    },
+    {
+      "name": "svelte",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Svelte's official MCP server: Svelte and SvelteKit documentation, plus a checker that suggests fixes for Svelte code. No sign-in needed.",
+      "homepage": "https://svelte.dev/docs/mcp",
+      "path": "mcp/svelte.json"
+    },
+    {
+      "name": "tavily",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Tavily's remote MCP server: web search, extraction, crawling and site maps for agents, signed in with Tavily OAuth.",
+      "homepage": "https://docs.tavily.com/documentation/mcp",
+      "path": "mcp/tavily.json"
     },
     {
       "name": "terraform",
@@ -5133,6 +6068,17 @@
       "path": "mcp/trello.json"
     },
     {
+      "name": "twilio",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "network",
+      "transport": "http",
+      "auth": "none",
+      "description": "Twilio's documentation MCP server (public beta): search Twilio and SendGrid docs and API definitions. Read-only; it takes no credentials and can't send messages.",
+      "homepage": "https://www.twilio.com/docs/ai/mcp",
+      "path": "mcp/twilio.json"
+    },
+    {
       "name": "vercel",
       "version": "0.1.0",
       "category": "devops",
@@ -5142,6 +6088,39 @@
       "description": "Vercel's remote MCP server: search the docs, manage projects and deployments, read deployment logs and query Web Analytics, signed in with Vercel OAuth.",
       "homepage": "https://vercel.com/docs/agent-resources/vercel-mcp",
       "path": "mcp/vercel.json"
+    },
+    {
+      "name": "webflow",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Webflow's remote MCP server: work with Webflow sites, pages, components and CMS content, signed in with Webflow OAuth. Can change your sites.",
+      "homepage": "https://webflow.com",
+      "path": "mcp/webflow.json"
+    },
+    {
+      "name": "workos",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "WorkOS's remote MCP server: work with organisations, users and single sign-on in your WorkOS account, signed in with WorkOS OAuth.",
+      "homepage": "https://workos.com/docs",
+      "path": "mcp/workos.json"
+    },
+    {
+      "name": "zeplin",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "env",
+      "description": "Zeplin's MCP server: read components, screens, design tokens and assets for handoff. Reads your personal access token from ZEPLIN_ACCESS_TOKEN; version pinned.",
+      "homepage": "https://github.com/zeplin/mcp-server",
+      "path": "mcp/zeplin.json"
     }
   ]
 }

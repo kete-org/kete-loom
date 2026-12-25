@@ -1,0 +1,11 @@
+{
+  "name": "railway",
+  "description": "Railway's remote MCP server: projects, services, deployments and logs, signed in with Railway OAuth. Can change live services.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.railway.com",
+  "auth": "oauth",
+  "homepage": "https://docs.railway.com"
+}

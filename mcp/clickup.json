@@ -1,0 +1,11 @@
+{
+  "name": "clickup",
+  "description": "ClickUp's remote MCP server: read and update tasks, lists and docs, signed in with ClickUp OAuth.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.clickup.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://clickup.com"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "convex",
+  "description": "Convex's MCP server: tables, functions, logs and environment variables of your deployment. Uses your Convex CLI login and doesn't write to production by default. Version pinned.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "convex@1.52.0",
+    "mcp",
+    "start"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://docs.convex.dev/ai/convex-mcp-server"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "netlify",
+  "description": "Netlify's remote MCP server: create, deploy and manage sites, signed in with Netlify. Can change live sites.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.netlify.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/"
+}

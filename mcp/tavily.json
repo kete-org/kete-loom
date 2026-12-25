@@ -1,0 +1,11 @@
+{
+  "name": "tavily",
+  "description": "Tavily's remote MCP server: web search, extraction, crawling and site maps for agents, signed in with Tavily OAuth.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.tavily.com/mcp/",
+  "auth": "oauth",
+  "homepage": "https://docs.tavily.com/documentation/mcp"
+}

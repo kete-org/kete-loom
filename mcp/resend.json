@@ -1,0 +1,11 @@
+{
+  "name": "resend",
+  "description": "Resend's remote MCP server: emails, domains, audiences and logs, signed in with Resend OAuth. Can send real email, so keep approval prompts on.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.resend.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://resend.com/docs"
+}

@@ -171,3 +171,19 @@ test('lint accepts variable names for local servers and refuses values', () => {
   for (const env of [['X_KEY=abc'], { X_KEY: 'abc' }, [], undefined]) assert.notDeepStrictEqual(lintMcp({ ...local, env }), []);
   assert.notDeepStrictEqual(lintMcp({ ...base, transport: 'http', url: 'https://example.com/mcp', auth: 'none', env: ['X_KEY'] }), []);
 });
+
+const { listMcp } = require('../scripts/lib/mcp-install');
+
+test('servers that can start read-only do, and newly added local packages are pinned', () => {
+  const byName = Object.fromEntries(listMcp().map((s) => [s.dir, s]));
+  const start = (n) => byName[n].url || byName[n].args.join(' ');
+  for (const [name, flag] of [['supabase', 'read_only=true'], ['neon', 'readonly=true'], ['mongodb', '--readOnly'], ['azure', '--read-only'], ['betterstack', '/readonly'], ['buildkite', '/readonly'], ['launchdarkly', 'writes=none']]) assert.ok(start(name).includes(flag), name);
+  const unpinned = Object.values(byName).filter((s) => ['npx', 'uvx'].includes(s.command) && !/@\d+\.\d+/.test(s.args.join(' '))).map((s) => s.dir);
+  assert.deepStrictEqual(unpinned, ['chrome-devtools', 'fetch', 'git', 'memory', 'playwright', 'time']);
+});
+
+test('no pack signs you in to more than a handful of services', () => {
+  const profiles = require('../profiles.json');
+  const oauth = new Set(listMcp().filter((s) => s.auth === 'oauth').map((s) => s.dir));
+  for (const [name, p] of Object.entries(profiles)) if (p.mcp) assert.ok(p.mcp.filter((n) => oauth.has(n)).length <= 5, name);
+});

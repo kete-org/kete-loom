@@ -1,0 +1,21 @@
+{
+  "name": "snyk",
+  "description": "Snyk's MCP server, part of its CLI: scan code, dependencies, containers, infrastructure files and secrets. Signs in through your browser with its snyk_auth tool. Version pinned.",
+  "version": "0.1.0",
+  "category": "security",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "snyk@1.1310.0",
+    "mcp",
+    "-t",
+    "stdio"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://docs.snyk.io"
+}

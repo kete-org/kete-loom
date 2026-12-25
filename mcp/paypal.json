@@ -1,0 +1,11 @@
+{
+  "name": "paypal",
+  "description": "PayPal's remote MCP server: invoices, orders, subscriptions and disputes, signed in with PayPal. Works on your live account, so keep approval prompts on.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.paypal.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://developer.paypal.com"
+}

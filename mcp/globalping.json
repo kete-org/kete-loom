@@ -1,0 +1,11 @@
+{
+  "name": "globalping",
+  "description": "Globalping by jsDelivr: run ping, traceroute, DNS and HTTP checks from places around the world, signed in with Globalping OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.globalping.dev/mcp",
+  "auth": "oauth",
+  "homepage": "https://github.com/jsdelivr/globalping-mcp-server"
+}

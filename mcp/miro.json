@@ -1,0 +1,11 @@
+{
+  "name": "miro",
+  "description": "Miro's remote MCP server: read boards and diagrams as context and add to them, signed in with Miro OAuth.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.miro.com/",
+  "auth": "oauth",
+  "homepage": "https://miro.com"
+}

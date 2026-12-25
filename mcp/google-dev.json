@@ -1,0 +1,11 @@
+{
+  "name": "google-dev",
+  "description": "Google's Developer Knowledge MCP server: search and read documentation for Google Cloud, Android, Firebase and other Google developer products. Answers without sign-in.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://developerknowledge.googleapis.com/mcp",
+  "auth": "none",
+  "homepage": "https://developers.google.com/knowledge"
+}

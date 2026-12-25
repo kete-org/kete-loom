@@ -1,0 +1,11 @@
+{
+  "name": "nuxt-ui",
+  "description": "Nuxt UI's official MCP server: component documentation, properties, examples and templates. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://ui.nuxt.com/mcp",
+  "auth": "none",
+  "homepage": "https://ui.nuxt.com/docs/getting-started/ai/mcp"
+}

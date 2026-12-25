@@ -1,0 +1,11 @@
+{
+  "name": "square",
+  "description": "Square's remote MCP server: call the Square API for payments, orders, catalogue and customers, signed in with Square OAuth. Works on your live account, so keep approval prompts on.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.squareup.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://developer.squareup.com"
+}

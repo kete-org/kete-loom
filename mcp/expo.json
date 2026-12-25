@@ -1,0 +1,11 @@
+{
+  "name": "expo",
+  "description": "Expo's remote MCP server: Expo docs, plus builds, updates and submissions on EAS, signed in with your Expo account. Can start builds and submissions.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.expo.dev/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.expo.dev/eas/ai/mcp/"
+}

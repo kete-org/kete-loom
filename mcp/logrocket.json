@@ -1,0 +1,11 @@
+{
+  "name": "logrocket",
+  "description": "LogRocket's remote MCP server: session replays, front-end errors and usage, signed in with LogRocket OAuth.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.logrocket.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.logrocket.com/docs/mcp"
+}

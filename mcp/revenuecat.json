@@ -1,0 +1,11 @@
+{
+  "name": "revenuecat",
+  "description": "RevenueCat's remote MCP server: in-app products, entitlements, offerings and paywalls, signed in with RevenueCat OAuth. Can change your setup.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.revenuecat.ai/mcp",
+  "auth": "oauth",
+  "homepage": "https://www.revenuecat.com/docs/tools/mcp"
+}

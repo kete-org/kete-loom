@@ -1,0 +1,19 @@
+{
+  "name": "firebase",
+  "description": "Firebase's official MCP server, part of its CLI: projects, apps, SDK configuration and Firebase services, using your Firebase CLI login. Can change projects. Version pinned.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "firebase-tools@16.0.1",
+    "mcp"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://firebase.google.com/docs/ai-assistance/mcp-server"
+}

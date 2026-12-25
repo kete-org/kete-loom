@@ -97,7 +97,7 @@ async function checkLocal({ command, args }, tools) {
     return data.deprecated ? problem(`npm ${spec} is deprecated: ${String(data.deprecated).slice(0, 120)}`) : ok(`on npm (${data.version})`);
   }
   if (command === 'uvx') {
-    const { data, error } = await getJson(`https://pypi.org/pypi/${spec}/json`, tools);
+    const { data, error } = await getJson(`https://pypi.org/pypi/${spec.replace('@', '/')}/json`, tools);
     if (error) return problem(`PyPI ${spec}: ${error}`);
     return data.info?.yanked ? problem(`PyPI ${spec}: the latest release was withdrawn`) : ok(`on PyPI (${data.info?.version})`);
   }

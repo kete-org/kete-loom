@@ -1,0 +1,11 @@
+{
+  "name": "brightdata",
+  "description": "Bright Data's remote MCP server: search and read public web pages through its network, signed in with Bright Data OAuth. Uses your Bright Data credit.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.brightdata.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.brightdata.com"
+}

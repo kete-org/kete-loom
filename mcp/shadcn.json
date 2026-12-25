@@ -1,0 +1,19 @@
+{
+  "name": "shadcn",
+  "description": "The shadcn/ui MCP server: search component registries, read components and examples, and get the command that adds them to your project. Version pinned.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "shadcn@4.24.1",
+    "mcp"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://ui.shadcn.com/docs/mcp"
+}

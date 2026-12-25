@@ -1,0 +1,11 @@
+{
+  "name": "workos",
+  "description": "WorkOS's remote MCP server: work with organisations, users and single sign-on in your WorkOS account, signed in with WorkOS OAuth.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.workos.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://workos.com/docs"
+}

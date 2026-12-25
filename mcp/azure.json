@@ -1,0 +1,21 @@
+{
+  "name": "azure",
+  "description": "Microsoft's Azure MCP Server in read-only mode: look at Azure resources, logs, costs and best practices, using your az login. Version pinned.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@azure/mcp@3.0.3",
+    "server",
+    "start",
+    "--read-only"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/microsoft/mcp/tree/main/servers/Azure.Mcp.Server"
+}

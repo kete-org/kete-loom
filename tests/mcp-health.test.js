@@ -64,6 +64,8 @@ test('local servers are looked up in their registry and never started', async ()
   assert.match((await check(local('npx', '-y', '@a/b@1.2.3'), web({ [npm]: json({ version: '1.2.3', deprecated: 'use c' }) }))).detail, /deprecated/);
   assert.strictEqual((await check(local('npx', '-y', 'b@latest'), web({ 'https://registry.npmjs.org/b/latest': json({ version: '3.0.0' }) }))).status, 'ok');
   assert.strictEqual((await check(local('uvx', 'c'), web({ 'https://pypi.org/pypi/c/json': json({ info: { version: '1', yanked: false } }) }))).status, 'ok');
+  const pinned = 'https://pypi.org/pypi/c/1.2/json';
+  assert.strictEqual((await check(local('uvx', 'c@1.2'), web({ [pinned]: json({ info: { version: '1.2' } }) }))).status, 'ok');
   assert.strictEqual((await check(local('docker', 'run', '-i', '--rm', 'a/b:1.0', 'stdio'), web({ 'https://hub.docker.com/v2/repositories/a/b/tags/1.0': json({ name: '1.0' }) }))).status, 'ok');
   assert.strictEqual((await check(local('npx', '-y', 'gone@1.0.0'), web({}))).status, 'problem');
   assert.strictEqual((await check(local('own-program', 'mcp'), web({}))).status, 'not checked');

@@ -1,0 +1,11 @@
+{
+  "name": "planetscale",
+  "description": "PlanetScale's remote MCP server: schemas, queries and query insights, signed in with PlanetScale OAuth. Choose read-only access per database when you sign in.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.pscale.dev/mcp/planetscale",
+  "auth": "oauth",
+  "homepage": "https://planetscale.com/docs/connect/mcp"
+}

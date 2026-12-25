@@ -1,0 +1,11 @@
+{
+  "name": "axiom",
+  "description": "Axiom's remote MCP server: query logs, traces and events in your datasets, signed in with Axiom OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.axiom.co/mcp",
+  "auth": "oauth",
+  "homepage": "https://axiom.co/docs"
+}

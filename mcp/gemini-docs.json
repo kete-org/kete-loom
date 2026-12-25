@@ -1,0 +1,11 @@
+{
+  "name": "gemini-docs",
+  "description": "Google's Gemini API documentation MCP server: search and read the current Gemini API docs. No sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://gemini-api-docs-mcp.dev",
+  "auth": "none",
+  "homepage": "https://ai.google.dev/gemini-api/docs/coding-agents"
+}

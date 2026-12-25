@@ -1,0 +1,11 @@
+{
+  "name": "mobbin",
+  "description": "Mobbin's remote MCP server: look up real app and website screens as design references, signed in with Mobbin OAuth.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://api.mobbin.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://mobbin.com"
+}

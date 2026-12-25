@@ -1,0 +1,11 @@
+{
+  "name": "incident-io",
+  "description": "incident.io's remote MCP server: look into and update incidents and on-call, signed in with incident.io OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.incident.io/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.incident.io"
+}

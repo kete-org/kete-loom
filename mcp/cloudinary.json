@@ -1,0 +1,11 @@
+{
+  "name": "cloudinary",
+  "description": "Cloudinary's asset management MCP server: upload, find, organise and transform images and video, signed in with Cloudinary OAuth. Can change assets.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://asset-management.mcp.cloudinary.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://cloudinary.com/documentation"
+}

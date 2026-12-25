@@ -1,0 +1,11 @@
+{
+  "name": "penpot",
+  "description": "Penpot's remote MCP server for the open-source design tool: read and change designs on design.penpot.app, signed in with Penpot OAuth. A self-hosted Penpot has its own address.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://design.penpot.app/mcp/stream",
+  "auth": "oauth",
+  "homepage": "https://help.penpot.app/mcp"
+}

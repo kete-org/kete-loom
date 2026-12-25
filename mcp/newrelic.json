@@ -1,0 +1,11 @@
+{
+  "name": "newrelic",
+  "description": "New Relic's remote MCP server: query telemetry, alerts and entities, signed in with New Relic OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.newrelic.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.newrelic.com"
+}

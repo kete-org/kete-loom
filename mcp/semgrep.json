@@ -1,0 +1,11 @@
+{
+  "name": "semgrep",
+  "description": "Semgrep's remote MCP server: scan code for security problems and look at findings, signed in with Semgrep OAuth. Code you scan is sent to Semgrep.",
+  "version": "0.1.0",
+  "category": "security",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.semgrep.ai/mcp",
+  "auth": "oauth",
+  "homepage": "https://semgrep.dev"
+}

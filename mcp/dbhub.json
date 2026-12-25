@@ -1,0 +1,21 @@
+{
+  "name": "dbhub",
+  "description": "DBHub by Bytebase: explore and query PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Reads the connection string from DSN. It can write, so connect as a read-only database user. Version pinned.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@bytebase/dbhub@2.7.0"
+  ],
+  "auth": "env",
+  "env": [
+    "DSN"
+  ],
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/bytebase/dbhub"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "growthbook",
+  "description": "GrowthBook Cloud's remote MCP server: feature flags and experiments, signed in with GrowthBook OAuth. Pick \"Read only\" on the sign-in page to rule out changes.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.growthbook.io/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.growthbook.io/integrations/mcp"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "postman",
+  "description": "Postman's remote MCP server with its smaller tool set: work with collections, environments, mocks and specs, signed in with Postman OAuth.",
+  "version": "0.1.0",
+  "category": "testing",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.postman.com/minimal",
+  "auth": "oauth",
+  "homepage": "https://www.postman.com"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "shopify-dev",
+  "description": "Shopify's Dev MCP server: search Shopify developer docs and check GraphQL, Liquid and theme code. Doesn't connect to a store; sends usage data unless DO_NOT_TRACK=1 is set. Version pinned.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@shopify/dev-mcp@1.19.8"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://shopify.dev/docs/apps/build/devmcp"
+}

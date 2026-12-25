@@ -1,0 +1,11 @@
+{
+  "name": "astro",
+  "description": "Astro's documentation MCP server: search the current Astro docs. Read-only; no sign-in needed.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.docs.astro.build/mcp",
+  "auth": "none",
+  "homepage": "https://docs.astro.build"
+}

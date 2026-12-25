@@ -1,0 +1,20 @@
+{
+  "name": "mobile-build",
+  "description": "MobileBuildMCP by Sentry (was XcodeBuildMCP): build, test and run iOS and macOS apps in simulators and on devices. Needs macOS and Xcode; sends crash reports about itself to Sentry. Version pinned.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "mobilebuildmcp@2.7.1",
+    "mcp"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx",
+    "xcodebuild"
+  ],
+  "homepage": "https://github.com/getsentry/MobileBuildMCP"
+}

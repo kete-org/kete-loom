@@ -1,0 +1,11 @@
+{
+  "name": "mixpanel",
+  "description": "Mixpanel's remote MCP server: query events, funnels and reports, signed in with Mixpanel OAuth.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.mixpanel.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.mixpanel.com"
+}

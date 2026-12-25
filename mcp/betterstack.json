@@ -1,0 +1,11 @@
+{
+  "name": "betterstack",
+  "description": "Better Stack's remote MCP server at its read-only address: logs, uptime monitors and incidents, signed in with Better Stack OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.betterstack.com/readonly",
+  "auth": "oauth",
+  "homepage": "https://betterstack.com/docs/getting-started/integrations/mcp/"
+}

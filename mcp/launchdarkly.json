@@ -1,0 +1,11 @@
+{
+  "name": "launchdarkly",
+  "description": "LaunchDarkly's remote MCP server: look up feature flags and their rollout. Its tools that make changes are hidden (writes=none). Signed in with LaunchDarkly OAuth; not for EU or federal accounts.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.launchdarkly.com/mcp?writes=none",
+  "auth": "oauth",
+  "homepage": "https://launchdarkly.com/docs/home/getting-started/mcp-hosted"
+}

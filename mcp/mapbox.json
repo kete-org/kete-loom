@@ -1,0 +1,11 @@
+{
+  "name": "mapbox",
+  "description": "Mapbox's remote MCP server: geocoding, directions, travel times and static maps, signed in with Mapbox OAuth.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.mapbox.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.mapbox.com"
+}

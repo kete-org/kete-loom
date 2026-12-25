@@ -1,0 +1,11 @@
+{
+  "name": "mermaid",
+  "description": "Mermaid's remote MCP server: work with Mermaid diagrams in your Mermaid account, signed in with OAuth.",
+  "version": "0.1.0",
+  "category": "docs",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.mermaid.ai/mcp",
+  "auth": "oauth",
+  "homepage": "https://mermaid.ai/docs/ai/mcp-server"
+}

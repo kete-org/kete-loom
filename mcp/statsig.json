@@ -1,0 +1,11 @@
+{
+  "name": "statsig",
+  "description": "Statsig's remote MCP server: work with feature gates, experiments and metrics, signed in with Statsig OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://api.statsig.com/v1/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.statsig.com"
+}

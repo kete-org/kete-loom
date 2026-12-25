@@ -278,18 +278,45 @@
     ]
   },
   "mcp-docs": {
-    "description": "MCP pack for current documentation: Microsoft Learn, AWS, the Terraform registry (needs Docker) and Context7 for libraries.",
+    "description": "MCP pack for current documentation, no sign-in except Context7: Microsoft Learn, AWS, Google, Docker, the Terraform registry (needs Docker), DeepWiki, Grep code search and Context7.",
     "mcp": [
       "microsoft-learn",
       "aws-knowledge",
+      "google-dev",
+      "docker-docs",
       "terraform",
+      "deepwiki",
+      "grep",
       "context7"
     ]
   },
-  "mcp-design": {
-    "description": "MCP pack for design handoff: Figma.",
+  "mcp-ai": {
+    "description": "MCP pack for building AI apps, no sign-in needed: OpenAI, Claude, Gemini and LangChain docs, and the Hugging Face Hub.",
     "mcp": [
-      "figma"
+      "openai-docs",
+      "claude-docs",
+      "gemini-docs",
+      "langchain",
+      "huggingface"
+    ]
+  },
+  "mcp-mobile": {
+    "description": "MCP pack for mobile apps: Expo, Dart and Flutter, iOS builds (needs macOS and Xcode) and controlling simulators and devices.",
+    "mcp": [
+      "expo",
+      "dart",
+      "mobile-build",
+      "mobile"
+    ]
+  },
+  "mcp-design": {
+    "description": "MCP pack for design work: Figma, Mobbin design references, shadcn/ui and Magic UI components, and Excalidraw diagrams.",
+    "mcp": [
+      "figma",
+      "mobbin",
+      "shadcn",
+      "magic-ui",
+      "excalidraw"
     ]
   }
 }

@@ -1,0 +1,24 @@
+{
+  "name": "mongodb",
+  "description": "MongoDB's official MCP server in read-only mode: look at collections, schemas and indexes and run queries. Reads the connection string from MDB_MCP_CONNECTION_STRING; telemetry off, version pinned.",
+  "version": "0.1.0",
+  "category": "data",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "mongodb-mcp-server@3.6.0",
+    "--readOnly",
+    "--telemetry",
+    "disabled"
+  ],
+  "auth": "env",
+  "env": [
+    "MDB_MCP_CONNECTION_STRING"
+  ],
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/mongodb-js/mongodb-mcp-server"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "monday",
+  "description": "monday.com's remote MCP server: read and update boards and items, signed in with monday.com OAuth.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.monday.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://monday.com"
+}

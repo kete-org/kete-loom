@@ -1,0 +1,11 @@
+{
+  "name": "rootly",
+  "description": "Rootly's remote MCP server: incidents, on-call and alerts, signed in with Rootly OAuth.",
+  "version": "0.1.0",
+  "category": "devops",
+  "risk": "network",
+  "transport": "http",
+  "url": "https://mcp.rootly.com/mcp",
+  "auth": "oauth",
+  "homepage": "https://docs.rootly.com"
+}
