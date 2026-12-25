@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-docs",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Kete Loom docs pack: technical writing, diagrams and documentation. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",

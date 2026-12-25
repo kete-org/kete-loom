@@ -1,7 +1,7 @@
 {
   "name": "kete-loom",
   "displayName": "Kete Loom",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Kete Loom: curated, tested Agent Skills and subagents for coding agents (TDD, verification, security review, Paystack, skill authoring).",
   "author": {
     "name": "Kete-org",
