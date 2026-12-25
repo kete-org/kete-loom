@@ -4,7 +4,7 @@ description: Writes and restructures developer-facing documentation people actua
 license: MIT
 compatibility: Any Agent Skills host. Running examples needs the project's own toolchain.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: docs
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -32,6 +32,8 @@ The answer to question 2 picks the document type. Don't mix types in one page.
 | understand why | explanation | prose, trade-offs, diagrams, links to the rest |
 
 This is the Diátaxis split. Use it to decide, not as jargon in the docs.
+
+Planning or restructuring a whole docs site rather than a page: read `references/docs-site.md` before proposing the structure.
 
 ## 2. Structure task-first
 

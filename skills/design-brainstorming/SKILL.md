@@ -4,7 +4,7 @@ description: Collaborative design session that turns a rough idea into an approv
 license: MIT
 compatibility: Any Agent Skills host. Reads the repository and writes one Markdown design doc.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: coding
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"
@@ -14,7 +14,7 @@ metadata:
 
 Find out what the user actually wants, and why, before anything gets built. The output is an approved design doc, not code. Don't write, scaffold or edit source files during this skill.
 
-Neighbours: `prd-writing` is for a full product requirements document for stakeholders; the `architect` agent compares system-level structures; `planner` and `implementation-plans` turn an approved design into steps. This skill sits before them.
+Neighbours: `prd-writing` is for a full product requirements document for stakeholders; the `architect` agent compares system-level structures; `planner` and `implementation-plans` turn an approved design into steps; `grilling` tests a plan the user already holds, many questions at a time. This skill sits before them.
 
 ## 0. Size the ceremony
 

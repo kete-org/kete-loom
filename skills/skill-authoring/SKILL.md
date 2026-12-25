@@ -4,7 +4,7 @@ description: Creates or improves an Agent Skill (a SKILL.md folder) so it loads 
 license: MIT
 compatibility: Any Agent Skills host.
 metadata:
-  kete-loom/version: "0.2.2"
+  kete-loom/version: "0.3.0"
   kete-loom/category: meta
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"
@@ -55,6 +55,9 @@ The description is the only thing a host reads before deciding to load the skill
 - Under 300 lines. Put long material in `references/` and say exactly when to read each file: every pointer names its trigger ("load the migration reference before writing the migration"), so the agent loads it at that moment and not up front. A pointer with no trigger gets read eagerly or never.
 - Numbered steps for procedures; checklists for reviews; a fixed format for the final report.
 - Say where to stop and ask the user, and what never to do.
+- End each step with a finish line the agent can check and that covers everything: "every changed file has a test or a stated reason", not "review the tests". Vague finish lines are where agents stop early.
+- Say what to do rather than what to avoid where you can. Naming the unwanted behaviour brings it to mind; keep "never" for real hazards.
+- Cut any line that wouldn't change what the agent does ("write clean code"), and any rule stated twice.
 - Describe actions by capability ("run the test command", "search the codebase"), not by one host's tool names, so every host can follow them.
 - Move deterministic work into `scripts/`: one task per script, clear output, non-zero exit on failure, only tools listed in `kete-loom/requires`, with a shebang and `chmod +x`.
 

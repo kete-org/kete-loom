@@ -9,6 +9,8 @@ compatibility: "Any Agent Skills host. Needs the project's language toolchain; g
 
 A spike buys knowledge, not code. It ends when every question has a verdict with evidence, or when the timebox runs out, whichever comes first. What gets kept is the findings; the code is thrown away or rewritten properly.
 
+To learn whether people like how something behaves or looks, rather than whether it can work, use `throwaway-prototype`.
+
 ## 1. Frame the questions
 
 1. Ask what decision the spike must unblock ("pick between A and B", "commit to this design", "drop the feature"). If nobody can name the decision, **stop and ask**: a spike with no decision behind it never ends.

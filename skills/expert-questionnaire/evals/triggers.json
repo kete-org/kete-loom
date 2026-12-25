@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "Only our finance lead knows how month end accruals get posted and she's in meetings all week. Write something I can send her to fill in",
+    "write up the questions for the client about their warehouse process, they're not technical and I get one shot at their attention",
+    "The guy who built this importer left but he said he'd answer an email. What do we need to ask him?",
+    "I can't answer 3, 5 and 8, those are for legal. Put them in a doc I can forward with enough context",
+    "Ops sent back the answers to our questions doc, work them into the plan and tell me what's still open"
+  ],
+  "should_not_trigger": [
+    "Plan five customer interviews to find out why trial users drop off",
+    "Ask me everything you need to know about the refund flow before you start",
+    "Draft an RFP with scoring criteria for three payroll vendors",
+    "Reply to Kwame's email and say Thursday works",
+    "Fill in this 80 question security questionnaire a prospect sent us"
+  ]
+}

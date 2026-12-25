@@ -90,6 +90,10 @@
     "description": "A full development method: design before code, granular plans, a fresh subagent per task with spec and quality review, systematic debugging, rigorous responses to review, worktrees and a clean finish, and a log of what each session teaches, reviewed into approved skill changes.",
     "skills": [
       "design-brainstorming",
+      "grilling",
+      "domain-modeling",
+      "module-design",
+      "throwaway-prototype",
       "implementation-plans",
       "subagent-driven-development",
       "systematic-debugging",
@@ -108,13 +112,17 @@
     ],
     "commands": [
       "brainstorm",
+      "grill-me",
+      "improve-architecture",
       "plan-feature",
       "feature-dev",
       "debug",
       "verify",
       "review",
       "finish-branch",
-      "skill-review"
+      "skill-review",
+      "retro",
+      "wait-what"
     ],
     "rules": [
       "use-skills",
@@ -132,7 +140,10 @@
       "spec-clarification",
       "acceptance-testing",
       "idea-backlog",
-      "feasibility-spike"
+      "feasibility-spike",
+      "decision-mapping",
+      "expert-questionnaire",
+      "human-setup-wizard"
     ],
     "agents": [
       "assumptions-analyzer",
@@ -218,7 +229,7 @@
   "design": {
     "description": "UI and UX work on top of core: design systems built from product context with contrast-checked tokens and a DESIGN.md, visual polish, accessibility, motion, flow audits and the /design-ui workflow.",
     "extends": ["core"],
-    "skills": ["design-system", "ui-design-polish", "css-architecture", "web-accessibility", "mobile-accessibility", "ui-motion", "ui-flow-audit", "design-brainstorming", "browser-qa"],
+    "skills": ["design-system", "ui-design-polish", "css-architecture", "web-accessibility", "mobile-accessibility", "ui-motion", "ui-flow-audit", "design-brainstorming", "throwaway-prototype", "browser-qa"],
     "agents": ["ui-auditor", "accessibility-reviewer"],
     "commands": ["design-ui"]
   },

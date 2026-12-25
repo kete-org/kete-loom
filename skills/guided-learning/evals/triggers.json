@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "I want to actually learn SQL window functions, not have you write them for me. I use Postgres at work and I know joins",
+    "teach me how TLS works over the next couple weeks, maybe 20 min a day, and quiz me so it sticks",
+    "Can we carry on with the Rust lessons? Last time I got stuck on lifetimes, notes are in ~/learning/rust",
+    "I start as an accountant in March and never did IFRS 16. Tutor me on leases and check I really get it",
+    "Test me on what we covered about Kubernetes networking yesterday before we go on"
+  ],
+  "should_not_trigger": [
+    "Explain what src/auth/session.ts does step by step",
+    "I just cloned this repo, where do I start and how do I run it?",
+    "Write a tutorial for our docs that shows new users how to send their first webhook",
+    "Research the state of passkey adoption and give me a cited report",
+    "Write the window function that ranks orders per customer for this table"
+  ]
+}

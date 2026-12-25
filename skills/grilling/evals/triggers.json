@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "grill me on this: I want to move our billing from monthly invoices to prepaid credits in January, I've already told the team",
+    "Here's my plan for the offline sync rewrite. Poke holes in it, ask me everything you need to, don't write code yet",
+    "I'm about to quit and start a tutoring business in Kumasi. Interrogate the plan until there's nothing left I haven't decided",
+    "Ask me all the open questions about the tenant split in one go with what you'd pick, I'll just reply yes or no",
+    "every Monday I copy numbers from three dashboards into a slide for my boss. grill me about it until someone could automate it"
+  ],
+  "should_not_trigger": [
+    "I have a vague idea for a habit tracker, help me work out a design and write it up in the repo",
+    "We already agreed the CSV import feature, write the SPEC.md with its edge cases and what it must never do",
+    "Should we use Kafka or SQS? Give me the strongest case for each side and a verdict",
+    "Write a list of questions I can email to our accountant about how VAT applies to credits",
+    "Review the diff on this branch and tell me what's broken"
+  ]
+}

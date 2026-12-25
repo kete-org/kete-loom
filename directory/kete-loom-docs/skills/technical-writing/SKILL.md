@@ -28,6 +28,8 @@ The answer to question 2 picks the document type. Don't mix types in one page.
 
 This is the Diátaxis split. Use it to decide, not as jargon in the docs.
 
+Planning or restructuring a whole docs site rather than a page: read `references/docs-site.md` before proposing the structure.
+
 ## 2. Structure task-first
 
 - Title says the task or the thing: "Send a webhook test event", not "Webhooks overview".

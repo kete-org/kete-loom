@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "adding one field to a shipment means editing 11 files across services/, mappers/ and helpers/. what should the shape of this be instead",
+    "What should the notifications module expose? Right now callers have to know about templates, queues and retry config",
+    "Where is the architecture of this repo hurting us the most? Look at what we change often and give me a few candidates",
+    "I've got PriceHelper, PriceUtils, PriceFormatter and PriceService each with 2 functions, and tests that mock all of them. Is this one module or four?",
+    "give me three different interfaces for the upload client and compare them before we pick"
+  ],
+  "should_not_trigger": [
+    "Our use cases import Express and Prisma directly, separate the domain with ports and adapters",
+    "Extract computeTax out of invoice.ts without changing behaviour and keep the tests green",
+    "Should we split the monolith into services or stay put? We expect 50k users by June",
+    "Remove unused exports and dead files from src/",
+    "Draw a C4 container diagram of the current system for the wiki"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "new devs take half a day to get Paystack, Google OAuth and Mapbox keys into .env and always miss one. make a script that walks them through it",
+    "I don't want to paste my Stripe key in this chat. Write me something I run in the terminal that asks for it and puts it in the right place",
+    "Moving our DNS to Cloudflare has like 9 manual dashboard steps, build a step by step script that opens each page and checks it's done",
+    "The deploy needs four GitHub Actions secrets I have to create by hand in different consoles, guide me with a script I can rerun",
+    "our README setup section is 40 lines of go here click that, turn it into an interactive setup"
+  ],
+  "should_not_trigger": [
+    "Add a devcontainer so everyone gets the same Node and Postgres versions",
+    "Write a runbook for when the payment queue backs up at 3am",
+    "Build a three step onboarding wizard component for our React signup page",
+    "Scan the repo for leaked API keys before we make it public",
+    "Write a getting started guide for our CLI's docs page"
+  ]
+}

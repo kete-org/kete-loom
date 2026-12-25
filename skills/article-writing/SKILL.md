@@ -4,7 +4,7 @@ description: Long-form article and blog post writing, from choosing a sharp angl
 license: MIT
 compatibility: Any Agent Skills host. Web access helps when the article needs facts checked; otherwise works from the user's material.
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.2.0"
   kete-loom/category: business
   kete-loom/risk: read-only
   kete-loom/owner: "Kete-org"
@@ -27,6 +27,10 @@ Ask for what is missing, in one message:
 
 If the user says "just write it", state your assumptions in two lines at the top of the draft and proceed.
 
+### When the material is still in the author's head
+
+If they have opinions but no notes, interview them before outlining. Ask what they noticed, what annoyed them, what happened, what they would tell a friend. Save the good lines to one notes file as they come, in their words, unsorted: a claim, a scene, a complaint, half a thought. When the talk keeps circling one idea, find a short name for it; it often becomes the title. Leave structure for later, and never delete their lines when you do outline.
+
 ## 1. Angle
 
 - Write the **one-sentence point** of the article. If you cannot, the topic is too broad; offer two or three sharper angles and let the user pick.
@@ -46,6 +50,8 @@ Section 2: <claim>  - evidence:
 Section 3: <claim>  - evidence:
 Close: <what to do or think next>
 ```
+
+List what the reader must already know, and check the order: a section may only lean on that or on something an earlier section explained. Fix a gap by explaining it first or by asking more of the reader, on purpose.
 
 Three to five sections is typical. Each section makes one claim that supports the point. For long or high-stakes pieces, **stop and get agreement** on the outline before drafting.
 

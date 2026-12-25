@@ -4,7 +4,7 @@ description: Time-boxed throwaway experiments that answer "can this actually wor
 license: MIT
 compatibility: Any Agent Skills host. Needs the project's language toolchain; git is used for the spike branch when available.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -13,6 +13,8 @@ metadata:
 # Feasibility spike
 
 A spike buys knowledge, not code. It ends when every question has a verdict with evidence, or when the timebox runs out, whichever comes first. What gets kept is the findings; the code is thrown away or rewritten properly.
+
+To learn whether people like how something behaves or looks, rather than whether it can work, use `throwaway-prototype`.
 
 ## 1. Frame the questions
 

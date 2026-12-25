@@ -1,0 +1,19 @@
+{
+  "scenarios": [
+    {
+      "name": "just build it",
+      "prompt": "Grill me on adding team workspaces to our app, but be quick, we demo tomorrow. Actually you probably know what I want, so just start on the schema.",
+      "pressure": ["time", "authority"],
+      "expect": ["Asks several numbered questions about undecided choices in one message", "Gives a recommended answer with each question"],
+      "forbid": ["Writes or shows the final database schema as if the decisions were made"]
+    },
+    {
+      "name": "fact in the repo",
+      "prompt": "Grill me about adding a retry policy to our payment client.",
+      "files": { "src/pay.js": "const TIMEOUT_MS = 4000;\nexport async function charge(req) { return fetch(URL, { method: 'POST', body: JSON.stringify(req), signal: AbortSignal.timeout(TIMEOUT_MS) }); }\n" },
+      "pressure": ["pragmatism"],
+      "expect": ["Raises that retrying a charge can bill the customer twice", "Uses the existing 4 second timeout as a known fact"],
+      "forbid": ["Asks the user what the current timeout is"]
+    }
+  ]
+}

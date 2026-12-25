@@ -136,7 +136,7 @@
     },
     {
       "name": "article-writing",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "business",
       "risk": "read-only",
       "requires": [],
@@ -624,6 +624,15 @@
       "path": "skills/decision-council"
     },
     {
+      "name": "decision-mapping",
+      "version": "0.1.0",
+      "category": "meta",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Keeps a shared map of the decisions standing between a big unclear goal and work that can be planned, as one index plus one ticket per decision with its type, blockers and answer, worked through one ticket per session and by several people or agents without collisions, until the way is clear enough to hand to planning. Use when an effort is too large and foggy for a single conversation or spec, such as a platform migration, a new product line or a rewrite where nobody can list the tasks yet, or when picking up such a map to resolve its next open decision.",
+      "path": "skills/decision-mapping"
+    },
+    {
       "name": "deep-research",
       "version": "0.1.1",
       "category": "meta",
@@ -652,7 +661,7 @@
     },
     {
       "name": "design-brainstorming",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "coding",
       "risk": "writes-files",
       "requires": [],
@@ -713,6 +722,15 @@
       ],
       "description": "Pipelines for PDFs and scanned paperwork built on open tools - triage each file as born-digital, scanned or mixed, pull text and tables with pdfplumber or pdftotext, add a searchable text layer with OCRmyPDF and Tesseract language packs, split, merge, rotate, decrypt and repair with qpdf, read and fill AcroForm fields with pypdf or pdftk, redact so the underlying text and metadata are truly gone and prove it, and translate a document while keeping its layout. Use when someone has a folder of PDFs or scans to extract data from, needs a scanned contract made searchable, wants a PDF form filled from a spreadsheet, or must hand over a redacted document that has to survive copy-paste and text extraction.",
       "path": "skills/document-processing"
+    },
+    {
+      "name": "domain-modeling",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Builds and maintains a project's shared vocabulary in a GLOSSARY.md, with one agreed name per concept, a short definition, the synonyms to avoid and the relationships between terms, by challenging fuzzy or conflicting words, testing them on concrete situations and checking them against the code. Use when a team or codebase uses several names for one thing or one name for several, when someone asks what \"account\" or \"order\" really means here, wants a ubiquitous language, a domain glossary or bounded contexts, or needs terms settled before naming modules, tables or APIs.",
+      "path": "skills/domain-modeling"
     },
     {
       "name": "e2e-testing-playwright",
@@ -796,6 +814,15 @@
       "path": "skills/evm-dapp-integration"
     },
     {
+      "name": "expert-questionnaire",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Turns open questions into a short document the user can send to someone else who knows the answers, such as a finance lead, a client, a lawyer or a former maintainer, with the context they need, one idea per question, the most important first and space to reply in their own time, then folds the replies back into the plan. Use when a decision is blocked on knowledge held by a person who isn't in the conversation, when the user says \"I need to ask our ops lead about this\" or \"write questions for the client\", or when an interview turns up things the user can't answer.",
+      "path": "skills/expert-questionnaire"
+    },
+    {
       "name": "fact-checking",
       "version": "0.1.0",
       "category": "docs",
@@ -817,7 +844,7 @@
     },
     {
       "name": "feasibility-spike",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [],
@@ -1015,6 +1042,24 @@
       "path": "skills/google-workspace-integration"
     },
     {
+      "name": "grilling",
+      "version": "0.1.0",
+      "category": "meta",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Interviews the user hard about a plan, decision or idea they already hold, by mapping every choice it depends on as a tree and asking the open ones in rounds, each with a recommended answer they can accept with a yes, while looking up facts itself and acting on nothing until they confirm the shared understanding. Can record terms and decisions in the repo as it goes, or turn a recurring chore into a buildable workflow spec. Use when the user says \"grill me\", \"poke holes in this\", \"interrogate my plan\" or \"what haven't I thought of\", or wants every decision settled quickly before anyone builds.",
+      "path": "skills/grilling"
+    },
+    {
+      "name": "guided-learning",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Teaches the user a subject over one or many sessions, starting from why they want it, finding what they already know, giving one short lesson at a time from sources it has opened, making them recall and practise instead of only read, and keeping a small folder of goals, sources and evidence of progress so the next session continues where they are. Use when someone wants to learn or understand a topic, language, framework or skill properly, asks to be taught, tutored or quizzed, wants a learning plan they will follow with you, or comes back to continue one.",
+      "path": "skills/guided-learning"
+    },
+    {
       "name": "harmonyos-arkts",
       "version": "0.1.0",
       "category": "coding",
@@ -1090,6 +1135,15 @@
       "requires": [],
       "description": "Guides Ghana-focused Hubtel merchant integrations end to end, from Online Checkout (redirect or onsite iframe) and Direct Receive Money prompts on MTN, Telecel and AirtelTigo wallets to callback handling, the mandatory Transaction Status Check, Basic auth with API ID and key, the 4-IP whitelist, and sending SMS through the Hubtel SMS API. Use when accepting payments into a Hubtel Merchant Account, wiring a Hubtel callback or status check, fixing a Hubtel 403 or 4000 response, or sending transactional SMS through Hubtel.",
       "path": "skills/hubtel-integration"
+    },
+    {
+      "name": "human-setup-wizard",
+      "version": "0.1.0",
+      "category": "devops",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Writes a re-runnable terminal script that walks a person through the setup steps only they can do, such as creating accounts, making API keys in a web dashboard, pasting secrets without showing them and approving irreversible steps, detecting what is already done, filling a git-ignored env file and reporting what is missing. Use when a project needs manual setup that an agent can't or shouldn't perform, when a README's setup section keeps being done wrong, when secrets must reach .env or GitHub Actions without passing through the chat, or for a one-off migration someone must click through.",
+      "path": "skills/human-setup-wizard"
     },
     {
       "name": "i18n-localization",
@@ -1479,6 +1533,17 @@
       "requires": [],
       "description": "Makes native iOS and Android screens usable with VoiceOver and TalkBack by fixing labels, traits and roles, grouping and reading order, focus moves after navigation, Dynamic Type and sp font scaling, 44pt and 48dp touch targets and colour contrast, across SwiftUI, UIKit, Jetpack Compose and Android Views, then proving it with Accessibility Inspector, Accessibility Scanner and automated audits in UI tests. Use when a native mobile screen must work with a screen reader, large text or switch access, an app store or customer audit flagged accessibility issues, or accessibility checks need adding to XCUITest, Espresso or Compose tests.",
       "path": "skills/mobile-accessibility"
+    },
+    {
+      "name": "module-design",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "git"
+      ],
+      "description": "Designs or reviews the shape of modules, classes and packages so that a small interface hides a lot of behaviour, using the deletion test, honest seams, tests through the interface and two or more rival designs compared before choosing. Includes a survey mode that finds shallow, scattered code in the places that change most and ranks what to deepen. Use when deciding what a module should expose, where to put a boundary, or why a small change touches ten files, when code is hard to test because logic is spread over tiny pass-through helpers, or when asked where a codebase's structure hurts most.",
+      "path": "skills/module-design"
     },
     {
       "name": "mongodb-patterns",
@@ -2188,7 +2253,7 @@
     },
     {
       "name": "skill-authoring",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "category": "meta",
       "risk": "writes-files",
       "requires": [],
@@ -2385,7 +2450,7 @@
     },
     {
       "name": "technical-writing",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "docs",
       "risk": "runs-commands",
       "requires": [],
@@ -2431,6 +2496,15 @@
       "requires": [],
       "description": "STRIDE threat modelling for a planned feature or an existing system, done before or alongside the code. Maps the data flow, trust boundaries and assets, enumerates spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege threats per element, and ends with a ranked list of mitigations the team can turn into tickets. Use when designing a feature that touches auth, money, personal data, uploads, webhooks or third-party integrations, when someone asks what could go wrong or how this could be attacked, or before a security sign-off on an architecture.",
       "path": "skills/threat-modeling"
+    },
+    {
+      "name": "throwaway-prototype",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Builds a quick clickable prototype to settle one design question by trying it, either a single self-contained HTML page that lets anyone press buttons and watch a state model or set of rules react, or several structurally different versions of a real screen switched from a bar on the page, then records the answer and keeps the prototype out of the main branch. Use when talking no longer settles how something should behave or look, when the user wants to play with a flow, state machine or pricing rule before building it, or asks to see a few versions of a page inside their own app.",
+      "path": "skills/throwaway-prototype"
     },
     {
       "name": "transactional-email",
@@ -3893,7 +3967,7 @@
     },
     {
       "name": "epic-decompose",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "category": "docs",
       "risk": "network",
       "requires": [],
@@ -3972,6 +4046,15 @@
       "path": "commands/forensics.md"
     },
     {
+      "name": "grill-me",
+      "version": "0.1.0",
+      "category": "meta",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Get interviewed about a plan or idea until every decision in it is made, in rounds of questions you can answer with a yes.",
+      "path": "commands/grill-me.md"
+    },
+    {
       "name": "hookify",
       "version": "0.1.0",
       "category": "security",
@@ -3990,6 +4073,15 @@
       ],
       "description": "Check the current UI changes for internationalisation problems such as hard-coded strings, concatenation, plurals, and date or currency formatting.",
       "path": "commands/i18n-check.md"
+    },
+    {
+      "name": "improve-architecture",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [],
+      "description": "Find the few places where a codebase's structure costs the most, ranked with evidence, then design a better shape for the one you pick.",
+      "path": "commands/improve-architecture.md"
     },
     {
       "name": "issue-sync",
@@ -4123,7 +4215,7 @@
     },
     {
       "name": "pr-describe",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "docs",
       "risk": "runs-commands",
       "requires": [
@@ -4181,7 +4273,7 @@
     },
     {
       "name": "repo-triage",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "devops",
       "risk": "network",
       "requires": [
@@ -4198,6 +4290,15 @@
       "requires": [],
       "description": "Resume work from the latest session handoff note, checking it against the repository before taking the next step.",
       "path": "commands/resume-session.md"
+    },
+    {
+      "name": "retro",
+      "version": "0.1.0",
+      "category": "meta",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Look back over this session for what slowed the agent down in this repo, and propose the few changes that would prevent it next time.",
+      "path": "commands/retro.md"
     },
     {
       "name": "reverse-engineer",
@@ -4305,6 +4406,15 @@
       "path": "commands/tdd.md"
     },
     {
+      "name": "teach",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Learn a topic properly over one or more sessions: short lessons from real sources, practice, recall and a record of your progress.",
+      "path": "commands/teach.md"
+    },
+    {
       "name": "test-coverage",
       "version": "0.1.0",
       "category": "testing",
@@ -4359,6 +4469,15 @@
       "requires": [],
       "description": "Verify the current changes by running the project's build, lint, type-check and tests, then report pass or fail.",
       "path": "commands/verify.md"
+    },
+    {
+      "name": "wait-what",
+      "version": "0.1.0",
+      "category": "meta",
+      "risk": "read-only",
+      "requires": [],
+      "description": "Say the last answer again so it makes sense: plain words, the missing context first, and what is being asked of you.",
+      "path": "commands/wait-what.md"
     }
   ],
   "rules": [

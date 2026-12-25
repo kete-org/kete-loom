@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "half our code says client, the other half says customer and support calls them accounts. can we agree on one and write it down somewhere agents will read",
+    "What does 'order' actually mean in this repo? It's a basket in checkout/ and a shipment in warehouse/, I want that sorted out",
+    "Set up a ubiquitous language doc for the lending domain, we have borrower, applicant and member all over the place",
+    "Before I name these tables help me pin down the difference between a plan, a subscription and an entitlement",
+    "our glossary says a policy has one holder but the new flow has two, update the model and tell me what in the code disagrees"
+  ],
+  "should_not_trigger": [
+    "Translate the help centre to French and keep a term list so 'wallet' is always translated the same way",
+    "Record why we picked Postgres over DynamoDB for the ledger",
+    "Rename getCwd to getCurrentWorkingDirectory everywhere and keep the tests green",
+    "Design the REST endpoints for subscriptions with pagination and error shapes",
+    "Come up with a product name for our new lending app and check the domain is free"
+  ]
+}

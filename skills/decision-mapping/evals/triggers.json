@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "We need to get off our 12 year old ERP and nobody can even list what has to be decided. Help me lay out the unknowns so several of us can work through them over the next month",
+    "pick up the next open decision on the warehouse migration map in .planning/maps/",
+    "This rewrite is too big to spec in one go, half the questions depend on answers we don't have. Track what we've decided and what's still foggy",
+    "Research finished on ticket 04 of our map, record the answer and tell me what it unblocks",
+    "I want to open in Nigeria next year: licensing, payments, hiring, all unclear. Set up something we chip away at one decision per session"
+  ],
+  "should_not_trigger": [
+    "Break the approved PRD into phases with success criteria and track where we are",
+    "Grill me about this feature right now until everything is decided",
+    "Split this epic into stories and create them in Jira",
+    "Record that we chose Kafka and why",
+    "Can we stream 1 GB files through Lambda? Try it and give me numbers"
+  ]
+}

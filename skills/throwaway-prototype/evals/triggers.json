@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "we keep arguing about what happens when a paused subscription gets upgraded mid cycle. make something ops can click through to see",
+    "Show me 3 really different layouts of our /orders page, inside the app with real data, so I can flip between them",
+    "Before we build the approval flow I want to play with the states: draft, sent, countersigned, expired. Something I can open in a browser",
+    "can you mock the seat allocation rules so my co-founder can press buttons and tell me if they feel wrong",
+    "I'm not sure the wizard should be steps or one long form, put both on the settings page so I can try them, we'll throw it away after"
+  ],
+  "should_not_trigger": [
+    "Can the browser parse a 200 MB CSV under 300 MB of memory? Find out in an hour",
+    "Build the approval flow with tests, the states are agreed in docs/designs/approvals.md",
+    "Polish the orders page, the spacing and empty states look off",
+    "Set up a design system with tokens and a DESIGN.md for the new brand",
+    "I've got a rough idea for a loyalty scheme, ask me questions and write up a design"
+  ]
+}
