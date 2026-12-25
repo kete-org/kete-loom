@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "we lost the source for sensor-sync.exe years ago, can you work out what it writes into those .dat files so we can read them again?",
+    "Someone on finance got emailed invoice_scan.scr and didn't open it. What does this thing actually do?",
+    "decompile this apk (it's ours, contractor vanished) and tell me which endpoints it calls at startup",
+    "I've got firmware.bin off our own IP camera, need to know what services it starts and if there's a hardcoded login"
+  ],
+  "should_not_trigger": [
+    "I just joined the team, walk me through how this repo is structured and where requests come in",
+    "here's a HAR export from chrome, map out the login flow and the calls that fail",
+    "check our electron release for leaked source maps or keys before we publish it",
+    "write a fuzz target for our PNG parser and run it with ASan",
+    "rewrite this legacy command-line tool in Go so it gives the same output, without the new team seeing the old code"
+  ]
+}

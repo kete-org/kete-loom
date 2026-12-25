@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "The Go rewrite of reportgen is done according to the builder. Get someone independent to run it against the old binary and tell me where it's off",
+    "Is the new invoice API a drop-in replacement for v1? Compare the two on the recorded requests plus some odd ones",
+    "Round 2 of the rebuild just finished, check it against the spec and the held-back cases before we go again",
+    "We ported the settings screen from Flash to the web, judge whether it behaves and looks the same at each size"
+  ],
+  "should_not_trigger": [
+    "Does this branch deliver everything in ticket PAY-212?",
+    "Grade our dashboard for spacing, typography and missing states",
+    "Which function in this binary computes the discount?",
+    "Playwright is failing one in five runs on CI, sort it out",
+    "Tell me which tests this pull request is missing"
+  ]
+}

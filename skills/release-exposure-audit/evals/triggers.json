@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "we publish the Electron installer tomorrow, can you check dist/ for source maps, keys or anything else we shouldn't be shipping?",
+    "what could someone pull out of our APK if they unzip it? app-release.apk is in build/outputs",
+    "A user emailed us that our whole TypeScript source is readable in the npm-installed desktop app. Find out what's leaking and stop it for good",
+    "add a step to the release workflow that fails if the packaged app contains a .env or debug symbols"
+  ],
+  "should_not_trigger": [
+    "scan the git history of this repo for committed secrets",
+    "npm audit shows 4 high vulnerabilities, which ones matter?",
+    "decompile the competitor's app and tell me what analytics SDK it uses",
+    "review this pull request for injection and missing auth checks",
+    "bump the version, write the changelog and tag the release"
+  ]
+}

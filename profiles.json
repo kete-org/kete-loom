@@ -160,7 +160,9 @@
     "commands": [
       "security-scan",
       "threat-model",
-      "deps-audit"
+      "deps-audit",
+      "reverse-engineer",
+      "exposure-audit"
     ],
     "rules": [
       "security"
@@ -174,6 +176,14 @@
       "block-secret-reads",
       "scan-read-injection"
     ]
+  },
+  "reverse-engineering": {
+    "description": "Understanding and rebuilding software from its built form: evidence-first binary and package analysis, clean-room rebuilds proven against the original, and an audit of what your own release gives away. The rea and craft-anything MCP servers stay opt-in (--mcp).",
+    "extends": ["minimal"],
+    "skills": ["reverse-engineering", "clean-room-rebuild", "release-exposure-audit", "http-traffic-analysis", "fuzz-testing", "variant-analysis"],
+    "agents": ["binary-analyst", "parity-checker"],
+    "commands": ["reverse-engineer", "exposure-audit"],
+    "hooks": ["guard-prompt-injection", "scan-read-injection"]
   },
   "ai": {
     "description": "Building AI features: LLM apps, prompts, evals, RAG, MCP servers, agents and ML, on top of core.",

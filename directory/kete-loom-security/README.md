@@ -4,10 +4,10 @@ Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and 
 
 **Skills:** agent-security, auth-patterns, clinical-decision-support, contract-drafting, customs-trade-compliance, dependency-audit, hipaa-compliance, patent-research, pci-dss-scope, pii-redaction, privacy-compliance, quality-nonconformance, smart-contract-security, solidity-patterns, threat-modeling, variant-analysis, web-pentest
 
-**Agents:** healthcare-reviewer, security-reviewer, solidity-reviewer
+**Agents:** binary-analyst, healthcare-reviewer, security-reviewer, solidity-reviewer
 
-**Commands:** /deps-audit, /hookify, /security-scan, /threat-model
+**Commands:** /deps-audit, /exposure-audit, /hookify, /reverse-engineer, /security-scan, /threat-model
 
-This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, code-scanning, design-system, linkedin-content, mtn-momo-integration, security-review, software-factory, verification-loop, work-item-tracking), is installed as described at https://github.com/Kete-org/kete-loom#install.
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, clean-room-rebuild, code-scanning, design-system, linkedin-content, mtn-momo-integration, release-exposure-audit, reverse-engineering, security-review, software-factory, verification-loop, work-item-tracking), is installed as described at https://github.com/Kete-org/kete-loom#install.
 
 Source: https://github.com/Kete-org/kete-loom. License: MIT.

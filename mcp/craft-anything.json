@@ -1,0 +1,18 @@
+{
+  "name": "craft-anything",
+  "description": "Craft Anything (early alpha): study an app or website from outside and compare a rebuild with it. Started in clean-room mode, which refuses tools that read inside the original. Install craft-anything-cli from its releases first.",
+  "version": "0.1.0",
+  "category": "coding",
+  "risk": "runs-commands",
+  "transport": "stdio",
+  "command": "craft-anything-cli",
+  "args": [
+    "--clean-room",
+    "mcp"
+  ],
+  "auth": "none",
+  "requires": [
+    "craft-anything-cli"
+  ],
+  "homepage": "https://github.com/storytold/craft-anything"
+}

@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Send something off to work out how libsync.so checks the packet checksum, I don't want all the Ghidra output in here",
+    "In parallel: which permissions does this apk really use, and where does it store the auth token? It's our own app",
+    "Earlier we concluded firmware.bin has no telnet service. Get that independently checked from the image itself",
+    "Have a separate analyst find which function in our old plugin.dll parses the .cfg header, addresses please"
+  ],
+  "should_not_trigger": [
+    "Check this diff for SQL injection before I merge",
+    "Compare the rebuilt converter with the original and tell me where they differ",
+    "Trace where this TypeScript service swallows errors",
+    "Design the module structure for a new decompiler front end"
+  ]
+}

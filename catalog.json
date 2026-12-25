@@ -320,6 +320,17 @@
       "path": "skills/cisco-ios-config"
     },
     {
+      "name": "clean-room-rebuild",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "node"
+      ],
+      "description": "Reimplements an existing program, app or website from its observed behaviour without copying its code, by splitting the work into a study side that writes a behaviour spec with evidence, a review that strips copied expression from it, and a builder who gets only the spec, then proving the result with recorded original-versus-rebuild test cases and hidden ones. Use when a legacy tool with lost or unusable source must be rewritten to behave the same, a compatible replacement is needed for software you may not copy, or a rebuild must be shown to match the original.",
+      "path": "skills/clean-room-rebuild"
+    },
+    {
       "name": "clickhouse-patterns",
       "version": "0.1.0",
       "category": "data",
@@ -1993,6 +2004,17 @@
       "path": "skills/refactoring-safely"
     },
     {
+      "name": "release-exposure-audit",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "read-only",
+      "requires": [
+        "node"
+      ],
+      "description": "Checks a build you are about to ship for what it gives away to anyone with a copy - source maps that embed the original source, credentials, .env and key files, debug symbols, developer paths, and Electron fuses left open - by reading the packaged artifact itself (app bundle, folder, ASAR, APK, IPA, JAR, zip or executable) and reporting each check as exposed, not found or unknown with a fix. Use when preparing a desktop, mobile, web or command-line release, when asked what someone could recover from a shipped app, or to add a packaging check to CI.",
+      "path": "skills/release-exposure-audit"
+    },
+    {
       "name": "release-management",
       "version": "0.1.0",
       "category": "devops",
@@ -2044,6 +2066,17 @@
       "requires": [],
       "description": "Returns and reverse-logistics flow design for physical goods, from writing the return policy and issuing RMA authorisations to receiving, inspecting and grading items, routing each one to restock, refurbish, liquidate, recycle or dispose, timing the refund against receipt, and flagging return-fraud patterns such as wardrobing, item swaps and empty boxes. Use when building or fixing a returns portal, RMA workflow or grading rules, deciding when refunds are released, or reducing return losses and abuse.",
       "path": "skills/returns-reverse-logistics"
+    },
+    {
+      "name": "reverse-engineering",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [
+        "node"
+      ],
+      "description": "Works out how software you hold only as a built artifact behaves - native executables and libraries, Electron and minified JavaScript, Android and iOS packages, .NET and JVM assemblies, WebAssembly, firmware, undocumented file formats and protocols - by confirming authority first, identifying the file from its bytes, reading before running, and keeping a casebook where every claim cites evidence, its confidence and what was not examined. Use when the source is missing or can't be trusted, such as decompiling or disassembling a binary, explaining what an app or suspicious file does, recovering a file format, comparing two releases, or tracing a crash in a program you have no code for.",
+      "path": "skills/reverse-engineering"
     },
     {
       "name": "ruby-patterns",
@@ -2712,6 +2745,20 @@
       "path": "agents/billing-reviewer"
     },
     {
+      "name": "binary-analyst",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [],
+      "tools": [
+        "read",
+        "search",
+        "shell"
+      ],
+      "description": "Read-only investigator that answers one specific question about a compiled or packaged artifact - an executable, library, APK, Electron bundle, .NET or Java assembly, firmware image or unknown file - by static analysis in its own context, returning evidence with file offsets or addresses, a confidence for each finding, and what it did not examine, and never running the target. Use when a decompilation or binary question would flood the main conversation with output, several questions about one artifact can be worked in parallel, or someone wants an earlier reverse-engineering claim independently re-checked.",
+      "path": "agents/binary-analyst"
+    },
+    {
       "name": "code-reviewer",
       "version": "0.1.0",
       "category": "coding",
@@ -3171,6 +3218,21 @@
       ],
       "description": "Audits firewall rulesets, router exports, VPN configs and DNS server settings (nftables, iptables, ufw, pf, OPNsense/pfSense XML, OpenWrt, MikroTik, WireGuard, OpenVPN, IPsec, Unbound, BIND, dnsmasq) for services exposed to the internet, allow-any or shadowed rules, weak ciphers and key handling, open resolvers, and changes that would lock the admin out, and returns ranked findings with redacted evidence without applying anything. Use when someone wants a second look at a network or VPN configuration before deploying it, after a change, or when they suspect something is reachable that should not be.",
       "path": "agents/network-config-reviewer"
+    },
+    {
+      "name": "parity-checker",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "runs-commands",
+      "requires": [],
+      "tools": [
+        "read",
+        "search",
+        "shell",
+        "web"
+      ],
+      "description": "Independent judge of whether a rebuilt or ported program, screen or API really behaves like the original it replaces, which runs both against the behaviour spec, recorded cases and held-back ones, tries inputs nobody listed, and returns a verdict per behaviour (matches, differs, not proven) with the evidence for each, without fixing anything or giving hidden cases to the builder. Use when a rewrite, port, migration or clean-room rebuild is said to be finished, someone asks if the new version is a drop-in replacement, or a rebuild loop needs an outside check between rounds.",
+      "path": "agents/parity-checker"
     },
     {
       "name": "payments-reviewer",
@@ -3820,6 +3882,15 @@
       "path": "commands/explain.md"
     },
     {
+      "name": "exposure-audit",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "read-only",
+      "requires": [],
+      "description": "Check a packaged build for source maps, credentials, key files, debug symbols, developer paths and open Electron fuses before you ship it.",
+      "path": "commands/exposure-audit.md"
+    },
+    {
       "name": "feature-dev",
       "version": "0.3.0",
       "category": "coding",
@@ -4090,6 +4161,15 @@
       "requires": [],
       "description": "Resume work from the latest session handoff note, checking it against the repository before taking the next step.",
       "path": "commands/resume-session.md"
+    },
+    {
+      "name": "reverse-engineer",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [],
+      "description": "Answer a question about a program or file you only have in built form, with evidence, confidence and open questions, without running it unless you agree.",
+      "path": "commands/reverse-engineer.md"
     },
     {
       "name": "revert-work",
@@ -4743,6 +4823,17 @@
       "path": "mcp/context7.json"
     },
     {
+      "name": "craft-anything",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Craft Anything (early alpha): study an app or website from outside and compare a rebuild with it. Started in clean-room mode, which refuses tools that read inside the original. Install craft-anything-cli from its releases first.",
+      "homepage": "https://github.com/storytold/craft-anything",
+      "path": "mcp/craft-anything.json"
+    },
+    {
       "name": "exa",
       "version": "0.1.0",
       "category": "docs",
@@ -4862,6 +4953,17 @@
       "description": "Microsoft's Playwright MCP server: drive a real browser through the accessibility tree to navigate, click, fill forms and check pages.",
       "homepage": "https://github.com/microsoft/playwright-mcp",
       "path": "mcp/playwright.json"
+    },
+    {
+      "name": "rea",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "REA: a local reverse-engineering server for native binaries, JavaScript and Electron apps, Android, .NET, firmware and recorded traffic. Some tools launch or debug programs: keep approvals on. Needs Node 22.23+; version pinned.",
+      "homepage": "https://github.com/morluto/rea",
+      "path": "mcp/rea.json"
     },
     {
       "name": "sentry",

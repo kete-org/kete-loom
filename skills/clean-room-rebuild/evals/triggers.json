@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "Our old reportgen binary has no source any more. Rewrite it in Go so every option gives the same output and exit code, and prove it.",
+    "we need a replacement for the vendor's label printer CLI, legal says nobody writing the new one can look at theirs. how do we run this?",
+    "rebuild this 2009 flash game as a web game, I own it but only have the swf. it has to feel the same",
+    "I've rewritten the converter, how do I show it behaves exactly like the old one on real files?"
+  ],
+  "should_not_trigger": [
+    "decompile sync.dll and tell me how it encodes the timestamps",
+    "clean up this 900-line class without changing what it does, tests are thin",
+    "turn this Figma frame into a React page",
+    "split the reporting epic into stories for next sprint",
+    "upgrade our app from Angular 14 to 19"
+  ]
+}
