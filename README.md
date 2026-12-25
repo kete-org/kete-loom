@@ -134,8 +134,35 @@ For work bigger than one feature, `--profile project` adds the planning around i
 | A plan checked against its goal before any code is written | `plan-checker` |
 | "Can this even work?" answered with a timeboxed experiment and a verdict | `feasibility-spike` |
 | Acceptance testing with you, one deliverable at a time | `/uat` (`acceptance-testing`), `ui-auditor` |
+| Epics and stories kept as files in the repo, with a board and a check for stories that aren't ready | `work-item-tracking` |
 | Ideas and todos saved without derailing the current task | `/capture` (`idea-backlog`) |
 | Recovery: fix a list of review findings, find out why a multi-session effort went wrong, safely undo work | `/fix-findings`, `/forensics`, `/revert-work` |
+
+### Building a whole product, story by story (preview)
+
+The `software-factory` skill keeps a long build on track across many agent sessions. A small engine, not the agent, decides which story is next, checks every gate and counts the budget:
+
+- **You sign once.** A run contract lists the scope, budget, checks and limits. If the brief, the settings or a must-have story changes, work stops until you sign again.
+- **Gates are run, not claimed.** The engine runs your project's own checks and the story's acceptance tests itself. The tests are locked before the code is written, and editing one fails the gate.
+- **Your main branch is left alone.** Each story gets its own branch and worktree. Finished stories are merged and tested in a scratch copy, then land on the run's integration branch. Only you merge that to `main`.
+- **Runs survive interruptions.** The state is kept in the repository's git folder, so a killed session can pick up where it stopped.
+- **You can steer from the backlog.** Stories are Markdown files in `.planning/backlog/`. Cancel or edit one mid-run and the engine notices before the next claim.
+
+```bash
+npx @ketecode/loom install --skill software-factory,work-item-tracking,verification-loop
+```
+
+Then, with a product brief in the repository and stories in the backlog, ask your agent to start a factory run. To drive the engine yourself, use `scripts/factory.js` in the installed skill:
+
+```bash
+node <skill folder>/scripts/factory.js init docs/brief.md --run my-app
+node <skill folder>/scripts/factory.js import      # stories from .planning/backlog/
+node <skill folder>/scripts/factory.js preflight   # what would stop the run
+node <skill folder>/scripts/factory.js sign        # shows the contract and asks you to confirm
+node <skill folder>/scripts/factory.js status
+```
+
+**This is a preview**, available from the first release after 0.8.0. The engine and the Markdown backlog work today on macOS and Linux; Windows is still being tested. Still to come: turning a brief into a backlog, a `/factory` command, unattended runs, Jira and Azure Boards as the tracker, and stories in parallel. The gates guide an agent that follows the skill, but an agent with shell access could get around them, so keep branch protection on. Settings are described in [`config.md`](skills/software-factory/references/config.md), and the full plan is in [`docs/plans`](docs/plans/2026-12-25-software-factory.md).
 
 ### Jira, Confluence, Trello, Bitbucket and Azure DevOps
 
