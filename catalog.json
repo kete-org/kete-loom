@@ -3797,7 +3797,7 @@
     },
     {
       "name": "feature-dev",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "coding",
       "risk": "writes-files",
       "requires": [],
@@ -3991,7 +3991,7 @@
     },
     {
       "name": "pr-describe",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "docs",
       "risk": "runs-commands",
       "requires": [

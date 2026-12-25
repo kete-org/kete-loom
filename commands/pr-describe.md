@@ -3,7 +3,7 @@ name: pr-describe
 description: Draft a pull request title and description for the current branch from its commits and diff against the base branch.
 license: MIT
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: docs
   kete-loom/risk: runs-commands
   kete-loom/requires: "git"
@@ -30,9 +30,16 @@ What changed and why, in two to four sentences.
 ## Testing
 How it was verified: commands run, tests added, manual checks.
 
+## Evidence
+| What changed | Before | After |
+|---|---|---|
+| <screen, command or request> | <output, number or screenshot> | <the same, on the current head> |
+
 ## Notes
 Breaking changes, migrations, config or rollout steps, follow-ups. Omit if none.
 ```
+
+Fill in Evidence for changes someone can observe: a screen, command output, an API response, a timing. Use what was captured during the work (the run note in `.handoff/` lists it). If no "before" was captured, get one by running the same command on the base commit in a separate worktree, or write "no before captured"; never reconstruct one from memory. Capture "after" on the current head. Leave the section out for changes with nothing to observe, such as a refactor. Check that captures hold no secrets or personal data.
 
 Describe only what the diff shows. If the purpose is unclear from commits and code, ask the user rather than guessing. Link issues only when the commits or branch name reference them. Add any attribution lines the project or host requires.
 
