@@ -19,8 +19,8 @@ function run(command, c, seconds) {
   const r = spawnSync(command[0], [...command.slice(1), ...(c.args || [])], { input: c.stdin || '', timeout: seconds * 1000, killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 });
   if (r.error && r.error.code === 'ETIMEDOUT') return { failed: `timed out after ${seconds} s` };
   if (r.error && r.error.code === 'ENOBUFS') return { failed: 'printed more than 64 MB' };
-  // EPIPE: the program ended without reading all its input, which is a normal result.
-  if (r.error && !(r.error.code === 'EPIPE' && (r.status !== null || r.signal))) throw new Error(`cannot run ${command[0]}: ${r.error.code || r.error.message}`);
+  // EPIPE, or EOF on Windows: the program ended without reading all its input, which is a normal result.
+  if (r.error && !(['EPIPE', 'EOF'].includes(r.error.code) && (r.status !== null || r.signal))) throw new Error(`cannot run ${command[0]}: ${r.error.code || r.error.message}`);
   return { exit: r.status === null ? r.signal : r.status, sha256: sha(r.stdout), stdout: r.stdout.toString('utf8'), stderr: r.stderr.length > 0 };
 }
 

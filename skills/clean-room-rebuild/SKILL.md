@@ -4,7 +4,7 @@ description: Reimplements an existing program, app or website from its observed 
 license: MIT
 compatibility: Any Agent Skills host. Needs Node 18+ for the parity script. A host with subagents makes the separation real; without them, use separate sessions.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "node"

@@ -321,7 +321,7 @@
     },
     {
       "name": "clean-room-rebuild",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [

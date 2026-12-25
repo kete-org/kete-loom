@@ -401,7 +401,8 @@ test('parity notices errors that appear or vanish, and copes with input nobody r
   const dir = tmp();
   put(dir, 'cases.json', JSON.stringify([{ name: 'big', stdin: 'x'.repeat(5e6) }]));
   put(dir, 'a.js', 'console.log(1)'); put(dir, 'b.js', 'console.log(1);console.error("warning")');
-  assert.strictEqual(parity(dir, 'record', 'cases.json', 'g.json', '--', process.execPath, 'a.js').status, 0);
+  const recorded = parity(dir, 'record', 'cases.json', 'g.json', '--', process.execPath, 'a.js');
+  assert.strictEqual(recorded.status, 0, recorded.stderr);
   assert.strictEqual(parity(dir, 'check', 'g.json', '--', process.execPath, 'a.js').status, 0);
   assert.match(parity(dir, 'check', 'g.json', '--', process.execPath, 'b.js').stdout, /DIFF big.*stderr/);
 });
