@@ -4,7 +4,7 @@
     "How do I mock the ./db module in Jest but keep the rest of its real exports?",
     "This retry test uses setTimeout and takes 30 seconds, use fake timers instead",
     "Our auth.test.ts passes locally but fails randomly in CI, find out why",
-    "Get coverage on the payments package above 80% with jest --coverage"
+    "Turn on v8 coverage in vitest.config.ts and make the run fail when lines drop under 80%"
   ],
   "should_not_trigger": [
     "Set up a strict tsconfig and decide between ESM and CommonJS for the new package",

@@ -8,7 +8,8 @@
   "should_not_trigger": [
     "Integrate Stripe subscriptions into the billing page",
     "Review my last commit for security vulnerabilities",
-    "Write a blog post about mobile money adoption in West Africa",
-    "Build an invoice PDF generator for the accounting module"
+    "Integrate the MTN MoMo Open API directly so customers in Ghana can pay with request to pay",
+    "Add Flutterwave checkout to our Nigerian e-commerce site",
+    "Accept Telecel Cash payments through Hubtel in our Ghana app"
   ]
 }

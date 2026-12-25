@@ -7,7 +7,7 @@
 <p align="center"><strong>Agent Skills, subagents na commands zilizochaguliwa kwa makini na kujaribiwa, kwa ajili ya coding agents.</strong><br/>
 Chanzo kimoja. Husakinishwa bila mabadiliko katika Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code na Kiro.</p>
 
-<!-- translated from README.md, source 71f6d298dd66 -->
+<!-- translated from README.md, source 280bd282ebf6 -->
 
 <!-- counts:start --><!-- counts:end -->
 
@@ -86,6 +86,7 @@ irm https://raw.githubusercontent.com/Kete-org/kete-loom/main/install.ps1 | iex
 |---|---|
 | Claude Code | `/plugin marketplace add Kete-org/kete-loom` kisha `/plugin install kete-loom@kete-loom` |
 | Codex | `codex plugin marketplace add Kete-org/kete-loom` kisha `codex plugin add kete-loom@kete-loom` |
+| Cursor | `git clone https://github.com/Kete-org/kete-loom ~/.cursor/plugins/local/kete-loom` kisha **Developer: Reload Window** (endesha `git pull` hapo ili kusasisha). Ujuzi na mawakala tu; tumia kisakinishi cha `npx` kwa kanuni, hooks na seva za MCP |
 | Gemini CLI | Tumia installer ya `npx` (Gemini husoma `~/.agents/skills`). `gemini-extension.json` imejumuishwa kwa ajili ya `gemini extensions install https://github.com/Kete-org/kete-loom` (ya majaribio) |
 | CLI yoyote ya skills | `npx skills add Kete-org/kete-loom` |
 

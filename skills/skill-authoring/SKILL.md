@@ -1,10 +1,10 @@
 ---
 name: skill-authoring
-description: Creates or improves an Agent Skill (a SKILL.md folder) so it loads reliably and works unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and Kete Code, including portable frontmatter, a tight trigger description, short instructions, helper scripts and trigger evals. Use when the user wants to write a new skill, turn a repeated workflow into a skill, or fix a skill that triggers at the wrong time.
+description: Creates or improves an Agent Skill (a SKILL.md folder) so it loads reliably and works unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro, including portable frontmatter, a tight trigger description, short instructions, helper scripts and trigger evals. Use when the user wants to write a new skill, turn a repeated workflow into a skill, or fix a skill that triggers at the wrong time.
 license: MIT
 compatibility: Any Agent Skills host.
 metadata:
-  kete-loom/version: "0.3.0"
+  kete-loom/version: "0.3.1"
   kete-loom/category: meta
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

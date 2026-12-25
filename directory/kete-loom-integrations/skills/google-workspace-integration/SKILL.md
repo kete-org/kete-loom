@@ -30,7 +30,7 @@ Service accounts have no Drive storage of their own: creating files in a My Driv
 
 ## Implementation steps
 
-1. **Project setup**: enable each API (Drive, Docs, Sheets, Slides) in the Google Cloud project, configure the OAuth consent screen with only the scopes you request, and create the OAuth client or service account.
+1. **Project setup**: enable each API you call (Drive, Docs, Sheets, Slides, Gmail, Calendar, Chat) in the Google Cloud project, configure the OAuth consent screen with only the scopes you request, and create the OAuth client or service account.
 2. **Auth client**: build it once and reuse it; the libraries refresh access tokens. For delegation, set the subject user per request and keep the scope list identical to the one the admin approved, or token requests fail with `unauthorized_client`.
 3. **Drive**: find files with `files.list` and a `q` query; page with `pageToken` until `nextPageToken` is absent. For shared drives pass `supportsAllDrives=true` and `includeItemsFromAllDrives=true` (plus `corpora`/`driveId`), or results silently miss them. Create Google-native files by setting `mimeType` (for example `application/vnd.google-apps.document`). Export with `files.export` (10 MB cap on exported content). Query syntax and MIME types in `references/api.md`.
 4. **Sheets**: read and write values with `spreadsheets.values.get/update/append/batchGet/batchUpdate`. Write with `valueInputOption` `RAW` (stored literally) or `USER_ENTERED` (parsed like typing: formulas, dates). Read with `valueRenderOption` `UNFORMATTED_VALUE` when you need numbers, not display strings. Formatting, new tabs and protected ranges go through `spreadsheets.batchUpdate`, which addresses sheets by numeric `sheetId`, not title. A1 rules in `references/api.md`.
@@ -69,4 +69,4 @@ Service accounts have no Drive storage of their own: creating files in a My Driv
 
 ## Before you finish
 
-Quotas, scope classifications and limits change (Drive moved to per-unit quotas for projects created from May 2026), so check the official limits page for each API at developers.google.com/workspace. Test with a throwaway spreadsheet, document, shared drive, test mailbox, calendar and Chat space; confirm a forced 429 is retried and a 403 permission error is not; confirm a retried create does not leave a duplicate file.
+Quotas, scope classifications and limits change (Drive moved to per-unit quotas in May 2026, and paid Scaled Tier billing starts in April 2027), so check the official limits page for each API at developers.google.com/workspace. Test with a throwaway spreadsheet, document, shared drive, test mailbox, calendar and Chat space; confirm a forced 429 is retried and a 403 permission error is not; confirm a retried create does not leave a duplicate file.

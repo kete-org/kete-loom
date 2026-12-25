@@ -2,11 +2,12 @@
 name: ai-prose-cleanup
 description: Machine-sounding prose audit and rewrite that ranks tells by severity tier (leftover chatbot artifacts and unsourced attributions first, then overused vocabulary, stock openers and closers, stacked hedges and synonym cycling, then rhythm polish), offers a detect-only report, keeps every edit inside the scope the user asked for, and adjusts strictness by genre. Use when text reads as AI-generated, generic or padded and someone wants it flagged or de-slopped while keeping the author's meaning, facts and voice.
 license: MIT
-compatibility: Any Agent Skills host. No tools required; works on pasted text or files the user points to.
+compatibility: Any Agent Skills host. The bundled scan script needs Node 18+ and no packages; works on pasted text or files the user points to.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: docs
   kete-loom/risk: read-only
+  kete-loom/requires: "node"
   kete-loom/owner: "Kete-org"
 ---
 

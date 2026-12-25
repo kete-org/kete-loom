@@ -10,7 +10,7 @@
     "Render my Remotion composition to MP4 on AWS Lambda",
     "Animate a matrix multiplication step by step with Manim",
     "Generate a voice-over track from a script using a text-to-speech API",
-    "Set up a CDN in front of our S3 bucket of images",
-    "Write a Dockerfile for our Python API with a small image"
+    "Watch this 40 minute meeting recording and tell me at what timestamp they start discussing pricing",
+    "Resize the 300 product JPEGs in ./photos to 1600px wide WebP and strip the GPS data"
   ]
 }

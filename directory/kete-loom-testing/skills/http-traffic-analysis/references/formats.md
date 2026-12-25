@@ -15,7 +15,7 @@ timings  { blocked, dns, connect, send, wait, receive, ssl }
 
 Secrets live in: `request.headers` (`Authorization`, `Cookie`, `X-Api-Key`), `request.cookies`, `request.queryString` (`token`, `code`, `access_token`), `request.postData.text/params` (`password`, `client_secret`), `response.headers` (`Set-Cookie`), and any JWT in a body. Latency = `time` or the sum of `timings`.
 
-Export: Chrome/Edge/Firefox DevTools → Network → right-click → "Save all as HAR". DevTools can be set to redact on export, but do not rely on it.
+Export: Chrome/Edge/Firefox DevTools → Network → right-click → "Save all as HAR". Chrome's default export is "HAR (sanitized)", which drops only the `Cookie`, `Set-Cookie` and `Authorization` headers; tokens in query strings, bodies and other headers remain, so redact anyway.
 
 ## Charles — `.chlsj`
 
@@ -35,7 +35,7 @@ Same secret fields as HAR, under `request.header.headers` and `response.header.h
 Binary, length-prefixed serialised flows (not JSON). Read with:
 - `mitmdump -nr flowfile` to print, or `-w` to re-save.
 - HAR export (built in since mitmproxy 10.1): `mitmdump -nr flowfile --set hardump=out.har` writes HAR.
-- Python: `from mitmproxy.io import FlowReader; FlowReader(open(path,'rb'))` yields flows with `.request` / `.response` (`.headers`, `.content`, `.get_text()`).
+- Python: `from mitmproxy.io import FlowReader; FlowReader(open(path,'rb')).stream()` yields flows with `.request` / `.response` (`.headers`, `.content`, `.get_text()`).
 
 Secrets live in `flow.request.headers` / `flow.response.headers` and the contents. If no mitmproxy tooling is installed, ask the user to re-export as HAR.
 

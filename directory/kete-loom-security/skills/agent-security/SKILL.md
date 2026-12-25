@@ -24,9 +24,9 @@ This skill covers the agent's own surface. For application code use `security-re
 
 Search the repository (and, if the user agrees, the user-level config) for every file that changes what an agent may do. Paths per host are in `references/host-configs.md`.
 
-- Instruction files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.github/instructions/`.
+- Instruction files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/`, `.kiro/steering/`, `.github/copilot-instructions.md`, `.github/instructions/`.
 - Permission and sandbox settings: `.claude/settings.json`, `.claude/settings.local.json`, `.codex/config.toml`, `.gemini/settings.json`, `opencode.json`.
-- MCP server definitions: `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `mcpServers` blocks, `[mcp_servers.*]` tables.
+- MCP server definitions: `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.kiro/settings/mcp.json`, `mcpServers` blocks, `[mcp_servers.*]` tables.
 - Hooks and scripts they call: `hooks` blocks in settings, `.claude/hooks/`, any script referenced from them.
 - Installed skills, agents and commands, including their `scripts/` folders.
 - CI jobs that run an agent (search workflows for agent CLIs or actions) and the token permissions those jobs get.

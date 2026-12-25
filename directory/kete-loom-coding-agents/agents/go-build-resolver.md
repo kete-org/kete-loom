@@ -29,7 +29,7 @@ Fix the **first** error in the output; later ones are often caused by it. Then r
 | `updates to go.mod needed` / `inconsistent vendoring` | go.mod or vendor/ out of sync | `go mod tidy` then `go mod vendor` if the repo vendors |
 | `undefined: X`, `has no field or method` | API changed in a dependency or the code | read the dependency's version in go.mod and its docs; adapt the call or pin the version that has it |
 | `declared and not used`, `imported and not used` | leftover code | remove it, unless it shows an unfinished change: then ask |
-| `cannot use x (type A) as type B` | type mismatch, often after an upgrade | convert or change the call per the new API |
+| `cannot use x (variable of type A) as B value` (before Go 1.20: `as type B`) | type mismatch, often after an upgrade | convert or change the call per the new API |
 | `import cycle not allowed` | two packages import each other | stop and ask: this needs a design decision |
 | vet: `copylocks`, `printf`, `lostcancel`, `unusedresult`, `loopclosure` | real bug pattern | fix the code (pointer receiver, correct verb, `defer cancel()`, use the result) |
 

@@ -49,6 +49,11 @@ Check each ground rule above, then look for these common bugs:
 - Secret key committed in code or exposed in a `NEXT_PUBLIC_`/`VITE_` variable.
 - No handling for `failed`, `abandoned` or `reversed` transactions.
 
+## Stop and ask the user
+
+- Before switching any configuration to live keys (`sk_live_` / `pk_live_`).
+- Before writing code that moves money out (refunds, transfers); confirm who may trigger it and the limits.
+
 ## Before you finish
 
 Confirm field names and endpoints against Paystack's current docs at paystack.com/docs when generating new code; this skill gives the rules and the shape, the docs are the final word on the API. Then test: successful payment, declined payment, a duplicate webhook delivery, a webhook with a bad signature (must be rejected), and mobile money approval timing out.

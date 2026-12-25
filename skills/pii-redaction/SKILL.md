@@ -4,7 +4,7 @@ description: Detects and removes personal data from text, logs, CSVs and dataset
 license: MIT
 compatibility: Any Agent Skills host. Runs locally; no network. Handles UTF-8 text, logs, CSV/TSV and JSON lines.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: compliance
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

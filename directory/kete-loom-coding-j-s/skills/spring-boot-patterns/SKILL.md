@@ -92,7 +92,7 @@ Write Spring Boot code that is easy to test, fails loudly on bad configuration, 
 ## 7. Actuator
 
 - Add `spring-boot-starter-actuator`. Only `health` is exposed over HTTP by default; keep it that way and expose more by name (`management.endpoints.web.exposure.include=health,info,prometheus`), never `*` on a public port.
-- Use the liveness and readiness health groups (`/actuator/health/liveness`, `/actuator/health/readiness`, enabled by default) for container probes. Readiness may check dependencies; liveness must not, or a database outage restarts every pod.
+- Use the liveness and readiness health groups (`/actuator/health/liveness`, `/actuator/health/readiness`) for container probes. Boot 4 enables them by default; Boot 3 only when it detects Kubernetes, so elsewhere set `management.endpoint.health.probes.enabled=true`. Readiness may check dependencies; liveness must not, or a database outage restarts every pod.
 - Put management on a separate port (`management.server.port`) when the platform allows, and protect anything beyond health.
 
 ## 8. Testing

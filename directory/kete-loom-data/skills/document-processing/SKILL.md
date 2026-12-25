@@ -39,7 +39,7 @@ Run `pdfinfo file.pdf` (pages, encryption, PDF version, tagged or not) and `pdff
 ## 3. OCR scans
 
 1. Run OCRmyPDF with the right languages (`-l eng+fra`; install the Tesseract language data first, check with `tesseract --list-langs`).
-2. For phone photos or skewed scans add `--rotate-pages --deskew --clean`. These cannot be combined with redo mode.
+2. For phone photos or skewed scans add `--rotate-pages --deskew --clean`. Redo mode rejects `--deskew` (and `--clean-final` and `--remove-background`).
 3. For mixed files use skip mode (`--skip-text`, or `--mode skip` in OCRmyPDF 17+); for an existing bad text layer use `--redo-ocr` (`--mode redo`); `--force-ocr` (`--mode force`) rasterises everything and loses vector quality.
 4. Write PDF/A for archiving (`--output-type pdfa`) and a `--sidecar out.txt` for the plain text.
 5. Check quality: sample pages, compare OCR text with the image, and note low-confidence areas (handwriting, stamps, tables). OCR is never 100% accurate; say so in the report and keep the images as the source of truth.

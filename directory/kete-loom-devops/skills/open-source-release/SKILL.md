@@ -28,7 +28,7 @@ Work in a **fresh clone** (`git clone --mirror` for scanning and rewriting histo
 Scan the full history of every ref, not just the tip:
 
 - `gitleaks git -v --log-opts="--all" --report-path gitleaks-history.json .`
-- `gitleaks dir -v --report-path gitleaks-tree.json .` (working tree, including untracked files you plan to publish)
+- `gitleaks dir -v --report-path gitleaks-tree.json .` (working tree, including untracked files you plan to publish; run it in the normal clone, since a mirror clone has no working tree)
 - `trufflehog git file://<path-to-clone> --results=verified,unknown` (run from outside the repo; it tries keys against providers, so tell the user it makes network calls)
 
 Then search the codebase and history (`git log -p --all -S <term>` / `git grep`) for what scanners miss, including commit metadata (`git log --all --format='%an <%ae> %cn <%ce>' | sort -u` and commit messages), which can carry personal emails, ticket links and customer names:

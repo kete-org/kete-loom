@@ -4,7 +4,7 @@ description: Test-first development loop that writes a failing test, makes it pa
 license: MIT
 compatibility: Any Agent Skills host. Needs the project's test runner and git.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: testing
   kete-loom/risk: runs-commands
   kete-loom/requires: "git"

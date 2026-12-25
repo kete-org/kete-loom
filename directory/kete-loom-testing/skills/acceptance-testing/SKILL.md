@@ -86,7 +86,7 @@ End every session with this report, even a partial one:
 ## Acceptance test: <feature or phase>
 Source: <plan/ticket/spec used>   Commit: <sha>   UAT file: <path>
 Result: accepted | accepted with known issues | not accepted | incomplete
-Checks: <n> pass, <n> fail, <n> skipped, <n> blocked, <n> pending
+Checks: <n> pass, <n> fixed, <n> fail, <n> skipped, <n> blocked, <n> pending
 Cold start: pass | fail (<step>) | not run (<why>)
 Failures:
 - <ID> [blocker|major|minor]: <one line> -> <handed to debugging | fixed in <sha> | deferred>

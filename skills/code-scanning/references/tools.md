@@ -67,7 +67,7 @@ Only when the project already lists both `eslint` and `eslint-plugin-security` a
 - Full history: `gitleaks git --report-format sarif --report-path <file> --redact --exit-code 0 --no-banner <repo>`
 - Pull request range: add `--log-opts "<base>..HEAD"`.
 - `--redact` keeps secret values out of the SARIF; never remove it. A `.gitleaks.toml` in the repository is read automatically. Check it for allowlists that hide real paths.
-- Fallback without Gitleaks: `node ../security-review/scripts/scan-secrets.js --all` scans the current tracked files only, not history. Say so in the report.
+- Fallback without Gitleaks: `node <skill-dir>/../security-review/scripts/scan-secrets.js --all` (run from the repository root) scans the current tracked files only, not history. Say so in the report.
 
 ## OSV-Scanner 2.7.0 (dependencies, fallback only)
 

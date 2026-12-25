@@ -58,6 +58,6 @@ await browser.close();
 
 Notes:
 - `page.clock` exists in Playwright 1.45 and later; on older versions, override `Date` with an init script.
-- With Playwright Test, set `use: { video: { mode: 'on', size: { width: 1920, height: 1080 } }, viewport: { width: 1920, height: 1080 } }` in a separate `demo` project. Recent versions also accept `video.show.actions` (outline and title for each action) and `video.show.test`; these are debugging annotations, usually unwanted in a marketing demo, and missing in older versions.
+- With Playwright Test, set `use: { video: { mode: 'on', size: { width: 1920, height: 1080 } }, viewport: { width: 1920, height: 1080 } }` in a separate `demo` project. Recent versions also accept `video.show.actions` (`recordVideo.showActions` in the library): an animated pointer between action points, plus an optional highlight and title for each action, and `video.show.test` (a test status overlay). The titles and status overlay are debugging annotations, usually unwanted in a marketing demo, and all of these are missing in older versions. Do not turn `show.actions` on together with the injected cursor overlay, or the video shows two pointers.
 - Chromium gives the most consistent recordings; record in headless mode on the same machine type each time.
 - Record a fresh take for each language or theme instead of editing one video.

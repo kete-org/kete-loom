@@ -7,7 +7,7 @@ compatibility: "Any Agent Skills host. SQL runs in clickhouse-client or any Clic
 
 # ClickHouse patterns
 
-ClickHouse is fast when it reads few granules of few columns, and when it receives few, large inserts. Almost every problem is a sorting key, a partition key or an insert pattern that breaks one of those. Engine details and view recipes are in `references/engines-and-views.md`.
+ClickHouse is fast when it reads few granules of few columns, and when it receives few, large inserts. Almost every problem is a sorting key, a partition key or an insert pattern that breaks one of those. Read `references/engines-and-views.md` before choosing an engine, writing a rollup or materialised view, or deduplicating.
 
 ## 0. Before you start
 

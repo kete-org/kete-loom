@@ -4,7 +4,7 @@ description: Manim Community Edition (the manim Python package, not 3b1b manimgl
 license: MIT
 compatibility: Any Agent Skills host. Needs Python 3 with the manim package; MathTex and Tex also need a LaTeX distribution with dvisvgm.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "python3, manim"
@@ -85,7 +85,7 @@ class PythagorasProof(Scene):
 | `-qp` | 2560x1440, 60 fps |
 | `-qk` | 3840x2160, 60 fps |
 
-- `-p` opens the result; `-s` saves only the last frame as PNG (fast layout check); `-n 3,5` renders only a range of `play`/`wait` calls by index; `-a` renders all scenes in the file; `--format=png|gif|mp4|webm|mov` (`png` writes an image sequence); `-t` for a transparent background (`.mov`).
+- `-p` opens the result; `-s` saves only the last frame as PNG (fast layout check); `-n 3,5` renders only a range of `play`/`wait` calls by index; `-a` renders all scenes in the file; `--format=png|png-sequence|gif|mp4|webm|mov` (in current releases `png` saves only the last frame and `png-sequence` writes every frame; older releases wrote the sequence with `png`, so check `manim render --help`); `-t` for a transparent background (`.mov`).
 - Output goes to `media/videos/<file>/<resolution><fps>/SceneName.mp4`, for example `media/videos/proof/480p15/`.
 - Partial-movie caching makes re-renders fast; if output looks stale after changing something outside `construct` (a template, an asset), add `--disable_caching` or delete the `media/` folder.
 - Set defaults per project in `manim.cfg` (`[CLI]` section, for example `quality = low_quality`, `background_color = WHITE`).

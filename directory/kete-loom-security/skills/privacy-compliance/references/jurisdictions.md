@@ -16,6 +16,7 @@ Engineering summary only, not legal advice. Laws, regulations and regulator guid
 ## EU and UK GDPR
 
 - Lawful bases (Art. 6): consent, contract, legal obligation, vital interests, public task, legitimate interests. Special category data needs an extra condition (Art. 9).
+- UK only: the Data (Use and Access) Act 2025 added a seventh basis, recognised legitimate interests (UK GDPR Art. 6(1)(ea), limited to the conditions listed in Annex 1), in force since 5 February 2026. It does not exist in the EU GDPR, so record UK and EU bases separately when a purpose relies on it.
 - Consent must be freely given, specific, informed, unambiguous and as easy to withdraw as to give (Art. 4(11), Art. 7).
 - Children and online services (Art. 8): default age 16; member states may lower it to no less than 13. The UK uses 13.
 - Records of processing (Art. 30), processor contracts (Art. 28), DPIA for high-risk processing (Art. 35), DPO in certain cases (Art. 37).
@@ -25,6 +26,7 @@ Engineering summary only, not legal advice. Laws, regulations and regulator guid
 ## Ghana: Data Protection Act, 2012 (Act 843)
 
 - Regulator: Data Protection Commission (dataprotection.org.gh). Controllers register with the Commission, and registration is renewed periodically; confirm the current fee and renewal cycle there.
+- A draft Data Protection Bill, 2025 that would repeal Act 843 and replace the Commission with a Data Protection Authority went to consultation in October 2025. Check whether it has been enacted before relying on the section numbers below.
 - Security (s.28): appropriate, reasonable technical and organisational measures against loss, damage and unauthorised access.
 - Security compromise (s.31): where there are reasonable grounds to believe personal data was accessed or acquired by an unauthorised person, the Act provides for notifying the Commission and the data subject. Commentators disagree on how strong this duty is (some privacy maps say there is no explicit statutory requirement, only Commission guidance) and on its timing, so confirm with counsel and the DPC. Build for prompt notice anyway; do not hard-code a deadline.
 - Data subject access and correction: ss.32 to 35. Confirm the response deadline before building a due-date timer.

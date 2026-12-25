@@ -1,6 +1,6 @@
 ---
 name: "fuzz-testing"
-description: "Sets up coverage-guided fuzzing for parsers, decoders and native code: writing harnesses for libFuzzer, AFL++, cargo-fuzz, Go's built-in go test -fuzz and Python atheris, wiring the right sanitizer, seeding a corpus and dictionary, defeating coverage walls like checksums and magic bytes, then minimising and triaging crashes and wiring the fuzzer into CI or OSS-Fuzz. Use when hardening code that parses untrusted or attacker-controlled input, reproducing and shrinking a fuzzer-found crash, or adding continuous fuzzing to a build."
+description: "Sets up coverage-guided fuzzing for parsers, decoders and native code - writing harnesses for libFuzzer, AFL++, cargo-fuzz, Go's built-in go test -fuzz and Python atheris, wiring the right sanitizer, seeding a corpus and dictionary, defeating coverage walls like checksums and magic bytes, then minimising and triaging crashes and wiring the fuzzer into CI or OSS-Fuzz. Use when hardening code that parses untrusted or attacker-controlled input, reproducing and shrinking a fuzzer-found crash, or adding continuous fuzzing to a build."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs the toolchain for the target language (clang for libFuzzer, cargo-fuzz, Go 1.18+, or atheris) and a sanitizer-capable compiler."
 ---
@@ -21,7 +21,7 @@ Point a coverage-guided fuzzer at code that eats untrusted bytes and let it find
 | Go | native `go test -fuzz` (1.18+) | `func FuzzX(f *testing.F)` |
 | Python | atheris | `atheris.Fuzz()` with a `TestOneInput(data)` |
 
-Harness skeletons for each are in `references/harnesses.md`.
+Before writing the harness, read `references/harnesses.md` for your engine's skeleton and its build and run commands.
 
 ## 1. Write a thin harness
 
@@ -38,7 +38,7 @@ A crash is only useful if the bug surfaces. Build the target with:
 - **UBSan** — integer overflow, bad shifts, invalid casts. Combine with ASan.
 - **MSan** — uninitialised reads (C/C++; needs an instrumented libc, so harder).
 
-Rust and Go catch memory safety themselves; still fuzz for panics, and use ASan for `unsafe` blocks. For atheris, build native extensions with `atheris_libfuzzer` / sanitizer flags to see C-level bugs.
+Rust and Go catch memory safety themselves; still fuzz for panics, and use ASan for `unsafe` blocks. For atheris, build native extensions with clang and `-fsanitize=address,fuzzer-no-link`, and preload atheris' `asan_with_fuzzer.so`, to see C-level bugs.
 
 ## 3. Seed the corpus and dictionary
 
@@ -65,7 +65,7 @@ The fuzzer stalls when a branch needs an exact value it can't guess:
 
 ## 6. Keep it running
 
-- **CI**: run each fuzzer for a bounded time on every change (`go test -fuzz=Fuzz -fuzztime=60s`, `cargo fuzz run target -- -max_total_time=60`), seeded from the committed corpus, failing the build on any new crash. This is regression fuzzing, not discovery.
+- **CI**: run each fuzzer for a bounded time on every change (`go test -fuzz='^FuzzParse$' -fuzztime=60s ./pkg`, `cargo fuzz run target -- -max_total_time=60`; Go's `-fuzz` must match exactly one fuzz test in exactly one package, so run one command per fuzz test), seeded from the committed corpus, failing the build on any new crash. This is regression fuzzing, not discovery.
 - **OSS-Fuzz / continuous**: for open-source or long-running campaigns, run the fuzzer for hours or days on dedicated infrastructure and feed crashes back as regression tests.
 
 ## Stop and ask

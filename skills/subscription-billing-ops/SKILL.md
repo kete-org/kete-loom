@@ -4,7 +4,7 @@ description: Runs the day-to-day mechanics of recurring revenue in any billing s
 license: MIT
 compatibility: Any Agent Skills host. Provider-neutral; for Stripe-specific API calls also load stripe-integration. Examples use SQL and TypeScript-like pseudocode.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: business
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

@@ -57,7 +57,7 @@ ocrmypdf -l ben --force-ocr in.pdf out.pdf         # rasterise and OCR everythin
 
 - OCRmyPDF 17 added `--mode skip|redo|force`; the legacy flags still work.
 - `--clean` needs the `unpaper` program installed; it only cleans the image Tesseract sees, not the output page (that is `--clean-final`).
-- `--redo-ocr` cannot be combined with `--deskew`, `--rotate-pages` or `--clean`.
+- `--redo-ocr` cannot be combined with `--deskew`, `--clean-final` or `--remove-background`; OCRmyPDF exits with an error.
 - Tesseract language codes are ISO 639-2 style (`eng`, `fra`, `deu`, `ben`, `hin`, `ara`, `chi_sim`, `jpn`). Choose `script/` models (for example `script/Devanagari`) when the language is unknown but the script is.
 - Very low-resolution scans: upscale is no substitute for a rescan at 300 dpi; tell the user.
 

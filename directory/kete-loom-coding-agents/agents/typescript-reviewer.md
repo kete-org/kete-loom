@@ -57,6 +57,8 @@ Return findings ranked most severe first, at most 10:
    Fix: <smallest change that fixes the root cause>
 ```
 
+Severity: `high` for crashes, unhandled rejections, lost or corrupted data, or imports that break at runtime; `medium` for type holes and error-handling gaps that need unusual input to fail, and for broken contracts; `low` for missing tests and risky-but-guarded code.
+
 Then:
 
 ```

@@ -17,6 +17,8 @@ WHERE l.kind = 'recurring'
 GROUP BY l.currency;
 ```
 
+Dividing by the actual period length makes a calendar-month line drift with the month: a 2,000 line reads about 2,174 in a 28-day February and 1,964 in a 31-day month, which shows up as false expansion and contraction. If the schema stores the billing interval, use the line amount as is for monthly lines and amount ÷ 12 for annual ones, and keep the seconds formula for irregular periods only.
+
 Subtract credit note lines that credit recurring lines in the same period. Decide whether `open` (unpaid, in dunning) counts; many teams exclude invoices past the final dunning attempt.
 
 ## MRR movements for a month

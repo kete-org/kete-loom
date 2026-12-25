@@ -8,7 +8,7 @@
   "should_not_trigger": [
     "Run all the checks on my branch before I open a pull request",
     "Explain the difference between authentication and authorization",
-    "Speed up this slow database query",
+    "run gitleaks over our whole git history and semgrep across the entire monorepo, then merge it all into one sarif for CI",
     "Add a password strength meter to the signup form UI"
   ]
 }

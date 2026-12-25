@@ -1,8 +1,8 @@
 ---
 name: "typescript-testing"
-description: "Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. Use when writing or fixing unit and integration tests in a TS/JS codebase, mocking an import or the clock, raising coverage, or chasing a test that passes locally and fails in CI."
+description: "Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. Use when writing or fixing unit and integration tests in a TS/JS codebase, mocking an import or the clock, configuring Vitest or Jest coverage and thresholds, or chasing a test that passes locally and fails in CI."
 license: "MIT"
-compatibility: "Any Agent Skills host. Needs Node.js 18+ and the project's package manager and test runner."
+compatibility: "Any Agent Skills host. Needs the project's package manager and test runner, on a Node.js version that runner supports (Vitest 5 requires 22.12+, Jest 30 requires 18+)."
 ---
 
 # TypeScript testing
@@ -43,7 +43,7 @@ Mock only boundaries: network, clock, randomness, filesystem, third-party SDKs. 
 | Variable used inside a mock factory | `const m = vi.hoisted(() => vi.fn())` | name it with a `mock` prefix |
 | Spy on a method | `vi.spyOn(obj, "method")` | `jest.spyOn(obj, "method")` |
 | Typed mock | `vi.mocked(fn)` | `jest.mocked(fn)` |
-| Reset between tests | `vi.restoreAllMocks()` in `afterEach`, or `restoreMocks: true` in config | `restoreMocks: true` in config |
+| Reset between tests | `restoreMocks: true` in config or `vi.restoreAllMocks()` in `afterEach` (undoes `vi.spyOn` only); add `mockReset: true` or `vi.resetAllMocks()` to reset `vi.fn()` implementations | `restoreMocks: true` in config |
 
 - `vi.mock` and `jest.mock` are hoisted above imports, so a factory cannot reference normal top-level variables.
 - Jest with native ESM cannot use `jest.mock` on ESM imports; use `jest.unstable_mockModule` followed by a dynamic `await import()`, or run Jest through a CJS transform.

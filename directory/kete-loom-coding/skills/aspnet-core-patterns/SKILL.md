@@ -2,7 +2,7 @@
 name: "aspnet-core-patterns"
 description: "ASP.NET Core web API and app hosting decisions - choosing minimal APIs or controllers, ordering the middleware pipeline, picking singleton, scoped or transient lifetimes without captive dependencies, binding and validating settings with the options pattern, request validation, JWT or cookie authentication with policy-based authorization, RFC 7807 problem details for errors, and liveness and readiness health checks. Use when building or reviewing an ASP.NET Core service, wiring Program.cs, debugging a 401, 500 or middleware-order bug, or adding auth, validation or health endpoints to a .NET web app."
 license: "MIT"
-compatibility: "Any Agent Skills host. Needs the .NET SDK (dotnet CLI). Written for .NET 8 and later; .NET 10-only features are marked."
+compatibility: "Any Agent Skills host. Needs the .NET SDK (dotnet CLI). Written for .NET 8 and later; features that need .NET 10 or later are marked."
 ---
 
 # ASP.NET Core patterns
@@ -78,7 +78,7 @@ builder.Services.AddOptions<SmtpOptions>()
 ## 5. Validation
 
 - Controllers with `[ApiController]` return a 400 `ValidationProblemDetails` automatically when DataAnnotations fail.
-- Minimal APIs on .NET 10: `builder.Services.AddValidation();` validates DataAnnotations on query, header and body parameters and returns 400 problem details; opt out per endpoint with `.DisableValidation()`.
+- Minimal APIs on .NET 10 and later: `builder.Services.AddValidation();` validates DataAnnotations on query, header and body parameters and returns 400 problem details; opt out per endpoint with `.DisableValidation()`.
 - Minimal APIs before .NET 10: validate in an endpoint filter or with the FluentValidation library the project already uses, and return `TypedResults.ValidationProblem(errors)`.
 - Validate business rules (stock, ownership, state transitions) in the domain or handler, not only with attributes.
 
@@ -106,7 +106,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 ```
 
-- `UseExceptionHandler()` with no arguments throws at startup unless `AddProblemDetails()` or an `IExceptionHandler` is registered.
+- `UseExceptionHandler()` with no arguments throws at startup unless `AddProblemDetails()` is registered; registering only an `IExceptionHandler` is not enough.
 - Unhandled exceptions become `application/problem+json` 500s without stack traces outside Development.
 - Expected failures return `TypedResults.Problem(...)` / `ValidationProblem(...)` or `Problem()` in controllers with a stable `type` and `title`.
 - For custom mapping (domain exception to 409), implement `IExceptionHandler` and register with `AddExceptionHandler<T>()`.

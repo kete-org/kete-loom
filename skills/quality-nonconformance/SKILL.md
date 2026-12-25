@@ -4,7 +4,7 @@ description: Nonconformance report (NCR) and corrective and preventive action (C
 license: MIT
 compatibility: Any Agent Skills host. Works from the user's NCR, inspection, complaint and production records. Quotes clause numbers, not licensed standard text; the user needs their own copies of ISO 13485 and IATF 16949. Not regulatory or legal advice.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: compliance
   kete-loom/risk: read-only
   kete-loom/owner: "Kete-org"

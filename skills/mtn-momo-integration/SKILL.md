@@ -4,7 +4,7 @@ description: Builds and reviews direct integrations with the MTN Mobile Money (M
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to sandbox.momodeveloper.mtn.com or the production MoMo API. The sandbox setup script needs Node 18+. Examples are TypeScript; the rules apply to any backend language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/requires: "node"
@@ -60,6 +60,12 @@ Check each ground rule, then look for these common bugs:
 - Callback host that differs from the API user's `providerCallbackHost`, uses plain HTTP, or uses an IP address (`INVALID_CALLBACK_URL_HOST`).
 - Sandbox values (`EUR`, `sandbox`) left in production configuration, or production credentials used in the sandbox.
 - Amounts built with floats, or a price taken from the client.
+
+## Stop and ask the user
+
+- Which market the integration goes live in; target environment, currency and base URL depend on it.
+- Before writing Disbursement code (transfers, refunds): it pays out real money and needs a Disbursement subscription and whitelisted IPs.
+- Before switching any configuration from sandbox to production credentials.
 
 ## Before you finish
 

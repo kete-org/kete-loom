@@ -72,6 +72,7 @@ function lintManifests() {
     '.claude-plugin/plugin.json': (j) => j.version,
     '.claude-plugin/marketplace.json': (j) => j.plugins[0].version,
     '.codex-plugin/plugin.json': (j) => j.version,
+    '.cursor-plugin/plugin.json': (j) => j.version,
     '.agents/plugins/marketplace.json': (j) => j.plugins[0].version,
     'gemini-extension.json': (j) => j.version,
   };
@@ -87,6 +88,14 @@ function lintManifests() {
     } catch (e) {
       errors.push(`${file}: ${e.message}`);
     }
+  }
+  const cursorPath = path.join(REPO_ROOT, '.cursor-plugin/plugin.json');
+  if (fs.existsSync(cursorPath)) {
+    const cursor = JSON.parse(fs.readFileSync(cursorPath, 'utf8'));
+    // Cursor's schema rejects unknown fields (additionalProperties: false), which would stop the plugin loading.
+    const unknown = Object.keys(cursor).filter((k) => !CURSOR_FIELDS.has(k));
+    if (unknown.length) errors.push(`.cursor-plugin/plugin.json: fields Cursor's schema doesn't allow: ${unknown.join(', ')}`);
+    if (JSON.stringify(cursor.agents || []) !== JSON.stringify(pluginAgents())) errors.push('.cursor-plugin/plugin.json: "agents" is out of date. Run "npm run catalog".');
   }
   const pluginPath = path.join(REPO_ROOT, '.claude-plugin/plugin.json');
   if (fs.existsSync(pluginPath)) {
@@ -111,6 +120,8 @@ function lintManifests() {
   return errors;
 }
 
+// Top-level fields allowed by https://cursor.com/schemas/cursor-plugin/plugin.json.
+const CURSOR_FIELDS = new Set(['name', 'displayName', 'description', 'version', 'minClientVersions', 'author', 'publisher', 'homepage', 'repository', 'license', 'logo', 'keywords', 'category', 'tags', 'commands', 'agents', 'skills', 'rules', 'hooks', 'variables', 'mcpServers']);
 const pluginAgents = () => listAgents().map((a) => `./agents/${a.dir}/AGENT.md`);
 // The plugin turns on the developer profile's hooks (read-only checks that only block risky commands and
 // edits), resolved like the installer's `--profile developer` so `extends` and `categories` count too.

@@ -58,7 +58,6 @@ processors:
   memory_limiter:
     check_interval: 1s
     limit_percentage: 80
-  batch: {}
   tail_sampling:
     decision_wait: 10s
     policies:
@@ -73,15 +72,19 @@ processors:
         probabilistic: { sampling_percentage: 10 }
 exporters:
   debug: {}
-  otlp:
+  otlp_grpc:
     endpoint: tempo:4317
     tls: { insecure: true }   # only inside a private network
+    sending_queue:
+      batch: {}               # exporter-level batching; the batch processor is deprecated
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, tail_sampling, batch]
-      exporters: [otlp]
+      processors: [memory_limiter, tail_sampling]
+      exporters: [otlp_grpc]
 ```
 
 `tail_sampling` ships in the Collector contrib distribution, not core. With several Collector replicas, route by trace ID (the `loadbalancing` exporter) in a first tier so one instance sees the whole trace.
+
+The exporter was named `otlp` before Collector v0.144.0 (the old name still works as a deprecated alias), and the `batch` processor was deprecated in November 2026 in favour of `sending_queue.batch` on the exporter. On an older Collector that rejects either, use `otlp` and put a `batch` processor last in the pipeline.

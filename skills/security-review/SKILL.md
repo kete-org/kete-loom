@@ -4,7 +4,7 @@ description: Security review of a code change or module covering secrets, inject
 license: MIT
 compatibility: Any Agent Skills host. The secret scanner needs Node 18+ and git.
 metadata:
-  kete-loom/version: "0.1.4"
+  kete-loom/version: "0.2.0"
   kete-loom/category: security
   kete-loom/risk: read-only
   kete-loom/requires: "git, node"
@@ -25,9 +25,12 @@ Find real, exploitable problems in the code in front of you and explain how to f
 Run the scanner from the root of the repo being reviewed, pointing at this skill's folder (`<skill-dir>` is the folder holding this SKILL.md):
 
 ```
-node <skill-dir>/scripts/scan-secrets.js            # changed files vs. HEAD and staged work
+node <skill-dir>/scripts/scan-secrets.js            # uncommitted work: changed, staged and untracked files
+node <skill-dir>/scripts/scan-secrets.js <files>    # named files
 node <skill-dir>/scripts/scan-secrets.js --all      # every tracked file
 ```
+
+With no arguments it sees only uncommitted work. When the scope includes commits already on the branch, also pass it the files listed by `git diff --name-only <base>...HEAD`. It reads the current files only; a secret added and then removed in an earlier commit needs a history scan (the `code-scanning` skill, with Gitleaks).
 
 Treat any hit as **critical** until shown to be a test fixture or placeholder. If a real secret was committed, tell the user it must be **rotated**: removing it from the code is not enough, because it stays in git history.
 

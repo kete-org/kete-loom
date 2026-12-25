@@ -4,7 +4,7 @@ description: Builds and reviews Flutterwave v3 payment integrations across Afric
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to api.flutterwave.com. Examples are TypeScript (Node 18+); the rules apply to any backend language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"

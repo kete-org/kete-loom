@@ -1,6 +1,6 @@
 # JPA mapping examples
 
-Jakarta Persistence 3.x / Hibernate 6. Adjust imports to `javax.persistence` on Hibernate 5.
+Jakarta Persistence 3.x / Hibernate 6 and 7. Adjust imports to `javax.persistence` on Hibernate 5.
 
 ## Parent with owned children
 
@@ -77,6 +77,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 ```
 
 ## Paging a collection fetch without in-memory paging
+
+Needed before Hibernate 7.4; from 7.4 the limit is applied in SQL.
 
 ```java
 List<Long> ids = em.createQuery(

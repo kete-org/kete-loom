@@ -4,7 +4,7 @@
   "skills": [
     {
       "name": "acceptance-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "writes-files",
       "requires": [
@@ -60,7 +60,7 @@
     },
     {
       "name": "agent-security",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "security",
       "risk": "writes-files",
       "requires": [
@@ -80,10 +80,12 @@
     },
     {
       "name": "ai-prose-cleanup",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "docs",
       "risk": "read-only",
-      "requires": [],
+      "requires": [
+        "node"
+      ],
       "description": "Machine-sounding prose audit and rewrite that ranks tells by severity tier (leftover chatbot artifacts and unsourced attributions first, then overused vocabulary, stock openers and closers, stacked hedges and synonym cycling, then rhythm polish), offers a detect-only report, keeps every edit inside the scope the user asked for, and adjusts strictness by genre. Use when text reads as AI-generated, generic or padded and someone wants it flagged or de-slopped while keeping the author's meaning, facts and voice.",
       "path": "skills/ai-prose-cleanup"
     },
@@ -109,7 +111,7 @@
     },
     {
       "name": "api-design",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "coding",
       "risk": "writes-files",
       "requires": [],
@@ -145,7 +147,7 @@
     },
     {
       "name": "aspnet-core-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -219,7 +221,7 @@
     },
     {
       "name": "bgp-diagnostics",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "read-only",
       "requires": [],
@@ -228,7 +230,7 @@
     },
     {
       "name": "bioinformatics-workflows",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -263,7 +265,7 @@
     },
     {
       "name": "brand-strategy",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
@@ -332,7 +334,7 @@
     },
     {
       "name": "clickhouse-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -352,7 +354,7 @@
     },
     {
       "name": "code-scanning",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "security",
       "risk": "runs-commands",
       "requires": [
@@ -473,7 +475,7 @@
     },
     {
       "name": "cpp-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -518,11 +520,11 @@
     },
     {
       "name": "css-architecture",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "writes-files",
       "requires": [],
-      "description": "Organises stylesheets so they stay maintainable as a codebase grows, using design tokens in CSS custom properties, cascade layers to control specificity, grid and flexbox for layout, container queries for component-level responsiveness, one consistent naming or utility-first convention, and token-driven theming including dark mode. Use when setting up or refactoring a project's CSS, introducing a design system or theme, fighting specificity wars and !important, or deciding between BEM, CSS Modules and Tailwind.",
+      "description": "Organises stylesheets so they stay maintainable as a codebase grows, using design tokens in CSS custom properties, cascade layers to control specificity, grid and flexbox for layout, container queries for component-level responsiveness, one consistent naming or utility-first convention, and token-driven theming including dark mode. Use when setting up or refactoring a project's CSS, wiring already-chosen design tokens or a theme into stylesheets, fighting specificity wars and !important, or deciding between BEM, CSS Modules and Tailwind. Choosing the colours, fonts and spacing values themselves belongs to design-system.",
       "path": "skills/css-architecture"
     },
     {
@@ -576,7 +578,7 @@
     },
     {
       "name": "database-migrations",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [],
@@ -596,7 +598,7 @@
     },
     {
       "name": "dbt-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -670,10 +672,12 @@
     },
     {
       "name": "design-system",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "writes-files",
-      "requires": [],
+      "requires": [
+        "node"
+      ],
       "description": "Creates or extends a product's design system from its context (product category, users, platform, brand and frontend stack). It recommends a visual direction with the reason for each choice and explicit density, expressiveness and motion dials, then builds primitive, semantic and component tokens for colour, type, spacing, radius, elevation, breakpoints and motion in light and dark themes. The tokens are wired into the stack (CSS variables, Tailwind, shadcn/ui, MUI, React Native, Flutter, SwiftUI, Compose), every colour pair is checked with a bundled contrast script, and the result is recorded in a DESIGN.md with per-page overrides that later UI work reads first. Use when starting the UI of a new product or page, choosing colours, fonts and spacing for an app, setting up, extending or theming design tokens, adding dark mode to a token set, or when generated screens keep drifting apart and need one source of truth.",
       "path": "skills/design-system"
     },
@@ -699,7 +703,7 @@
     },
     {
       "name": "docker-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -710,7 +714,7 @@
     },
     {
       "name": "document-processing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -734,7 +738,7 @@
     },
     {
       "name": "e2e-testing-playwright",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -746,7 +750,7 @@
     },
     {
       "name": "ecommerce-analytics",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "runs-commands",
       "requires": [
@@ -768,7 +772,7 @@
     },
     {
       "name": "email-deliverability",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "network",
       "requires": [
@@ -853,7 +857,7 @@
     },
     {
       "name": "ffmpeg-media-processing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -907,7 +911,7 @@
     },
     {
       "name": "flutterwave-integration",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -916,7 +920,7 @@
     },
     {
       "name": "freight-carrier-management",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "network",
       "requires": [],
@@ -947,11 +951,11 @@
     },
     {
       "name": "fuzz-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [],
-      "description": "Sets up coverage-guided fuzzing for parsers, decoders and native code: writing harnesses for libFuzzer, AFL++, cargo-fuzz, Go's built-in go test -fuzz and Python atheris, wiring the right sanitizer, seeding a corpus and dictionary, defeating coverage walls like checksums and magic bytes, then minimising and triaging crashes and wiring the fuzzer into CI or OSS-Fuzz. Use when hardening code that parses untrusted or attacker-controlled input, reproducing and shrinking a fuzzer-found crash, or adding continuous fuzzing to a build.",
+      "description": "Sets up coverage-guided fuzzing for parsers, decoders and native code - writing harnesses for libFuzzer, AFL++, cargo-fuzz, Go's built-in go test -fuzz and Python atheris, wiring the right sanitizer, seeding a corpus and dictionary, defeating coverage walls like checksums and magic bytes, then minimising and triaging crashes and wiring the fuzzer into CI or OSS-Fuzz. Use when hardening code that parses untrusted or attacker-controlled input, reproducing and shrinking a fuzzer-found crash, or adding continuous fuzzing to a build.",
       "path": "skills/fuzz-testing"
     },
     {
@@ -989,7 +993,7 @@
     },
     {
       "name": "github-actions-ci",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -1034,7 +1038,7 @@
     },
     {
       "name": "google-workspace-integration",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -1061,7 +1065,7 @@
     },
     {
       "name": "harmonyos-arkts",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -1120,7 +1124,7 @@
     },
     {
       "name": "http-traffic-analysis",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "writes-files",
       "requires": [],
@@ -1129,7 +1133,7 @@
     },
     {
       "name": "hubtel-integration",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -1165,7 +1169,7 @@
     },
     {
       "name": "image-processing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [],
@@ -1230,7 +1234,7 @@
     },
     {
       "name": "ios-platform-features",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "coding",
       "risk": "writes-files",
       "requires": [
@@ -1296,7 +1300,7 @@
     },
     {
       "name": "jpa-hibernate",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -1365,7 +1369,7 @@
     },
     {
       "name": "kubernetes-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -1388,7 +1392,7 @@
     },
     {
       "name": "linear-integration",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -1397,7 +1401,7 @@
     },
     {
       "name": "linkedin-content",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
@@ -1415,7 +1419,7 @@
     },
     {
       "name": "live-database-queries",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "network",
       "requires": [
@@ -1428,7 +1432,7 @@
     },
     {
       "name": "llm-app-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "ai",
       "risk": "writes-files",
       "requires": [],
@@ -1455,7 +1459,7 @@
     },
     {
       "name": "manim-animations",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -1485,7 +1489,7 @@
     },
     {
       "name": "mcp-server-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "ai",
       "risk": "runs-commands",
       "requires": [
@@ -1497,11 +1501,11 @@
     },
     {
       "name": "meeting-transcript-analysis",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "business",
       "risk": "read-only",
       "requires": [],
-      "description": "Meeting transcript and call recording analysis that normalises speaker labels, then extracts decisions, action items with owners and due dates, open questions and risks, each tied to a timestamp and a short quote, and on request gives one participant evidence-backed feedback on how they communicated (share of talking time, interruptions, softened hard messages, questions asked). Use when someone has a transcript, captions file or call notes and wants the outcomes and follow-ups pulled out, or wants coaching on their own meeting behaviour.",
+      "description": "Meeting and call transcript analysis that normalises speaker labels, then extracts decisions, action items with owners and due dates, open questions and risks, each tied to a timestamp and a short quote, and on request gives one participant evidence-backed feedback on how they communicated (share of talking time, interruptions, softened hard messages, questions asked). Use when someone has a transcript, captions file or call notes and wants the outcomes and follow-ups pulled out, or wants coaching on their own meeting behaviour.",
       "path": "skills/meeting-transcript-analysis"
     },
     {
@@ -1567,7 +1571,7 @@
     },
     {
       "name": "mtn-momo-integration",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "integrations",
       "risk": "network",
       "requires": [
@@ -1611,7 +1615,7 @@
     },
     {
       "name": "network-design",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "read-only",
       "requires": [],
@@ -1643,7 +1647,7 @@
     },
     {
       "name": "node-backend-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "writes-files",
       "requires": [
@@ -1654,7 +1658,7 @@
     },
     {
       "name": "nuxt-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [],
@@ -1663,7 +1667,7 @@
     },
     {
       "name": "observability",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "writes-files",
       "requires": [],
@@ -1685,7 +1689,7 @@
     },
     {
       "name": "open-source-release",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -1709,7 +1713,7 @@
     },
     {
       "name": "patent-research",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "compliance",
       "risk": "network",
       "requires": [],
@@ -1718,7 +1722,7 @@
     },
     {
       "name": "paystack-integration",
-      "version": "0.1.1",
+      "version": "0.2.1",
       "category": "integrations",
       "risk": "network",
       "requires": [],
@@ -1768,7 +1772,7 @@
     },
     {
       "name": "php-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -1792,7 +1796,7 @@
     },
     {
       "name": "pii-redaction",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "compliance",
       "risk": "writes-files",
       "requires": [],
@@ -1821,7 +1825,7 @@
     },
     {
       "name": "prisma-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [
@@ -1833,7 +1837,7 @@
     },
     {
       "name": "privacy-compliance",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "compliance",
       "risk": "writes-files",
       "requires": [],
@@ -1909,7 +1913,7 @@
     },
     {
       "name": "python-app-distribution",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -1931,7 +1935,7 @@
     },
     {
       "name": "python-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -1953,7 +1957,7 @@
     },
     {
       "name": "quality-nonconformance",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "compliance",
       "risk": "read-only",
       "requires": [],
@@ -1962,7 +1966,7 @@
     },
     {
       "name": "quarkus-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2028,7 +2032,7 @@
     },
     {
       "name": "react-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -2125,7 +2129,7 @@
     },
     {
       "name": "returns-reverse-logistics",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
@@ -2145,7 +2149,7 @@
     },
     {
       "name": "ruby-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2157,7 +2161,7 @@
     },
     {
       "name": "ruby-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -2200,7 +2204,7 @@
     },
     {
       "name": "scientific-simulation",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "data",
       "risk": "runs-commands",
       "requires": [],
@@ -2218,7 +2222,7 @@
     },
     {
       "name": "security-review",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "category": "security",
       "risk": "read-only",
       "requires": [
@@ -2230,7 +2234,7 @@
     },
     {
       "name": "seo-audit",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "business",
       "risk": "network",
       "requires": [
@@ -2253,11 +2257,11 @@
     },
     {
       "name": "skill-authoring",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "meta",
       "risk": "writes-files",
       "requires": [],
-      "description": "Creates or improves an Agent Skill (a SKILL.md folder) so it loads reliably and works unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and Kete Code, including portable frontmatter, a tight trigger description, short instructions, helper scripts and trigger evals. Use when the user wants to write a new skill, turn a repeated workflow into a skill, or fix a skill that triggers at the wrong time.",
+      "description": "Creates or improves an Agent Skill (a SKILL.md folder) so it loads reliably and works unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro, including portable frontmatter, a tight trigger description, short instructions, helper scripts and trigger evals. Use when the user wants to write a new skill, turn a repeated workflow into a skill, or fix a skill that triggers at the wrong time.",
       "path": "skills/skill-authoring"
     },
     {
@@ -2282,7 +2286,7 @@
     },
     {
       "name": "slide-decks",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "docs",
       "risk": "runs-commands",
       "requires": [],
@@ -2344,7 +2348,7 @@
     },
     {
       "name": "spring-boot-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2355,7 +2359,7 @@
     },
     {
       "name": "stripe-integration",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "integrations",
       "risk": "network",
       "requires": [
@@ -2377,7 +2381,7 @@
     },
     {
       "name": "subscription-billing-ops",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
@@ -2386,16 +2390,16 @@
     },
     {
       "name": "svelte-patterns",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [],
-      "description": "Svelte 5 runes and SvelteKit 2 guidance for $state, $derived, $effect and $props reactivity, snippets instead of slots, universal versus server load functions, form actions with use:enhance and fail(), $lib/server and $env/static/private for server-only code, and SSR traps such as shared module state leaking between users. Use when writing or migrating Svelte components to runes, adding SvelteKit routes, loads or actions, or debugging an effect loop or a value that differs between server and browser.",
+      "description": "Svelte 5 runes and SvelteKit 2 and 3 guidance for $state, $derived, $effect and $props reactivity, snippets instead of slots, universal versus server load functions, form actions with use:enhance and fail(), $lib/server and $env/static/private for server-only code, the SvelteKit 3 renames (#lib, $app/env, vite.config.js), and SSR traps such as shared module state leaking between users. Use when writing or migrating Svelte components to runes, adding SvelteKit routes, loads or actions, upgrading a SvelteKit 2 app to SvelteKit 3, or debugging an effect loop or a value that differs between server and browser.",
       "path": "skills/svelte-patterns"
     },
     {
       "name": "swift-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "writes-files",
       "requires": [
@@ -2439,7 +2443,7 @@
     },
     {
       "name": "tdd-workflow",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -2450,7 +2454,7 @@
     },
     {
       "name": "technical-writing",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "docs",
       "risk": "runs-commands",
       "requires": [],
@@ -2459,7 +2463,7 @@
     },
     {
       "name": "terraform-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "devops",
       "risk": "runs-commands",
       "requires": [
@@ -2470,13 +2474,13 @@
     },
     {
       "name": "test-case-design",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
-      "risk": "read-only",
+      "risk": "runs-commands",
       "requires": [
         "pict"
       ],
-      "description": "Chooses test inputs on purpose rather than by habit: equivalence partitions and boundary values, pairwise and N-wise combinatorial suites generated from a PICT model with constraints and weights, and property-based tests (Hypothesis, fast-check, proptest, jqwik) picked from a strength-ordered catalogue of roundtrip, oracle, idempotence and invariant properties while rejecting tautological and vacuous ones. Use when deciding which inputs a test suite should cover, taming a combinatorial explosion of parameters, or replacing a pile of hand-picked example tests with properties.",
+      "description": "Chooses test inputs on purpose rather than by habit - equivalence partitions and boundary values, pairwise and N-wise combinatorial suites generated from a PICT model with constraints and weights, and property-based tests (Hypothesis, fast-check, proptest, jqwik) picked from a strength-ordered catalogue of roundtrip, oracle, idempotence and invariant properties while rejecting tautological and vacuous ones. Use when deciding which inputs a test suite should cover, taming a combinatorial explosion of parameters, or replacing a pile of hand-picked example tests with properties.",
       "path": "skills/test-case-design"
     },
     {
@@ -2528,7 +2532,7 @@
     },
     {
       "name": "typescript-patterns",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "writes-files",
       "requires": [
@@ -2539,18 +2543,18 @@
     },
     {
       "name": "typescript-testing",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
         "node"
       ],
-      "description": "Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. Use when writing or fixing unit and integration tests in a TS/JS codebase, mocking an import or the clock, raising coverage, or chasing a test that passes locally and fails in CI.",
+      "description": "Vitest and Jest test suites for TypeScript and JavaScript projects, picking whichever runner the repo already uses, with module mocks, spies, fake timers, async assertions, fixtures, coverage thresholds and a procedure for diagnosing flaky tests. Use when writing or fixing unit and integration tests in a TS/JS codebase, mocking an import or the clock, configuring Vitest or Jest coverage and thresholds, or chasing a test that passes locally and fails in CI.",
       "path": "skills/typescript-testing"
     },
     {
       "name": "ui-demo-recording",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2617,13 +2621,13 @@
     },
     {
       "name": "variant-analysis",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "security",
       "risk": "runs-commands",
       "requires": [
         "semgrep"
       ],
-      "description": "Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. Also covers running Semgrep and CodeQL scans and triaging their SARIF output. Use when a vulnerability or defect has been fixed and you need to catch the same mistake elsewhere, or to turn a one-off finding into a lasting lint rule.",
+      "description": "Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. Also covers running a Semgrep or CodeQL ruleset to look for more cases of that bug class and triaging the SARIF output. Use when a vulnerability or defect has been fixed and you need to catch the same mistake elsewhere, or to turn a one-off finding into a lasting lint rule.",
       "path": "skills/variant-analysis"
     },
     {
@@ -2637,7 +2641,7 @@
     },
     {
       "name": "verification-loop",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "testing",
       "risk": "runs-commands",
       "requires": [
@@ -2702,7 +2706,7 @@
     },
     {
       "name": "web-pentest",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "security",
       "risk": "network",
       "requires": [
@@ -2745,7 +2749,7 @@
   "agents": [
     {
       "name": "accessibility-reviewer",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3053,7 +3057,7 @@
     },
     {
       "name": "flutter-reviewer",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3104,7 +3108,7 @@
     },
     {
       "name": "go-build-resolver",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3234,7 +3238,7 @@
     },
     {
       "name": "kotlin-build-resolver",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [],
@@ -3357,7 +3361,7 @@
     },
     {
       "name": "perl-build-resolver",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3391,7 +3395,7 @@
     },
     {
       "name": "php-build-resolver",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3556,7 +3560,7 @@
     },
     {
       "name": "ruby-build-resolver",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3655,7 +3659,7 @@
     },
     {
       "name": "silent-failure-hunter",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3755,7 +3759,7 @@
     },
     {
       "name": "typescript-build-resolver",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -3772,7 +3776,7 @@
     },
     {
       "name": "typescript-reviewer",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -5492,6 +5496,17 @@
       "description": "GrowthBook Cloud's remote MCP server: feature flags and experiments, signed in with GrowthBook OAuth. Pick \"Read only\" on the sign-in page to rule out changes.",
       "homepage": "https://docs.growthbook.io/integrations/mcp",
       "path": "mcp/growthbook.json"
+    },
+    {
+      "name": "higgsfield",
+      "version": "0.1.0",
+      "category": "ai",
+      "risk": "network",
+      "transport": "http",
+      "auth": "oauth",
+      "description": "Higgsfield's remote MCP server: generate AI images and videos from the agent, signed in with Higgsfield OAuth. Each generation spends your Higgsfield credits.",
+      "homepage": "https://higgsfield.ai",
+      "path": "mcp/higgsfield.json"
     },
     {
       "name": "honeycomb",

@@ -4,7 +4,7 @@ description: Repair subagent that gets a broken Ruby environment loading again b
 license: MIT
 compatibility: Any host with subagents. Needs ruby, bundler and git; native extension fixes may need a C compiler and system libraries, and resolving gems needs network access to the gem source.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/tools: "read, search, shell, edit"
@@ -35,7 +35,7 @@ Fix the **first** error; later ones often follow from it. Then re-run.
 | `Your bundle only supports platforms ["arm64-darwin"]` / gem missing on Linux CI | lockfile lacks the CI platform | `bundle lock --add-platform x86_64-linux` (or the platform shown) |
 | `You must use Bundler N or greater with this lockfile` | old Bundler | `gem install bundler -v <BUNDLED WITH>` |
 | `ERROR: Failed to build gem native extension` | missing compiler or system library | read `mkmf.log` / `gem_make.out` path from the output; install the dev package or point the build at it (below) |
-| `cannot load such file -- csv` (or `base64`, `bigdecimal`, `drb`, `mutex_m`, `observer`, `nkf`, `getoptlong`, `syslog`) under Bundler on Ruby 3.4+ | default gem became a bundled gem, which Bundler only loads if declared | add it to the `Gemfile` |
+| `cannot load such file -- csv` (or `base64`, `bigdecimal`, `drb`, `mutex_m`, `observer`, `nkf`, `getoptlong`, `syslog`) under Bundler on Ruby 3.4+, or `-- ostruct` (or `logger`, `benchmark`, `pstore`, `fiddle`, `irb`, `reline`, `readline`, `rdoc`) on Ruby 4.0+ | default gem became a bundled gem, which Bundler only loads if declared | add it to the `Gemfile` |
 | `cannot load such file -- x` for project code | wrong `require` path or missing `$LOAD_PATH` entry | use `require_relative`, or add `lib` via the gemspec `require_paths` / `-Ilib`; don't add `$LOAD_PATH` hacks in app code |
 | `uninitialized constant X` at boot (Rails/Zeitwerk) | file name does not match constant | rename the file or class to match; check with `bin/rails zeitwerk:check` |
 | `incompatible library version` / `symbol not found` loading a `.so`/`.bundle` | extension built for another Ruby or library | `bundle pristine <gem>` (or `gem pristine <gem>` outside Bundler) to rebuild it against the current Ruby |
@@ -62,7 +62,7 @@ Fix the **first** error; later ones often follow from it. Then re-run.
 
 ## 4. Stop and ask the user
 
-- The fix needs a Ruby upgrade or downgrade, a major gem upgrade, a new gem other than a 3.4 bundled-gem declaration, or removing a gem.
+- The fix needs a Ruby upgrade or downgrade, a major gem upgrade, a new gem other than a bundled-gem declaration from the table above, or removing a gem.
 - System packages must be installed, or credentials are needed for a private gem source (for example `BUNDLE_GEMS__EXAMPLE__COM` for `gems.example.com`).
 - The conflict can only be solved by dropping a constraint someone added deliberately (look for a comment or `git log -p Gemfile`).
 - After three focused attempts the command still fails.

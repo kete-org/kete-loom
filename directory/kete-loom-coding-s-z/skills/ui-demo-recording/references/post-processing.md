@@ -25,8 +25,10 @@ ffmpeg -i demo.mp4 -filter_complex "[0:v]trim=start=0:end=10,setpts=PTS-STARTPTS
 ## Fade in and out
 
 ```bash
-ffmpeg -i demo.mp4 -vf "fade=t=in:st=0:d=0.4,fade=t=out:st=40.4:d=0.6" -c:v libx264 -crf 18 -pix_fmt yuv420p demo_fade.mp4
+ffmpeg -i demo.mp4 -vf "fade=t=in:st=0:d=0.4,fade=t=out:st=39.8:d=0.6" -c:v libx264 -crf 18 -pix_fmt yuv420p demo_fade.mp4
 ```
+
+The fade-out `st` is the clip length minus the fade length (40.4 - 0.6 here); a start at or past the end fades nothing.
 
 ## Captions
 

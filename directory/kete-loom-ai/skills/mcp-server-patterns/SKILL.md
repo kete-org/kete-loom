@@ -2,7 +2,7 @@
 name: "mcp-server-patterns"
 description: "Model Context Protocol server construction, from naming tools and writing their JSON Schema inputs to returning isError results, structured output, tool annotations, OAuth-protected Streamable HTTP or local stdio transports, and testing with the MCP Inspector. Use when creating an MCP server, exposing an API or database to agents as MCP tools, or debugging why a client can't connect to, list or call a server's tools."
 license: "MIT"
-compatibility: "Any Agent Skills host. Testing uses the MCP Inspector via npx (its README lists Node 22.19 or later). Rules are SDK-agnostic; use the official SDK for your language."
+compatibility: "Any Agent Skills host. Testing uses the MCP Inspector via npx (its README lists Node 22.23.4+ on the 22 line, 24.22.1+ on the 24 line, or 26.12.1 and later). Rules are SDK-agnostic; use the official SDK for your language."
 ---
 
 # MCP server patterns

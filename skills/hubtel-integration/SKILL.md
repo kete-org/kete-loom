@@ -4,7 +4,7 @@ description: Guides Ghana-focused Hubtel merchant integrations end to end, from 
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to Hubtel's API hosts from a whitelisted server IP. Examples are TypeScript (Node 18+); the rules apply to any backend language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"

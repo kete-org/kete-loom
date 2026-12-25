@@ -1,8 +1,8 @@
 ---
 name: "svelte-patterns"
-description: "Svelte 5 runes and SvelteKit 2 guidance for $state, $derived, $effect and $props reactivity, snippets instead of slots, universal versus server load functions, form actions with use:enhance and fail(), $lib/server and $env/static/private for server-only code, and SSR traps such as shared module state leaking between users. Use when writing or migrating Svelte components to runes, adding SvelteKit routes, loads or actions, or debugging an effect loop or a value that differs between server and browser."
+description: "Svelte 5 runes and SvelteKit 2 and 3 guidance for $state, $derived, $effect and $props reactivity, snippets instead of slots, universal versus server load functions, form actions with use:enhance and fail(), $lib/server and $env/static/private for server-only code, the SvelteKit 3 renames (#lib, $app/env, vite.config.js), and SSR traps such as shared module state leaking between users. Use when writing or migrating Svelte components to runes, adding SvelteKit routes, loads or actions, upgrading a SvelteKit 2 app to SvelteKit 3, or debugging an effect loop or a value that differs between server and browser."
 license: "MIT"
-compatibility: "Any Agent Skills host. Targets Svelte 5 and SvelteKit 2; Svelte 4 syntax is mentioned only for migration. Needs the project's package manager to run svelte-check and tests."
+compatibility: "Any Agent Skills host. Targets Svelte 5 and SvelteKit 2 or 3; Svelte 4 syntax is mentioned only for migration. Needs the project's package manager to run svelte-check and tests."
 ---
 
 # Svelte 5 and SvelteKit patterns
@@ -11,8 +11,8 @@ Write runes-based Svelte components and SvelteKit routes that load data on the r
 
 ## 0. Orient first
 
-1. Read `package.json` for `svelte` and `@sveltejs/kit` versions and the adapter. Svelte 4 projects (`export let`, `$:`, `on:click`, `<slot>`) need different syntax; do not mix styles inside one component.
-2. To migrate, run `npx sv migrate svelte-5` (and `npx sv migrate app-state` for `$app/stores`), then review the diff.
+1. Read `package.json` for `svelte` and `@sveltejs/kit` versions and the adapter. Svelte 4 projects (`export let`, `$:`, `on:click`, `<slot>`) need different syntax; do not mix styles inside one component. Sections 1 to 7 use SvelteKit 2 names; if `@sveltejs/kit` is 3.x, apply the renames in section 8.
+2. To migrate, run `npx sv migrate svelte-5` (and `npx sv migrate app-state` for `$app/stores`), then review the diff. For SvelteKit 2 to 3, update to the latest 2.x first and clear its deprecation warnings, then run `npx sv migrate sveltekit-3`.
 3. Run `npx svelte-check` before and after your change; it type-checks `.svelte` files and catches rune misuse.
 
 ## 1. Runes
@@ -100,15 +100,31 @@ export const actions = {
 - Unit-test logic in `.svelte.ts` and server modules with Vitest. Test components with `@testing-library/svelte` (`render`, `screen`, user-event) and assert on visible output.
 - Test actions and loads by calling the exported functions with a minimal event object, or end to end with Playwright against `vite preview`.
 
+## 8. SvelteKit 3 differences
+
+SvelteKit 3 needs Node 22.17+, Svelte 5.57.1+, Vite 8.0.12+ and TypeScript 6. In a SvelteKit 3 project:
+
+- Configuration lives in the `sveltekit(...)` plugin in `vite.config.js`; `svelte.config.js` is no longer supported.
+- `$lib` is replaced by `#lib`, declared under `imports` in `package.json`, and imports need the file extension (`#lib/server/db.js`).
+- `$app/environment` is renamed `$app/env` (`browser`, `dev`, `building`).
+- The `$env/*` modules are deprecated in favour of `$app/env/private` and `$app/env/public`.
+- `$app/stores` is removed; only `$app/state` works.
+- `invalidateAll()` is deprecated in favour of `refreshAll()`.
+- `redirect()` to an external URL needs the `external` option, and the second argument of `error()` must be a string (extra properties go in a third).
+- Any `server` directory outside `src/routes` and `static`, and any filename with a `server` segment, is server-only, not only `src/lib/server`.
+- A form using `use:enhance` now receives the HTTP status passed to `fail(...)` instead of 200.
+
+Read the official "Migrating to SvelteKit v3" guide before changing anything it does not list here.
+
 ## Stop and ask the user
 
-- Migrating a large Svelte 4 codebase to runes in one go.
+- Migrating a large Svelte 4 codebase to runes, or a SvelteKit 2 app to SvelteKit 3, in one go.
 - Changing the adapter, or the `ssr`/`prerender` setting of a production route.
 - A secret is in a public env var or a client-reachable module.
 
 ## Never
 
-- Never import from `$lib/server` or `$env/*/private` in a `+page.ts`, `+layout.ts` or component.
+- Never import a server-only module (`$lib/server`, `$env/*/private`, or in SvelteKit 3 `$app/env/private`) in a `+page.ts`, `+layout.ts` or component.
 - Never derive state with `$effect`; use `$derived`.
 - Never keep per-user data in module-level state.
 

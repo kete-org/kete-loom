@@ -2,9 +2,9 @@
 name: dbt-patterns
 description: dbt project conventions for analytics engineering, laying models out in staging, intermediate and marts layers, declaring sources with freshness, using ref and source instead of hard-coded tables, adding data tests, unit tests and enforced model contracts, choosing an incremental strategy, building snapshots for slowly changing history, documenting columns, and running slim CI on only the modified nodes. Use when creating or restructuring a dbt project, writing or refactoring a dbt model, an incremental model gives duplicates, adding dbt tests or snapshots, or setting up dbt CI with state:modified and defer.
 license: MIT
-compatibility: Any Agent Skills host. Needs dbt Core or the dbt Fusion/Cloud CLI with the project's adapter installed. Examples assume dbt 1.8 or later.
+compatibility: Any Agent Skills host. Needs the dbt CLI (dbt v2, or dbt Core v1) with the project's adapter. Examples use dbt 1.10 key placements; older placements are noted.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/requires: "dbt"
@@ -17,7 +17,7 @@ Keep a dbt project where every model has one clear job and grain, every table is
 
 ## Before you start
 
-1. Run `dbt --version` and read `dbt_project.yml`, `packages.yml` and `profiles.yml` location (never print credentials). Note the adapter (Snowflake, BigQuery, Databricks, Postgres, Redshift, DuckDB...), because incremental strategies differ by adapter.
+1. Run `dbt --version` and read `dbt_project.yml`, `packages.yml` and `profiles.yml` location (never print credentials). Note the adapter (Snowflake, BigQuery, Databricks, Postgres, Redshift, DuckDB...), because incremental strategies differ by adapter. Note the major version too: dbt v2 (the Rust engine, GA September 2026) catches missing macros, tests and variables at `dbt parse`, and errors on deprecated flags such as `--models` that v1.10 only warns about.
 2. Run `dbt deps` then `dbt parse` (or `dbt compile`) to confirm the project builds before you change anything. If it already fails, **stop and tell the user**.
 3. Find existing conventions (folder names, prefixes, style guide, `sqlfluff` config) and follow them over this skill.
 
@@ -38,7 +38,7 @@ Rules:
 
 ## Sources
 
-Declare every raw table in `models/staging/<source>/_<source>__sources.yml` with `loaded_at_field` and `freshness` (`warn_after`, `error_after`), then run `dbt source freshness` in production jobs. Examples are in `references/yaml-examples.md`.
+Declare every raw table in `models/staging/<source>/_<source>__sources.yml` with `loaded_at_field` and `freshness` (`warn_after`, `error_after`), then run `dbt source freshness` in production jobs (dbt v2 adds `dbt freshness`, which checks sources and models in one run). Examples are in `references/yaml-examples.md`.
 
 ## Tests and contracts
 
@@ -70,7 +70,7 @@ Use snapshots to keep history of a mutable source (type 2 slowly changing dimens
 
 - Every mart and its columns get `description:` in YAML; reuse text with `{% docs %}` blocks for shared columns.
 - `dbt docs generate` builds the site and lineage graph; check it renders.
-- Add `meta: {owner: ...}` if the project tracks owners.
+- Add `config: {meta: {owner: ...}}` if the project tracks owners (top-level `meta` is deprecated since dbt 1.10).
 
 ## Slim CI
 

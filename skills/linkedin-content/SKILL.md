@@ -4,7 +4,7 @@ description: Writes and improves a person's or company's LinkedIn presence in th
 license: MIT
 compatibility: Any Agent Skills host. The bundled scripts need Node 18+ and no packages. Works from pasted text and exported analytics; programmatic publishing and analytics go through the social-media-publishing skill and need the user's own LinkedIn developer app.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: business
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

@@ -4,7 +4,7 @@ description: Writes and runs C++ unit tests with GoogleTest or Catch2 - test fix
 license: MIT
 compatibility: Any Agent Skills host. Needs CMake with CTest and a C++ compiler; GoogleTest or Catch2 is fetched or found by CMake.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: testing
   kete-loom/risk: runs-commands
   kete-loom/requires: "cmake, ctest"
@@ -50,6 +50,8 @@ target_link_libraries(core_tests PRIVATE core Catch2::Catch2WithMain)
 include(Catch)
 catch_discover_tests(core_tests)
 ```
+
+When Catch2 comes from FetchContent rather than `find_package`, add `list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)` before `include(Catch)`, or the include fails.
 
 `enable_testing()` must be in the top-level `CMakeLists.txt` (or `include(CTest)`), or `ctest` finds nothing. Link tests against the library target under test; do not recompile its sources into the test binary.
 

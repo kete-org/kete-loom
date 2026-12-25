@@ -45,8 +45,8 @@ import { db } from './db.js';
 
 const app = createApp();
 const server = app.listen(config.port, () => logger.info({ port: config.port }, 'listening'));
-server.headersTimeout = 65_000;
 server.requestTimeout = 30_000;
+server.headersTimeout = 10_000; // must not exceed requestTimeout
 
 let shuttingDown = false;
 export const isReady = () => !shuttingDown; // the readiness route reads this

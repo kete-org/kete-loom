@@ -1,6 +1,6 @@
 ---
 name: "variant-analysis"
-description: "Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. Also covers running Semgrep and CodeQL scans and triaging their SARIF output. Use when a vulnerability or defect has been fixed and you need to catch the same mistake elsewhere, or to turn a one-off finding into a lasting lint rule."
+description: "Finds the siblings of a bug you already have by pinning its root cause, writing a Semgrep, CodeQL or grep pattern that matches only the known instance, then loosening that pattern one element at a time until false positives pass half, triaging every hit, and committing the surviving rule to CI so the mistake cannot recur. Also covers running a Semgrep or CodeQL ruleset to look for more cases of that bug class and triaging the SARIF output. Use when a vulnerability or defect has been fixed and you need to catch the same mistake elsewhere, or to turn a one-off finding into a lasting lint rule."
 license: "MIT"
 compatibility: "Any Agent Skills host. Needs semgrep and/or the CodeQL CLI for pattern scanning; grep works as a fallback."
 ---
@@ -9,7 +9,7 @@ compatibility: "Any Agent Skills host. Needs semgrep and/or the CodeQL CLI for p
 
 One bug is rarely alone. The same mistake, copied or re-made, usually hides elsewhere in the codebase. Variant analysis turns a single fixed bug into a query that finds its relatives — and then into a CI rule so it never comes back.
 
-Start from a **known, understood instance** (a fix you just made, a reported vulnerability, a crash you root-caused). This skill is not a general audit; for that use `security-review` or `threat-modeling`.
+Start from a **known, understood instance** (a fix you just made, a reported vulnerability, a crash you root-caused). This skill is not a general audit; for that use `security-review` or `threat-modeling`. For a scanner sweep of a whole repository with no known bug to start from, use `code-scanning`.
 
 ## 1. Extract the root cause
 

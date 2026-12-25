@@ -4,7 +4,7 @@ description: Business health review of an online shop from its order, line-item 
 license: MIT
 compatibility: Any Agent Skills host that can run Python with pandas or the DuckDB CLI on exported CSV files.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: business
   kete-loom/risk: runs-commands
   kete-loom/requires: "python3"

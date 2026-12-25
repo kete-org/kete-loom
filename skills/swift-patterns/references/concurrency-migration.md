@@ -8,7 +8,7 @@ Move one target at a time, leaf modules first. Each step should build cleanly be
    - SwiftPM: `swift build -Xswiftc -strict-concurrency=complete 2>&1 | grep -c "warning:"`
    - Xcode: set `SWIFT_STRICT_CONCURRENCY = complete` for the target, build, read the Issue navigator.
 2. **Turn it on per target in Swift 5 mode** so diagnostics are warnings, not errors:
-   - SwiftPM: `swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]` (on 5.9 toolchains use `.enableExperimentalFeature("StrictConcurrency")`).
+   - SwiftPM: `swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]` (with Swift 6.0 or later tools; on 5.9 and 5.10 toolchains use `.enableExperimentalFeature("StrictConcurrency")`).
    - Xcode: `SWIFT_STRICT_CONCURRENCY = complete`.
 3. **Fix in this order**, because each step removes many downstream warnings:
    1. Isolate UI code: add `@MainActor` to view controllers, view models and delegates that touch UIKit/AppKit.

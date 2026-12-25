@@ -61,4 +61,4 @@ await waitFor(() => expect(sent).toEqual({ title: 'Buy milk' }));
 
 ## Absolute vs relative URLs
 
-jsdom resolves relative `fetch('/api/...')` against its `location` (default `http://localhost/` in Vitest and Jest). If the app uses an `API_URL` env variable, write handlers with the same base, or use a wildcard (`*/api/users/:id`).
+jsdom resolves relative `fetch('/api/...')` against its `location` (default `http://localhost:3000` in Vitest, `http://localhost/` in Jest). If the app uses an `API_URL` env variable, write handlers with the same base, or use a wildcard (`*/api/users/:id`).

@@ -38,7 +38,7 @@ For each changed widget or `State`, read the whole class, its parent that constr
    - `dart:io` (`Platform.isIOS`, `File`) in code that also builds for web; use `kIsWeb` / `defaultTargetPlatform`.
    - New plugins without iOS/Android setup: missing `Info.plist` usage strings, Android manifest permissions, raised `minSdkVersion` or iOS deployment target not reflected in native files.
    - `MethodChannel` calls without handling `PlatformException` / `MissingPluginException`; channel names that don't match the native side.
-   - Hard-coded paddings that ignore safe areas; `WillPopScope` replaced or misused so Android back loses data.
+   - Hard-coded paddings that ignore safe areas; new `WillPopScope` (deprecated after Flutter 3.12; Android predictive back does not work with it) where `PopScope` fits, or a `WillPopScope` swapped for `PopScope` without moving its confirm logic into `onPopInvokedWithResult`, so Android back loses data.
 5. **Correctness**: wrong state transitions, mutated state objects re-emitted unchanged, missing loading or error states, broken route parameters.
 
 Skip style and naming unless it causes one of the above.

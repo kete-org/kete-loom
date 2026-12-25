@@ -29,6 +29,8 @@ Customers often impose their own 8D form and response times (for example contain
 | Complaints, warranty | 8.2.2 complaint handling | 10.2.5 warranty, 10.2.6 customer complaints and field failure testing |
 | Analysis of data | 8.4 | 9.1.3 |
 
+ISO 9001:2026 was published on 16 September 2026, but IATF 16949:2016 still builds on ISO 9001:2015 until the IATF issues its second edition (planned for mid-2027), so the right-hand column stays valid for IATF sites. For a site certified to ISO 9001 alone, ask which edition it is certified to and check the clause numbers in that edition.
+
 FDA QMSR (effective 2 February 2026): 21 CFR 820 incorporates ISO 13485:2016 by reference (820.7) and adds FDA-specific requirements, including on records such as complaint and servicing records. Read the current 21 CFR 820 text on eCFR for the exact additions.
 
 ## CAPA record checklist

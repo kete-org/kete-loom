@@ -7,7 +7,7 @@ compatibility: "Any Agent Skills host. Generating and running migrations needs t
 
 # Safe database migrations
 
-A migration is safe when every app version that is running during the deploy works with the schema at every step, no statement holds a blocking lock for more than a few seconds, and you know how to go back. This skill is the process; engine details live in `postgres-patterns` and `mysql-patterns`, and SQL recipes in `references/recipes.md`.
+A migration is safe when every app version that is running during the deploy works with the schema at every step, no statement holds a blocking lock for more than a few seconds, and you know how to go back. This skill is the process; engine details live in `postgres-patterns` and `mysql-patterns`, and SQL recipes in `references/recipes.md`; read it before writing the SQL for any change in the section 1 table.
 
 ## 0. Before you write anything
 

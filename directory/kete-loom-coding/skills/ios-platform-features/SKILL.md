@@ -12,7 +12,7 @@ Bring an app onto Apple's newest APIs while it keeps working on every OS version
 ## 0. Before you start
 
 1. Read the deployment target (target, General, Minimum Deployments, or `IPHONEOS_DEPLOYMENT_TARGET`) and the Xcode and SDK version (`xcodebuild -version`, `xcodebuild -showsdks`).
-2. **Verify every API against Apple's documentation for that SDK before you write it.** Open the symbol page on developer.apple.com and read its availability line. Apple renames and deprecates these APIs between major releases (for example, the iOS 27 SDK adds `LanguageModelError`, `SystemLanguageModel.Error` and `LanguageModelSession.Error` alongside the iOS 26 `LanguageModelSession.GenerationError`). If you cannot confirm a name, say so and do not guess.
+2. **Verify every API against Apple's documentation for that SDK before you write it.** Open the symbol page on developer.apple.com and read its availability line. Apple renames and deprecates these APIs between major releases (for example, the iOS 27 SDK deprecates the iOS 26 `LanguageModelSession.GenerationError`; apps built with Xcode 27 or later get `LanguageModelError`, `SystemLanguageModel.Error` or `LanguageModelSession.Error` thrown instead). If you cannot confirm a name, say so and do not guess.
 3. Build once and run the tests before changing anything. Record warnings.
 
 ## 1. Availability rules (apply to every feature below)

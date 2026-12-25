@@ -9,7 +9,7 @@ Validator — **Luhn checksum**:
 1. From the rightmost digit, double every second digit.
 2. If a doubled digit > 9, subtract 9.
 3. Sum all digits. Valid iff `sum % 10 == 0`.
-Also check the IIN/BIN prefix matches a real scheme (Visa `4`, Mastercard `51–55`/`2221–2720`, Amex `34`/`37`). A number that fails Luhn is not a card — do not mask it as one.
+Also check the IIN/BIN prefix matches a real scheme (Visa `4`, Mastercard `51–55`/`2221–2720`, Amex `34`/`37`, Discover `6011`/`644–649`/`65`, JCB `3528–3589`, Diners `300–305`/`36`/`38`, UnionPay `62`). The list is not complete: a Luhn-valid number with another prefix is a low-confidence card to flag for the user, not a clean value. A number that fails Luhn is not a card — do not mask it as one.
 
 ## IBAN — mod-97
 
@@ -49,9 +49,10 @@ IPv4: four octets 0–255. IPv6: valid hextet groups. Validate ranges to avoid m
 To keep joins working, map each distinct value to a stable token:
 
 ```
-token(value) = TYPE + "_" + first8(HMAC-SHA256(secret_salt, normalise(value)))
-# e.g. ada@x.com -> PERSON_7f3a9c21
+token(value) = TYPE + "_" + first16hex(HMAC-SHA256(secret_salt, normalise(value)))
+# e.g. ada@x.com -> PERSON_7f3a9c21d04be518
 ```
+- Keep at least 16 hex characters (64 bits). At 8, two different people start sharing a token once a batch has tens of thousands of distinct values, which silently merges them in joins.
 - `normalise`: lowercase, trim, canonicalise (so `Ada@X.com` and ` ada@x.com ` map the same).
 - The HMAC salt is a local secret. Without it the token can't be reversed; keep the salt and any value→token map out of the shared output.
 - Same input → same token across every file and column in the batch, so referential integrity survives.

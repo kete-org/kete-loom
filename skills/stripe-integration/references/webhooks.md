@@ -6,7 +6,7 @@
 - Header `Stripe-Signature: t=<timestamp>,v1=<hmac-sha256>[,v1=...]`. The signature is HMAC-SHA256 of `"<t>.<raw body>"` with the endpoint's `whsec_` secret. Only `v1` is valid; ignore other schemes.
 - Live mode retries with exponential backoff for up to three days; sandboxes retry three times over a few hours. `3xx` counts as failure.
 - Delivery is at least once and order is not guaranteed. Don't use `created` to order or dedupe; track `event.id`.
-- Each endpoint, and test vs live, has its own signing secret. During a secret roll, two secrets may be active for up to 24 hours.
+- Each endpoint, and test vs live, has its own signing secret. During a secret roll, the old secret can stay active alongside the new one for up to 7 days.
 
 ## Handler rules
 

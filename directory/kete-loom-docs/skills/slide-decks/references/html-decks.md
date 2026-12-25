@@ -39,7 +39,7 @@ Install from npm (`npm i reveal.js`) or load from a CDN with a pinned version. C
 </html>
 ```
 
-These are the paths the current revealjs.com plugin docs give (`dist/plugin/*.js`, with `.mjs` ES modules alongside). Older 4.x packages used `plugin/notes/notes.js` and `plugin/highlight/highlight.js`; check the installed package's folders.
+These are the paths the current revealjs.com plugin docs give (`dist/plugin/*.js`, with `.mjs` ES modules alongside). reveal.js 6.0 introduced them; 4.x and 5.x packages use `plugin/notes/notes.js` and `plugin/highlight/highlight.js`, so check the installed version and its folders.
 
 Key features:
 

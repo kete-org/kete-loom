@@ -45,7 +45,7 @@ Group columns come from the log or the user's own tagging (add `hook`, `format`,
 - **Engagement rate**: (reactions + comments + reposts) / impressions; whether a post earned its reach.
 - **Comment ratio**: comments / reactions; whether it started a conversation.
 - **Reach multiple**: impressions / followers; whether it travelled beyond the existing audience.
-- Save rate when the export has saves.
+- Save rate when the export has saves (in the `--json` output only).
 
 It ranks by engagement rate (not impressions), shows top and bottom posts, and gives group medians with n, so one viral post can't carry a group. `--previous` compares two periods of similar length. Fewer than 10 posts: report numbers, draw no conclusions.
 

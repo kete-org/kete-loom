@@ -4,7 +4,7 @@ description: Patent and trademark search groundwork across USPTO Patent Public S
 license: MIT
 compatibility: Any Agent Skills host. Needs network access to the public patent and trademark databases. Not legal advice; novelty, patentability, infringement, validity and registrability opinions need a qualified patent attorney or trademark lawyer.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: compliance
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"

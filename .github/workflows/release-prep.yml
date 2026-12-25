@@ -32,16 +32,16 @@ jobs:
             echo "::notice::Off week, no release prep."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.week.outputs.skip != 'true'
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.week.outputs.skip != 'true'
         with:
           node-version: 22
-          # No dependency cache in a job that can write or publish; v5 caches if package.json gains packageManager.
+          # No dependency cache in a job that can write or publish; setup-node caches if package.json gains packageManager or devEngines.packageManager.
           package-manager-cache: false
       - name: Bump version
         id: bump
@@ -71,7 +71,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "release/v$VERSION"
-          git add package.json package-lock.json .claude-plugin .codex-plugin .agents/plugins gemini-extension.json catalog.json README.md directory
+          git add package.json package-lock.json .claude-plugin .codex-plugin .cursor-plugin .agents/plugins gemini-extension.json catalog.json README.md directory
           git commit -m "chore(release): v$VERSION"
           git push origin "release/v$VERSION"
           gh pr create --base main --head "release/v$VERSION" --title "chore(release): v$VERSION" --body "$(cat <<EOF

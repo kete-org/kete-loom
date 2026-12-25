@@ -33,6 +33,7 @@ Decide and write down:
 
 Legal floor examples, verify current law per market:
 - EU (Consumer Rights Directive 2011/83/EU) and UK (Consumer Contracts Regulations 2013): consumers have 14 days to withdraw from a distance sale, and the trader must refund within 14 days of being told, but may hold the refund until it receives the goods or proof they were sent back, whichever is first.
+- EU, from 19 June 2026 (Directive (EU) 2023/2673, new Article 11a of the Consumer Rights Directive): a website or app that sells to consumers must offer an online withdrawal function for the whole withdrawal period: a control labelled "withdraw from contract here" (or equally clear), a separate "confirm withdrawal" step, and an acknowledgement of receipt on a durable medium. National transposition differs; check each market.
 - Faulty goods have separate statutory remedies that a change-of-mind policy does not limit.
 
 ## 2. RMA process

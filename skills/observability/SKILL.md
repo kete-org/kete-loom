@@ -4,7 +4,7 @@ description: OpenTelemetry-first service instrumentation that adds structured JS
 license: MIT
 compatibility: Any Agent Skills host. Works with any OpenTelemetry SDK (Java, Python, Go, Node, .NET and others) and any OTLP backend; examples use Prometheus query syntax and Grafana.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

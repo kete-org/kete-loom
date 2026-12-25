@@ -7,7 +7,7 @@
 <p align="center"><strong>コーディングエージェントのための、厳選されテスト済みの Agent Skills、サブエージェント、コマンド。</strong><br/>
 ひとつのソースから、Claude Code、Codex、OpenCode、Cursor、Gemini CLI、GitHub Copilot、Kete Code、Kiro にそのままインストールできます。</p>
 
-<!-- translated from README.md, source 71f6d298dd66 -->
+<!-- translated from README.md, source 280bd282ebf6 -->
 
 <!-- counts:start --><!-- counts:end -->
 
@@ -86,6 +86,7 @@ irm https://raw.githubusercontent.com/Kete-org/kete-loom/main/install.ps1 | iex
 |---|---|
 | Claude Code | `/plugin marketplace add Kete-org/kete-loom` の後に `/plugin install kete-loom@kete-loom` |
 | Codex | `codex plugin marketplace add Kete-org/kete-loom` の後に `codex plugin add kete-loom@kete-loom` |
+| Cursor | `git clone https://github.com/Kete-org/kete-loom ~/.cursor/plugins/local/kete-loom` の後に **Developer: Reload Window**（更新はそのフォルダで `git pull`）。スキルとエージェントのみ。ルール、フック、MCP サーバーは `npx` インストーラーを使います |
 | Gemini CLI | `npx` インストーラーを使ってください(Gemini は `~/.agents/skills` を読み込みます)。`gemini extensions install https://github.com/Kete-org/kete-loom` 用の `gemini-extension.json` も同梱しています(実験的) |
 | 任意の skills CLI | `npx skills add Kete-org/kete-loom` |
 

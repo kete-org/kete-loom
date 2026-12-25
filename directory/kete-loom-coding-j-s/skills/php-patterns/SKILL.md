@@ -35,6 +35,8 @@ Write PHP that a static analyser can fully understand: every file strict, every 
 | `readonly` classes, DNF types `(A&B)\|null`, `true`/`false`/`null` as standalone types | 8.2 | Immutable DTOs |
 | Typed class constants, `#[\Override]`, `json_validate()` | 8.3 | Catching broken overrides |
 | Property hooks, asymmetric visibility `public private(set)`, `new Foo()->bar()` without parentheses, `#[\Deprecated]` | 8.4 | Replacing trivial getters/setters |
+| Pipe operator `\|>`, `clone($obj, ['prop' => $v])`, `#[\NoDiscard]`, `array_first()`/`array_last()`, closures in constant expressions | 8.5 | Left-to-right call chains, `withX()` on readonly classes |
+| Partial function application `f(?, 1)`, `clamp()`, `\Time\Duration`, `SortDirection` enum | 8.6 | Short callables without a closure |
 
 PHP 8.4 deprecates implicitly nullable parameters (`function f(Foo $x = null)`); write `?Foo $x = null`.
 

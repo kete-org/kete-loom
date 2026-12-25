@@ -16,6 +16,7 @@ const VERSION_FILES = [
   '.claude-plugin/plugin.json',
   '.claude-plugin/marketplace.json',
   '.codex-plugin/plugin.json',
+  '.cursor-plugin/plugin.json',
   '.agents/plugins/marketplace.json',
   'gemini-extension.json',
 ];

@@ -24,7 +24,7 @@ Structured input: use `FuzzedDataProvider` (`<fuzzer/FuzzedDataProvider.h>`) to 
 
 ## C / C++ — AFL++
 
-Compile with `afl-clang-fast`; the same `LLVMFuzzerTestOneInput` works via `afl-compiler-rt`, or use `afl_fuzz_init`/`__AFL_LOOP` for persistent mode. Run:
+The same `LLVMFuzzerTestOneInput` harness builds with `afl-clang-fast -fsanitize=fuzzer harness.c target.c -o target`. For a target with its own `main`, compile with `afl-clang-fast` and use `__AFL_FUZZ_INIT()` / `__AFL_LOOP(n)` for persistent mode. Run:
 ```
 afl-fuzz -i seeds/ -o findings/ -x tokens.dict -- ./target @@
 ```
@@ -32,7 +32,7 @@ afl-fuzz -i seeds/ -o findings/ -x tokens.dict -- ./target @@
 
 ## Rust — cargo-fuzz
 
-`cargo install cargo-fuzz`, then `cargo fuzz add parse`:
+`cargo install cargo-fuzz` (it needs a nightly toolchain), `cargo fuzz init` once per crate, then `cargo fuzz add parse`:
 ```rust
 #![no_main]
 use libfuzzer_sys::fuzz_target;
@@ -85,7 +85,7 @@ def TestOneInput(data):
 atheris.Setup(sys.argv, TestOneInput)
 atheris.Fuzz()
 ```
-For C extensions, build them with atheris' libFuzzer/sanitizer support to catch native bugs.
+For C extensions, build them with clang and `CFLAGS="-fsanitize=address,fuzzer-no-link"`, then run with `LD_PRELOAD="$(python -c 'import atheris; print(atheris.path())')/asan_with_fuzzer.so"` (Linux only) and `-detect_leaks=0` to catch native bugs.
 
 ## Dictionary file format (libFuzzer / AFL++)
 

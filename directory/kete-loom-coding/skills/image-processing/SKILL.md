@@ -39,7 +39,7 @@ Record format, dimensions, file size, orientation, colour profile, transparency,
 
 libvips: `vipsthumbnail in.jpg --size '1600x>' -o '/abs/path/out/%s.webp[Q=78]'` resizes (shrink only, from the `>`) and converts in one step; a relative `-o` path is resolved against each input file's folder, so give an absolute one. Pillow: `ImageOps.exif_transpose(im)`, then `im.thumbnail((1600, 1600), Image.Resampling.LANCZOS)`, then `im.save("out.webp", quality=80, method=6)`.
 
-Quality numbers are starting points; check the result (section 4) and adjust.
+Quality numbers are starting points; check the result (section 7) and adjust.
 
 ## 3. Web delivery
 

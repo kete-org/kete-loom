@@ -4,7 +4,7 @@ description: Ships a Python application to people who do not have Python, by fre
 license: MIT
 compatibility: Any Agent Skills host. Builds must run on each target OS (no cross-compiling); macOS signing needs Xcode command line tools and an Apple Developer account, Windows signing needs a code-signing certificate or signing service.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: devops
   kete-loom/risk: runs-commands
   kete-loom/requires: "python"

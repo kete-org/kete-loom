@@ -4,7 +4,7 @@ description: Prisma ORM practice for TypeScript backends, detecting whether the 
 license: MIT
 compatibility: Any Agent Skills host. Needs Node and the project's package manager to run the Prisma CLI. Prisma 7 needs Node 20.19 or later and a driver adapter; Prisma 8 differs a lot, see the reference file.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/requires: "node, npx"
@@ -17,10 +17,10 @@ Prisma changed shape twice in a short time. Find out which major version the pro
 
 ## 0. Detect the version first
 
-1. Read `package.json` for `prisma` and `@prisma/client` (Prisma 6 or 7) or `@prisma/orm-postgres` / `@prisma/orm-mongo` (Prisma 8). Confirm with the project's package manager, for example `npx prisma --version`.
+1. Read `package.json` for `prisma` and `@prisma/client` (Prisma 6 or 7) or an `@prisma/orm-*` package such as `@prisma/orm-postgres` or `@prisma/orm-mongo` (Prisma 8). Confirm with the project's package manager, for example `npx prisma --version`.
 2. Look for the schema: `prisma/schema.prisma` with `generator` and `datasource` blocks means 6 or 7. A `contract.prisma` starting with `// use prisma-8` means 8.
 3. If it's Prisma 8, read `references/prisma-8.md` and use its command and API names. The rest of this file describes 6 and 7.
-4. **Never upgrade the major version as a side effect.** On a Prisma 7 project, a bare `npm install prisma` can pull the Prisma 8 CLI; pin it (`npm install --save-dev prisma@7`). Ask the user before any major upgrade.
+4. **Never upgrade the major version as a side effect.** On a Prisma 7 project, a bare `npm install prisma` can pull the Prisma 8 CLI; pin it (`npm install --save-dev prisma@7`). Ask the user before any major upgrade. Prisma 6 stopped receiving updates on 19 November 2026; tell the user when you find it, but still don't upgrade unasked.
 5. Find the migration history (`prisma/migrations/`) and how CI deploys it. Read `references/workflow.md` before creating or deploying a migration.
 
 ## 1. Schema design (6 and 7)

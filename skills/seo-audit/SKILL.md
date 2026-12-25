@@ -4,7 +4,7 @@ description: Technical, on-page and AI-search audit of a website or its source c
 license: MIT
 compatibility: Any Agent Skills host. Works on a codebase offline; live checks need network access and Node 18+ for the bundled scripts. Search Console and analytics data come from the user.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: business
   kete-loom/risk: network
   kete-loom/requires: "node, curl"
@@ -23,6 +23,7 @@ Find what stops search engines from crawling, indexing and understanding the sit
    - Which pages matter most (top landing pages, product or pricing pages). Audit those first.
 2. Ask for Search Console exports if they exist (Pages/indexing report, Performance by page and query, Core Web Vitals report). Real data beats guesses. If none, say so in the report.
 3. **Stop and ask** before crawling more than a few hundred URLs, or any site the user does not own.
+4. Read `references/checks.md` before starting the checks below: it has the fetch commands for a live site, what to search for in a codebase, the full check list, and the extra checks for an audit that follows a migration.
 
 ## Take a snapshot first (live sites)
 
@@ -97,8 +98,6 @@ Read `references/ai-search.md` when the request mentions AI answers, ChatGPT, Pe
 - To say how often a site is cited, collect real answers and run `node scripts/answer-share.js <answers.jsonl>`. Without them, write "not measured"; don't estimate.
 
 Read `references/passages.md` when the user asks for content changes, or a page is indexed and readable but doesn't answer its question well.
-
-The detailed check list with commands is in `references/checks.md`. Read it when you audit a live site.
 
 ## 8. Prioritise
 

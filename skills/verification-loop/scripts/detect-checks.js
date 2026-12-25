@@ -41,7 +41,7 @@ if (has('package.json')) {
     ['test-integration', /^test:(integration|int)$/],
   ];
   for (const [kind, re] of map) for (const s of Object.keys(scripts)) if (re.test(s)) add(kind, s === 'test' && pm === 'npm' ? 'npm test' : run(s), 'package.json');
-  if (!Object.keys(scripts).some((s) => /type/.test(s)) && has('tsconfig.json')) add('typecheck', `${pm === 'npm' ? 'npx' : pm + ' exec'} tsc --noEmit`, 'tsconfig.json');
+  if (!Object.keys(scripts).some((s) => /type/.test(s)) && has('tsconfig.json')) add('typecheck', `${pm === 'npm' ? 'npx' : pm === 'bun' ? 'bun x' : pm + ' exec'} tsc --noEmit`, 'tsconfig.json'); // `bun exec` runs a shell string and can't see node_modules/.bin
 }
 
 // Python
@@ -83,7 +83,7 @@ if (has('gradlew')) {
 }
 
 // .NET
-if (fs.readdirSync(root).some((f) => /\.(sln|csproj|fsproj)$/.test(f))) {
+if (fs.readdirSync(root).some((f) => /\.(slnx?|csproj|fsproj)$/.test(f))) {
   add('build', 'dotnet build', '.NET');
   add('test', 'dotnet test', '.NET');
 }

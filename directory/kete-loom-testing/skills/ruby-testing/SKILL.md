@@ -80,7 +80,7 @@ Both: test through the public interface, one behaviour per test, arrange-act-ass
 ## 5. Fixing a flaky test
 
 1. Reproduce with the CI seed: `bundle exec rspec --seed 12345` or `bin/rails test --seed 12345`.
-2. Order-dependent? RSpec: `bundle exec rspec --bisect --seed 12345` finds the minimal pair. Minitest: the `minitest-bisect` gem, if installed.
+2. Order-dependent? RSpec: `bundle exec rspec --bisect --seed 12345` finds the minimal pair. Minitest 6: `minitest --bisect` is built in; on minitest 5, the `minitest-bisect` gem, if installed.
 3. Run the single test repeatedly to separate timing flakiness from order: loop it 20 times in the shell.
 4. Common causes and fixes:
    - Leaked state: class-level caches, `ENV`, globals, `Rails.cache`, `Current` attributes. Reset in `after`, or avoid the global.

@@ -32,6 +32,10 @@ Check the host's current docs before relying on a key; these change between rele
 
 - `opencode.json` (project) or `~/.config/opencode/opencode.json`; Kete Code `~/.config/kete/kete.json`. Look at `permission`, `mcp` and `agent` blocks.
 
+## Kiro
+
+- MCP: `.kiro/settings/mcp.json` (workspace), `~/.kiro/settings/mcp.json` (user), servers under `mcpServers`. Per server, `autoApprove` lists tools that run without a prompt (`"*"` approves every tool; treat it as a blanket allow) and `disabledTools` hides tools from the agent. Steering (instruction) files: `.kiro/steering/`. Custom agents: `.kiro/agents/`.
+
 ## GitHub Copilot
 
 - Instructions: `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`. VS Code MCP: `.vscode/mcp.json`. Coding agent runs in Actions; check the workflow's `permissions:` and the repository's agent firewall settings.

@@ -62,7 +62,9 @@ export async function verifyFlutterwave(id: string, expected: { txRef: string; c
   const res = await fetch(`${FLW}/transactions/${encodeURIComponent(id)}/verify`, { headers });
   if (!res.ok) throw new Error(`verify failed: ${res.status}`);
   const { data } = await res.json();
-  const paidMinor = Math.round(Number(data.amount) * 100); // shortcut: assumes 2-decimal currencies; UGX/XOF/XAF have 0
+  // ISO 4217 minor-unit digits: 2 for GHS/KES/NGN, 0 for UGX/XOF/XAF. A fixed * 100 would accept a 100x underpayment there.
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: expected.currency }).resolvedOptions().maximumFractionDigits;
+  const paidMinor = Math.round(Number(data.amount) * 10 ** digits);
   return (
     data.status === 'successful' &&
     data.tx_ref === expected.txRef &&

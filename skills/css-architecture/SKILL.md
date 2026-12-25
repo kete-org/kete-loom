@@ -1,10 +1,10 @@
 ---
 name: css-architecture
-description: Organises stylesheets so they stay maintainable as a codebase grows, using design tokens in CSS custom properties, cascade layers to control specificity, grid and flexbox for layout, container queries for component-level responsiveness, one consistent naming or utility-first convention, and token-driven theming including dark mode. Use when setting up or refactoring a project's CSS, introducing a design system or theme, fighting specificity wars and !important, or deciding between BEM, CSS Modules and Tailwind.
+description: Organises stylesheets so they stay maintainable as a codebase grows, using design tokens in CSS custom properties, cascade layers to control specificity, grid and flexbox for layout, container queries for component-level responsiveness, one consistent naming or utility-first convention, and token-driven theming including dark mode. Use when setting up or refactoring a project's CSS, wiring already-chosen design tokens or a theme into stylesheets, fighting specificity wars and !important, or deciding between BEM, CSS Modules and Tailwind. Choosing the colours, fonts and spacing values themselves belongs to design-system.
 license: MIT
 compatibility: Any Agent Skills host. Plain CSS, Sass, CSS Modules, Tailwind or CSS-in-JS. Cascade layers and container queries need evergreen browsers; check the project's browser targets.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: writes-files
   kete-loom/owner: "Kete-org"

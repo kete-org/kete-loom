@@ -4,7 +4,7 @@ description: Plans and writes zero-downtime schema migrations with the expand-mi
 license: MIT
 compatibility: Any Agent Skills host. Generating and running migrations needs the project's migration tool and a non-production database to rehearse on.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: data
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"
@@ -12,7 +12,7 @@ metadata:
 
 # Safe database migrations
 
-A migration is safe when every app version that is running during the deploy works with the schema at every step, no statement holds a blocking lock for more than a few seconds, and you know how to go back. This skill is the process; engine details live in `postgres-patterns` and `mysql-patterns`, and SQL recipes in `references/recipes.md`.
+A migration is safe when every app version that is running during the deploy works with the schema at every step, no statement holds a blocking lock for more than a few seconds, and you know how to go back. This skill is the process; engine details live in `postgres-patterns` and `mysql-patterns`, and SQL recipes in `references/recipes.md`; read it before writing the SQL for any change in the section 1 table.
 
 ## 0. Before you write anything
 

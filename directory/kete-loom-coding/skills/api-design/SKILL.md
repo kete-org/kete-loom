@@ -53,7 +53,7 @@ GraphQL costs: HTTP caching mostly lost, query cost limits and depth limits need
 
 ## Idempotency and concurrency
 
-- Make retryable `POST`s safe with an `Idempotency-Key` request header: store key + request fingerprint + response for a retention window; replay the stored response on a repeat; return `422` or `409` if the same key arrives with a different body. Required for payments and anything that sends messages or moves money.
+- Make retryable `POST`s safe with an `Idempotency-Key` request header: store key + request fingerprint + response for a retention window; replay the stored response on a repeat; return `422` if the same key arrives with a different body, and `409` while the first request with that key is still processing. Required for payments and anything that sends messages or moves money.
 - Prevent lost updates with `ETag` + `If-Match` on `PUT`/`PATCH`; return `412 Precondition Failed` on mismatch.
 - Rate limit with `429` and a `Retry-After` header.
 

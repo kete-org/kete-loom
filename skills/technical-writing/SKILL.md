@@ -4,7 +4,7 @@ description: Writes and restructures developer-facing documentation people actua
 license: MIT
 compatibility: Any Agent Skills host. Running examples needs the project's own toolchain.
 metadata:
-  kete-loom/version: "0.2.0"
+  kete-loom/version: "0.2.1"
   kete-loom/category: docs
   kete-loom/risk: runs-commands
   kete-loom/owner: "Kete-org"

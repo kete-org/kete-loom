@@ -4,7 +4,7 @@ description: Read-only auditor that searches a diff, module or service for place
 license: MIT
 compatibility: Any host with subagents. Needs git to read the diff.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/tools: "read, search, shell"
@@ -44,7 +44,7 @@ For each candidate, try to prove it harmless before reporting it:
 - Is the fallback actually correct for every caller (for example, an optional cache miss)?
 - Is there a comment or test showing the swallow is deliberate and safe (for example, best-effort cleanup)?
 
-Drop anything that survives this. For each remaining finding, state the concrete consequence: what goes wrong, and what the user or operator sees (or doesn't). If you can't name one, drop it.
+Drop anything you prove harmless. For each remaining finding, state the concrete consequence: what goes wrong, and what the user or operator sees (or doesn't). If you can't name one, drop it.
 
 ## Never
 

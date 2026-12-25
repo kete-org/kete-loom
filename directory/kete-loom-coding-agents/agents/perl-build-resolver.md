@@ -38,7 +38,7 @@ If you cannot reproduce, stop and report the environment differences you found.
 1. Find the first compiler or linker error: `fatal error: foo.h: No such file`, `ld: library not found for -lssl`, `mysql_config: not found`, `pg_config: not found`.
 2. Map it to the missing system package and tell the user the command. Package names vary by distro and release; confirm with the package manager's search before suggesting one. Common cases:
    - Net::SSLeay / IO::Socket::SSL: OpenSSL headers (`libssl-dev` / `openssl-devel`; on macOS a Homebrew openssl, with `OPENSSL_PREFIX` set to its prefix).
-   - DBD::mysql: MySQL or MariaDB client dev package providing `mysql_config`; consider DBD::MariaDB if the project allows.
+   - DBD::mysql: current releases (5.x) need a MySQL 8.x or newer client dev package providing `mysql_config`; when only MariaDB's client library is available, use DBD::MariaDB if the project allows.
    - DBD::Pg: PostgreSQL client dev package providing `pg_config`.
    - XML::LibXML: `libxml2` dev headers. Image or compression modules: their C library's dev package.
    - Any XS module: a C compiler and the perl headers (`perl-devel` / `libperl-dev`, or Xcode Command Line Tools on macOS).

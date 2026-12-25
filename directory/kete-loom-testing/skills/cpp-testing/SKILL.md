@@ -45,6 +45,8 @@ include(Catch)
 catch_discover_tests(core_tests)
 ```
 
+When Catch2 comes from FetchContent rather than `find_package`, add `list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)` before `include(Catch)`, or the include fails.
+
 `enable_testing()` must be in the top-level `CMakeLists.txt` (or `include(CTest)`), or `ctest` finds nothing. Link tests against the library target under test; do not recompile its sources into the test binary.
 
 ## 2. Write tests

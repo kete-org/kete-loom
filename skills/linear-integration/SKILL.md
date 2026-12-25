@@ -4,7 +4,7 @@ description: Talks to Linear's GraphQL API at api.linear.app/graphql with the @l
 license: MIT
 compatibility: Any Agent Skills host. Live calls need network access to api.linear.app. Examples use TypeScript and the official @linear/sdk; raw GraphQL works from any language.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: integrations
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"
@@ -84,7 +84,7 @@ Raw GraphQL equivalents: `issueCreate(input: IssueCreateInput!)`, `issueUpdate(i
 Per hour (check the docs, they change): API key 2,500 requests and 3,000,000 complexity points per user; OAuth app 5,000 requests and 2,000,000 points per user or app user; unauthenticated 600 requests per IP. A single query over 10,000 complexity points is rejected.
 
 - Read `X-RateLimit-Requests-Remaining`, `X-RateLimit-Complexity-Remaining` and `X-Complexity` (this query's cost). Reset headers are UTC epoch **milliseconds**.
-- When limited, Linear returns HTTP 400 with `errors[].extensions.code == "RATELIMITED"`. Wait until the relevant reset time, then retry with backoff and a retry cap. Do not treat every 400 as a rate limit; check the code.
+- When limited, Linear returns HTTP 429 with `errors[].extensions.code == "RATELIMITED"` and a `Retry-After` header (seconds). Wait at least that long, then retry with backoff and a retry cap.
 - Lower cost: smaller `first`, fewer fields, no deep nesting, filters instead of scans, webhooks instead of polling.
 
 ## Stop and ask the user

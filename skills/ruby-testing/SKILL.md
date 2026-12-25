@@ -4,7 +4,7 @@ description: Writes and stabilises Ruby test suites in whichever framework the p
 license: MIT
 compatibility: Any Agent Skills host. Needs ruby, bundler and the project's test framework (rspec or minitest); webmock, vcr, factory_bot and timecop only if the project uses them.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: testing
   kete-loom/risk: runs-commands
   kete-loom/requires: "ruby, bundle"
@@ -86,7 +86,7 @@ Both: test through the public interface, one behaviour per test, arrange-act-ass
 ## 5. Fixing a flaky test
 
 1. Reproduce with the CI seed: `bundle exec rspec --seed 12345` or `bin/rails test --seed 12345`.
-2. Order-dependent? RSpec: `bundle exec rspec --bisect --seed 12345` finds the minimal pair. Minitest: the `minitest-bisect` gem, if installed.
+2. Order-dependent? RSpec: `bundle exec rspec --bisect --seed 12345` finds the minimal pair. Minitest 6: `minitest --bisect` is built in; on minitest 5, the `minitest-bisect` gem, if installed.
 3. Run the single test repeatedly to separate timing flakiness from order: loop it 20 times in the shell.
 4. Common causes and fixes:
    - Leaked state: class-level caches, `ENV`, globals, `Rails.cache`, `Current` attributes. Reset in `after`, or avoid the global.

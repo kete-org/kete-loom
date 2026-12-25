@@ -82,6 +82,7 @@ For migrating a module to complete checking or the Swift 6 mode, read `reference
     swiftSettings: [
         .enableUpcomingFeature("ExistentialAny"),
         // Swift 5 mode only; Swift 6 mode already enforces complete checking.
+        // Needs 6.0+ tools; with 5.9 or 5.10 tools use .enableExperimentalFeature("StrictConcurrency").
         .enableUpcomingFeature("StrictConcurrency"),
     ]
 )

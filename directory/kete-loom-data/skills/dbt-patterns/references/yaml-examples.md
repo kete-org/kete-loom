@@ -10,16 +10,17 @@ sources:
   - name: shop
     database: raw
     schema: shop
-    loaded_at_field: _loaded_at
-    freshness:
-      warn_after: {count: 12, period: hour}
-      error_after: {count: 24, period: hour}
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 12, period: hour}
+        error_after: {count: 24, period: hour}
     tables:
       - name: orders
       - name: customers
 ```
 
-In newer dbt versions these keys live under `config:` (`freshness` from v1.9, `loaded_at_field` from v1.10), and v1.10 raises deprecation warnings for properties that moved to configs. Follow what the project's dbt version and existing files do. Sources: https://docs.getdbt.com/reference/resource-properties/freshness and https://docs.getdbt.com/docs/dbt-versions/core-upgrade/upgrading-to-v1.10
+These keys live under `config:` from v1.9 (`freshness`) and v1.10 (`loaded_at_field`). Older versions take them at the source's top level; v1.10 warns about that placement, and every deprecation must be resolved before moving to dbt v2. Follow what the project's dbt version and existing files do. Sources: https://docs.getdbt.com/reference/resource-properties/freshness and https://docs.getdbt.com/docs/dbt-versions/core-upgrade/upgrading-to-v1.10
 
 ## Model with tests and a contract
 
@@ -103,7 +104,7 @@ snapshots:
 ## Slim CI job (GitHub Actions outline)
 
 ```yaml
-- run: pip install dbt-core dbt-snowflake   # pin versions the project uses
+- run: pip install dbt-core dbt-snowflake   # dbt v1; pin versions the project uses. dbt v2 is `pip install dbt` and fetches adapter drivers on first run
 - run: dbt deps
 - run: ./scripts/fetch-prod-manifest.sh prod-artifacts/   # however the team stores it
 - run: dbt build --select state:modified+ --defer --state prod-artifacts/ --target ci

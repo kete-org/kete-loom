@@ -1,0 +1,28 @@
+# Weekly update PRs for the eval SDK and the SHA-pinned workflow actions. Security
+# updates open at once regardless of the schedule; majors arrive as their own PR to review.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Hold new releases for a few days so a hijacked publish is caught before we pick it up.
+    cooldown:
+      default-days: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: ci

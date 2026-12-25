@@ -46,7 +46,7 @@ If the user's setup lists several databases (for example a `databases.md` or ser
 
 - Run a statement the allow-list in rule 3 rejects, even if the user insists; offer the SQL as text instead.
 - Disable the timeout, raise the row cap without being asked, or loop a query to page through a whole table.
-- Use `EXPLAIN ANALYZE` on anything but a plain SELECT.
+- Use `EXPLAIN ANALYZE`: it executes the statement, and rule 3 allows plain `EXPLAIN` only.
 - Print connection strings, passwords or tokens, including inside error messages you quote.
 
 ## Report format

@@ -4,7 +4,7 @@ description: Idiomatic TypeScript and modern JavaScript for Node.js and the brow
 license: MIT
 compatibility: Any Agent Skills host. Needs Node.js 18+ and the project's package manager (npm, pnpm, yarn or bun).
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.1.1"
   kete-loom/category: coding
   kete-loom/risk: writes-files
   kete-loom/requires: "node"
@@ -47,6 +47,7 @@ For new projects, or when the user asks to tighten settings, start from:
 
 - Turning on `strict` in an existing codebase can produce hundreds of errors. **Stop and ask** before enabling it repo-wide; offer to enable it per package or fix errors in batches.
 - `verbatimModuleSyntax` suits ESM packages (`"type": "module"`) and bundled apps. In files that compile to CommonJS it rejects `import`/`export` syntax (you would need `import x = require()`), so leave it off for CJS packages.
+- TypeScript 6.0 changed defaults: `types` is now `[]`, so list the global type packages you use (`"types": ["node"]`), and `rootDir` is the tsconfig folder, so set `"rootDir": "./src"` if output paths matter. `baseUrl` and `moduleResolution: "node"`/`"node10"` are deprecated there and removed in 7.0.
 - Never weaken a compiler option to make an error go away.
 
 ## 2. Type design
@@ -95,7 +96,7 @@ Turn on `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-mis
 - `"type": "module"` in `package.json` makes `.js` files ESM; otherwise they are CJS. `.mjs`/`.mts` are always ESM, `.cjs`/`.cts` always CJS.
 - With `module: NodeNext`, relative imports in ESM need the runtime extension: `import { x } from "./util.js"` even though the source is `util.ts`.
 - ESM has no `require`, `__dirname` or `__filename`. Use `import.meta.url` with `fileURLToPath`, or `import.meta.dirname` / `import.meta.filename` (Node 20.11+).
-- Libraries: declare entry points with `exports` (with a `types` condition first in each block). Shipping both ESM and CJS needs a build tool such as tsup; verify with `npx @arethetypeswrong/cli --pack .` before publishing.
+- Libraries: declare entry points with `exports` (with a `types` condition first in each block). Shipping both ESM and CJS needs a build tool such as tsdown (tsup is no longer maintained and points to it); verify with `npx @arethetypeswrong/cli --pack .` before publishing.
 - With `verbatimModuleSyntax`, write `import type { Foo }` for type-only imports.
 - **Stop and ask** before changing `type`, `exports` or `main` on a published package: it is a breaking change for consumers.
 
