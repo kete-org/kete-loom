@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a LinkedIn post or comment draft for format problems before the user copies it.
+// Checks a LinkedIn post, comment or article draft for format problems before the user copies it.
 // Errors: over the length limit, unfilled {{placeholders}} or [brackets]. Warnings: a hook line likely to
 // be cut before "see more", hashtag walls, reflex engagement bait, wall-of-text paragraphs, words the
 // voice profile bans. Notes: links in the body, the character count against the usual working range.
-// Usage: node post-check.js <file | -> [--kind post|comment] [--voice voice.md] [--json]
+// Usage: node post-check.js <file | -> [--kind post|comment|article] [--voice voice.md] [--json]
 // Exit: 0 no errors, 1 errors, 2 bad arguments or unreadable input. Read-only; it never posts anything.
 
 const fs = require('fs');
 
-const LIMITS = { post: 3000, comment: 1250 };
+const LIMITS = { post: 3000, comment: 1250, article: 110000 };
 // Approximate: LinkedIn truncates by rendered width and line count, which vary by device.
 const HOOK_MOBILE = 140;
 const BAIT = /(?:^|\n)\s*(?:thoughts\??|agree\??|what do you think\??|comment ["']?\w+["']? (?:below|if)|like (?:if|this if)|tag (?:someone|a friend)|repost if|follow me for more)\s*[.!?]*\s*$/im;
+// An instruction, so it starts a sentence: "Comment GUIDE and I'll send it". The keyword is quoted or in capitals.
+const GATE = /(?:^[^\p{L}\n]*|[.!?:]\s+|\b[Jj]ust\s+)(?:(?:[Cc]omment|[Rr]eply|(?:DM|[Mm]essage) me)(?:\s+with)?\s*:?\s*(?:["'“‘][^"'”’\n]{1,20}["'”’]|(?!ALL\b)[A-Z]{2,})|(?:[Tt]ype|[Dd]rop)\s+(?:["'“‘][^"'”’\n]{1,20}["'”’]|(?!ALL\b)[A-Z]{2,})(?=.{0,20}\b(?:comments?|below)\b))(?=[\s.,!:]|$)/mu;
 
 const chars = (s) => [...s].length;
 
@@ -23,7 +25,7 @@ function bannedWords(voiceFile) {
   if (!m) return [];
   return m[1]
     .split(/[,;]/)
-    .map((w) => w.replace(/["'`*()]/g, '').trim().toLowerCase())
+    .map((w) => w.replace(/["`*()]/g, '').replace(/’/g, "'").trim().replace(/^'|[.']+$/g, '').toLowerCase())
     .filter((w) => w && !/^\(.*\)$/.test(w));
 }
 
@@ -35,7 +37,7 @@ function check(text, { kind = 'post', banned = [] } = {}) {
   const limit = LIMITS[kind];
   if (length > limit) add('error', 'length', `${length} characters; LinkedIn allows ${limit} for a ${kind}`);
 
-  for (const m of body.matchAll(/\{\{[^}]*\}\}|\[(?!\d+\])[^\]\n]{1,40}\]/g)) add('error', 'placeholder', `unfilled "${m[0]}": fill it from the user's own material or ask; never invent it`);
+  for (const m of body.matchAll(/\{\{[^}]*\}\}|\[(?!(?:\d+|sic|\.\.\.|…)\])[^\]\n]{1,40}\]/g)) add('error', 'placeholder', `unfilled "${m[0]}": fill it from the user's own material or ask; never invent it`);
 
   const lines = body.split('\n');
   const hook = lines.find((l) => l.trim()) || '';
@@ -51,14 +53,17 @@ function check(text, { kind = 'post', banned = [] } = {}) {
   const bait = body.match(BAIT);
   if (bait) add('warn', 'engagement-bait', `closing line "${bait[0].trim()}" could end any post; ask a question only this post can ask, or give one instruction`);
 
-  for (const para of body.split(/\n\s*\n/)) {
+  const gate = !bait && body.match(GATE);
+  if (gate) add('warn', 'engagement-bait', `"${gate[0].trim()}" asks for a keyword instead of a conversation; give the thing away in the post or the first comment`);
+
+  if (kind !== 'article') for (const para of body.split(/\n\s*\n/)) {
     if (para.split('\n').length > 4 || chars(para) > 400) add('warn', 'wall-of-text', `paragraph starting "${para.trim().slice(0, 40)}..." is long for the feed; split it`);
   }
 
   const urls = body.match(/https?:\/\/\S+/g) || [];
   if (urls.length && kind === 'post') add('note', 'links', `${urls.length} link(s) in the body; many writers put links in the first comment instead. Follow the user's practice`);
 
-  const lower = body.toLowerCase();
+  const lower = body.toLowerCase().replace(/’/g, "'");
   for (const w of banned) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u');
     if (re.test(lower)) add('warn', 'voice', `uses "${w}", which the voice profile says you would never use`);
@@ -81,7 +86,7 @@ function main(argv) {
     else file = a;
   }
   if (!file) return fail('give a file, or - for stdin');
-  if (!LIMITS[opts.kind]) return fail('--kind must be post or comment');
+  if (!LIMITS[opts.kind]) return fail('--kind must be post, comment or article');
   let text;
   let banned = [];
   try {

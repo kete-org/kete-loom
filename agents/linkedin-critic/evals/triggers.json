@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "Here's my LinkedIn draft and the notes it came from, give it a cold read before I approve it, I'm too close to it",
+    "would you actually post this on linkedin? be honest, don't rewrite it, just tell me what's off",
+    "Run an independent critic over draft-pricing.txt against my rules.md and my last five approved LinkedIn posts",
+    "Someone who didn't write it should check this LinkedIn post for anything I never said in the notes"
+  ],
+  "should_not_trigger": [
+    "Write me a LinkedIn post about losing our biggest client",
+    "Rewrite this LinkedIn post so it's shorter and punchier",
+    "Review my pull request before I merge it",
+    "Fact-check the market numbers in this press release and find the sources",
+    "This newsletter sounds like ChatGPT wrote it, clean it up"
+  ]
+}

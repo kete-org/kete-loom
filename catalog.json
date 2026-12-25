@@ -1343,11 +1343,11 @@
     },
     {
       "name": "linkedin-content",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
-      "description": "Writes and improves a person's or company's LinkedIn presence in their own voice, from a voice profile kept on disk. It covers posts (several hook options from an idea, feed-shaped draft, format check), long-form articles, document (carousel) posts, comments on other people's posts, replies triaged under the user's own posts, profile scoring and rewrite, a weekly content and engagement plan, and a post-mortem of past performance computed from the user's analytics export or the official API. It never invents numbers, clients or quotes, and it never posts, comments, connects or messages; the user approves and publishes. Use when someone wants a LinkedIn post, article, carousel, comment or reply written, their profile or headline reviewed, a LinkedIn content calendar, or to understand which of their LinkedIn posts worked and why.",
+      "description": "Writes and improves a person's or company's LinkedIn presence in their own voice, from a voice profile kept on disk. It covers posts, long-form articles, document (carousel) posts, comments, replies triaged under the user's own posts, profile scoring and rewrite, an interview that finds what they have to say, a weekly plan, and a post-mortem computed from their analytics export. Drafts are checked against the user's notes, reviewed by an independent critic, and improve as it learns rules from their edits. It never invents facts, and never posts, comments, connects or messages. Use when someone wants a LinkedIn post, article, carousel, comment or reply written, has nothing to post about, wants their profile or headline reviewed, a LinkedIn content calendar or employee posting programme, or to understand which of their LinkedIn posts worked and why.",
       "path": "skills/linkedin-content"
     },
     {
@@ -3189,6 +3189,19 @@
       "path": "agents/kotlin-reviewer"
     },
     {
+      "name": "linkedin-critic",
+      "version": "0.1.0",
+      "category": "business",
+      "risk": "read-only",
+      "requires": [],
+      "tools": [
+        "read",
+        "search"
+      ],
+      "description": "Independent critic for one LinkedIn draft (post, comment, reply or profile section) that sees only the draft, the writer's notes and the writer's own rules and approved posts, never the drafting conversation, and lists what is untrue, off-limits, out of voice or weak, each with the exact words quoted, without rewriting anything or deciding whether it passes. Use when a LinkedIn draft needs a cold read before the user approves it, someone asks \"would you post this?\" about their own LinkedIn text, or the linkedin-content review loop needs its critic.",
+      "path": "agents/linkedin-critic"
+    },
+    {
       "name": "mle-reviewer",
       "version": "0.1.0",
       "category": "ai",
@@ -3993,12 +4006,21 @@
       "path": "commands/learn.md"
     },
     {
-      "name": "linkedin-post",
+      "name": "linkedin-loop",
       "version": "0.1.0",
       "category": "business",
       "risk": "writes-files",
       "requires": [],
-      "description": "Turn an idea into an approved, copy-ready LinkedIn post in the user's own voice: load the voice profile, get one specific true fact, research and source any claims, offer three hooks, draft, run the prose and format checks, and log it once the user approves. Never publishes.",
+      "description": "Run one bounded turn of a LinkedIn routine from the files on disk - today (answer comments, draft a few outbound), week (learn from edits, plan, draft and review posts) or review (what worked, one thing to test). Drafts only; the user publishes everything.",
+      "path": "commands/linkedin-loop.md"
+    },
+    {
+      "name": "linkedin-post",
+      "version": "0.2.0",
+      "category": "business",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Turn an idea into an approved, copy-ready LinkedIn post in the user's own voice - find one specific true fact, source any claims, offer three hooks, draft, check it against the user's notes, have an independent critic review it, and log it once approved. Never publishes.",
       "path": "commands/linkedin-post.md"
     },
     {

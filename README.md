@@ -8,7 +8,7 @@
 One source. Installs unchanged in Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">261 skills · 64 agents · 62 commands · 19 rules · 20 hooks · 24 MCP servers</p>
+<p align="center">261 skills · 65 agents · 63 commands · 19 rules · 20 hooks · 24 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -65,6 +65,7 @@ Or pick a profile instead of installing everything:
 | `reverse-engineering` | Evidence-first analysis of binaries and packages, clean-room rebuilds checked against the original, an audit of what your own release gives away, traffic analysis and fuzzing |
 | `ai`, `data` | `core` plus every AI or data item |
 | `business` | Marketing, LinkedIn content, research, investor, writing, PRD and operations skills |
+| `linkedin` | A LinkedIn presence in your own voice: an interview for what to say, drafts checked against your notes and reviewed by an independent critic, a weekly loop that learns from your edits, and honest analytics. You publish |
 | `design` | `core` plus UI work: design systems from product context with contrast-checked tokens and a DESIGN.md, polish, accessibility, motion, the UI auditor and `/design-ui` |
 | `full` | Everything, with every hook that isn't opt-in |
 
@@ -565,6 +566,7 @@ Subagents your agent can delegate to. Each runs in its own context and returns a
 | [`java-reviewer`](agents/java-reviewer/AGENT.md) | coding | runs-commands | Java-specific code reviewer that inspects a diff for NullPointerException paths, unclosed streams and connections, broken equals/hashCode contracts, data races and lock misuse, swallowed or mis-wrapped exceptions, and misuse of JDK and framework APIs, then returns verified findings without editing files. |
 | [`kotlin-build-resolver`](agents/kotlin-build-resolver/AGENT.md) | coding | runs-commands | Gets a failing Kotlin or Gradle build green again with the smallest possible change, diagnosing compiler errors such as unresolved references and type mismatches, kapt and KSP processor failures, Kotlin Gradle plugin, KSP, Compose compiler and AGP version mismatches, JVM target conflicts and dependency resolution conflicts, then re-runs the failing task to prove the fix. |
 | [`kotlin-reviewer`](agents/kotlin-reviewer/AGENT.md) | coding | runs-commands | Kotlin-specific change reviewer for JVM and Android projects that hunts for !! crashes, coroutine scope leaks, blocking calls on the main thread, swallowed CancellationException, Flow collected twice or outside the lifecycle, and nullable platform types leaking in from Java, then returns verified, ranked findings without touching files. |
+| [`linkedin-critic`](agents/linkedin-critic/AGENT.md) | business | read-only | Independent critic for one LinkedIn draft (post, comment, reply or profile section) that sees only the draft, the writer's notes and the writer's own rules and approved posts, never the drafting conversation, and lists what is untrue, off-limits, out of voice or weak, each with the exact words quoted, without rewriting anything or deciding whether it passes. |
 | [`mle-reviewer`](agents/mle-reviewer/AGENT.md) | ai | runs-commands | Audits machine learning code in a separate context for data leakage between splits, train and eval behaving differently, metrics that do not measure the stated goal, unseeded or non-reproducible randomness, and silent tensor shape or broadcasting bugs, then returns verified findings without editing files. |
 | [`network-config-reviewer`](agents/network-config-reviewer/AGENT.md) | devops | runs-commands | Audits firewall rulesets, router exports, VPN configs and DNS server settings (nftables, iptables, ufw, pf, OPNsense/pfSense XML, OpenWrt, MikroTik, WireGuard, OpenVPN, IPsec, Unbound, BIND, dnsmasq) for services exposed to the internet, allow-any or shadowed rules, weak ciphers and key handling, open resolvers, and changes that would lock the admin out, and returns ranked findings with redacted evidence without applying anything. |
 | [`parity-checker`](agents/parity-checker/AGENT.md) | testing | runs-commands | Independent judge of whether a rebuilt or ported program, screen or API really behaves like the original it replaces, which runs both against the behaviour spec, recorded cases and held-back ones, tries inputs nobody listed, and returns a verdict per behaviour (matches, differs, not proven) with the evidence for each, without fixing anything or giving hidden cases to the builder. |
@@ -634,7 +636,8 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/issue-sync`](commands/issue-sync.md) | devops | network | Bring tracked issues in line with the work: find the issues this branch or PR addresses and propose status updates, comments and links, applying them after approval. |
 | [`/jira`](commands/jira.md) | integrations | network | Work with Jira from the agent: find, read, create or update issues, epics and their user stories, sprints, releases, worklogs and links, asking before any change. |
 | [`/learn`](commands/learn.md) | meta | writes-files | Turn a lesson from this session into a lasting project rule, in AGENTS.md or a Kete Loom rule, so future sessions don't repeat the mistake. |
-| [`/linkedin-post`](commands/linkedin-post.md) | business | writes-files | Turn an idea into an approved, copy-ready LinkedIn post in the user's own voice: load the voice profile, get one specific true fact, research and source any claims, offer three hooks, draft, run the prose and format checks, and log it once the user approves. |
+| [`/linkedin-loop`](commands/linkedin-loop.md) | business | writes-files | Run one bounded turn of a LinkedIn routine from the files on disk - today (answer comments, draft a few outbound), week (learn from edits, plan, draft and review posts) or review (what worked, one thing to test). |
+| [`/linkedin-post`](commands/linkedin-post.md) | business | writes-files | Turn an idea into an approved, copy-ready LinkedIn post in the user's own voice - find one specific true fact, source any claims, offer three hooks, draft, check it against the user's notes, have an independent critic review it, and log it once approved. |
 | [`/lint-agent-config`](commands/lint-agent-config.md) | meta | runs-commands | Lint a project's agent setup (AGENTS.md and CLAUDE.md, skills, agents, commands, rules, hooks, MCP configs, plugin manifests) for broken references, invalid frontmatter, bloat, conflicts and risky settings. |
 | [`/loom`](commands/loom.md) | meta | runs-commands | Find the Kete Loom skills, agents, commands, rules, hooks or MCP servers that fit what you are doing, and show how to install them. |
 | [`/loop`](commands/loop.md) | meta | writes-files | Run a bounded autonomous loop toward a goal, with a stop condition, a budget and a check after every iteration. |
