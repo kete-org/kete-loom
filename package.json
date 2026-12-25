@@ -59,6 +59,6 @@
     "prepublishOnly": "npm run check"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^0.135.0"
+    "@anthropic-ai/sdk": "^1.23.0"
   }
 }
