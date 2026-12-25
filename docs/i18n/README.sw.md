@@ -4,8 +4,8 @@
 
 <h1 align="center">Kete Loom</h1>
 
-<p align="center"><strong>Agent Skills, subagents na commands zilizochaguliwa kwa makini na kujaribiwa, kwa ajili ya coding agents.</strong><br/>
-Chanzo kimoja. Husakinishwa bila mabadiliko katika Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Kete Code na Kiro.</p>
+<p align="center"><strong>Mfundishe coding agent wako kukagua kazi yake mwenyewe.</strong><br/>
+Skills, subagents, commands na hooks zilizojaribiwa kwa ajili ya Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code na Kiro.</p>
 
 <!-- translated from README.md, source 280bd282ebf6 -->
 
@@ -17,7 +17,29 @@ Chanzo kimoja. Husakinishwa bila mabadiliko katika Claude Code, Codex, OpenCode,
 
 ---
 
-Kete Loom ni maktaba ya skills inayotumiwa na [Kete Code](https://ketecode.ai). Inatoa **skills** (folda ambazo agent huzipakia zinapohitajika), **agents** (subagents ambao agent hukabidhi kazi kwao), **commands** (slash commands unazoandika mwenyewe), **rules** (maelekezo mafupi yanayofanya kazi muda wote), **hooks** (ukaguzi unaoendeshwa kuzunguka tool calls za agent na anapomaliza) na **configs za MCP servers**. Inatanguliza ubora: vipengele vichache, na kila kimoja ni
+Coding agents husema "tayari" haraka mno. Kete Loom huwapa mazoea mazuri ya kazi: andika jaribio kwanza, endesha ukaguzi, onyesha ushahidi, na sema kile ambacho hakikukaguliwa.
+
+```bash
+npx @ketecode/loom install --profile developer
+```
+
+Kisha, ndani ya agent wako:
+
+| Andika | Ili |
+|---|---|
+| `/plan-feature` | Kupata mpango wa hatua kwa hatua kabla ya code kuandikwa |
+| `/tdd` | Kufanya badiliko kwa kuanza na jaribio linaloshindwa |
+| `/review` | Mabadiliko yako yakaguliwe kutafuta hitilafu na majaribio yanayokosekana |
+| `/verify` | Kuendesha build, lint na majaribio, na kuona kilichofaulu |
+| `/commit` | Kufanya commit ya kazi kwa ujumbe ulio wazi |
+
+Si lazima uandike command: skills pia hujipakia zenyewe zinapofaa.
+
+Ondoa `--profile developer` ili kusakinisha kila kitu. Hiyo huongeza, miongoni mwa mengine, `/grill-me` ya kuhoji mpango wako, `/mobsf` ya kukagua app ya simu kabla ya kuitoa, na malipo kwa Stripe, Paystack, Flutterwave, M-Pesa, MTN MoMo na Hubtel.
+
+## Kilichomo
+
+Kete Loom ni maktaba ya skills inayotumiwa na [Kete Code](https://ketecode.ai). Inatoa **skills** (folda ambazo agent huzipakia zinapohitajika), **agents** (subagents ambao agent hukabidhi kazi kwao), **commands** (slash commands unazoandika mwenyewe), **rules** (maelekezo mafupi yanayofanya kazi muda wote), **hooks** (ukaguzi unaoendeshwa kuzunguka tool calls za agent na anapomaliza) na **configs za MCP servers**. Kila kipengele ni
 
 - **kinachohamishika (portable)**: kinatumia sehemu ndogo kabisa ya pamoja na yenye masharti makali zaidi ya muundo wa [Agent Skills](https://agentskills.io), kwa hivyo hakuna host inayokikataa;
 - **kilichojaribiwa**: skills na agents huja na trigger evals zinazohakikisha zinapakiwa kwa maombi sahihi na hazijiingizi kwenye maombi yasiyo yao, na skills za nidhamu (discipline skills) huongeza behaviour evals zinazohakikisha agent anazifuata kweli anapobanwa, ikilinganishwa na mzunguko usio na skill hiyo;

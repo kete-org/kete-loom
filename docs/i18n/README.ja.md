@@ -4,8 +4,8 @@
 
 <h1 align="center">Kete Loom</h1>
 
-<p align="center"><strong>コーディングエージェントのための、厳選されテスト済みの Agent Skills、サブエージェント、コマンド。</strong><br/>
-ひとつのソースから、Claude Code、Codex、OpenCode、Cursor、Gemini CLI、GitHub Copilot、Kete Code、Kiro にそのままインストールできます。</p>
+<p align="center"><strong>コーディングエージェントに、自分の作業を自分で確認する習慣を。</strong><br/>
+Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode、Kete Code、Kiro で使える、テスト済みのスキル、サブエージェント、コマンド、フック。</p>
 
 <!-- translated from README.md, source 280bd282ebf6 -->
 
@@ -17,7 +17,29 @@
 
 ---
 
-Kete Loom は [Kete Code](https://ketecode.ai) を支える skill ライブラリです。提供するのは、**skill**(必要なときにエージェントが読み込むフォルダー)、**agent**(作業を委任するサブエージェント)、**command**(ユーザーが入力するスラッシュコマンド)、**rule**(常に適用される短いガイダンス)、**hook**(エージェントのツール呼び出しの前後や、エージェントが作業を終えるときに実行されるチェック)、そして **MCP サーバー設定**です。品質を最優先にしており、アイテムの数を絞ったうえで、そのすべてが次の条件を満たしています。
+コーディングエージェントは、すぐに「完了しました」と言いがちです。Kete Loom は、先にテストを書く、チェックを実行する、根拠を示す、確認していないことを伝える、という習慣を身につけさせます。
+
+```bash
+npx @ketecode/loom install --profile developer
+```
+
+続いて、エージェントで次のように入力します。
+
+| 入力 | できること |
+|---|---|
+| `/plan-feature` | コードを書く前に、手順ごとの計画を立てる |
+| `/tdd` | 失敗するテストから始めて変更を実装する |
+| `/review` | 変更にバグやテスト漏れがないかレビューする |
+| `/verify` | ビルド、lint、テストを実行し、何が通ったかを確認する |
+| `/commit` | わかりやすいメッセージでコミットする |
+
+コマンドを入力しなくても、スキルは必要な場面で自動的に読み込まれます。
+
+`--profile developer` を外すと、すべてがインストールされます。計画を問い直す `/grill-me`、リリース前のモバイルアプリを検査する `/mobsf`、Stripe、Paystack、Flutterwave、M-Pesa、MTN MoMo、Hubtel の決済などが加わります。
+
+## 含まれるもの
+
+Kete Loom は [Kete Code](https://ketecode.ai) を支える skill ライブラリです。提供するのは、**skill**(必要なときにエージェントが読み込むフォルダー)、**agent**(作業を委任するサブエージェント)、**command**(ユーザーが入力するスラッシュコマンド)、**rule**(常に適用される短いガイダンス)、**hook**(エージェントのツール呼び出しの前後や、エージェントが作業を終えるときに実行されるチェック)、そして **MCP サーバー設定**です。すべてのアイテムが次の条件を満たしています。
 
 - **ポータブル**: [Agent Skills](https://agentskills.io) 形式のうち最も厳格な共通サブセットだけを使うため、どのホストにも拒否されません。
 - **テスト済み**: skill と agent にはトリガー eval が付属しており、適切なリクエストでは読み込まれ、無関係なリクエストでは邪魔をしないことを確認しています。さらに規律系の skill には振る舞い eval があり、プレッシャーのかかる状況でもエージェントが実際にそれに従うことを、skill なしの実行と比較して確認しています。

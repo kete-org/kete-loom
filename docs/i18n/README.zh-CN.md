@@ -4,8 +4,8 @@
 
 <h1 align="center">Kete Loom</h1>
 
-<p align="center"><strong>为编程 agent 精选并经过测试的 Agent Skills、subagent 与命令。</strong><br/>
-一套源文件，无需改动即可安装到 Claude Code、Codex、OpenCode、Cursor、Gemini CLI、GitHub Copilot、Kete Code 和 Kiro。</p>
+<p align="center"><strong>教会你的编程 agent 检查自己的工作。</strong><br/>
+经过测试的 skill、subagent、命令与 hook，适用于 Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode、Kete Code 和 Kiro。</p>
 
 <!-- translated from README.md, source 280bd282ebf6 -->
 
@@ -17,7 +17,29 @@
 
 ---
 
-Kete Loom 是 [Kete Code](https://ketecode.ai) 背后的 skill 库。它提供 **skill**（技能，agent 在相关时加载的文件夹）、**agent**（可被委派任务的 subagent，即子代理）、**命令**（你输入的斜杠命令）、**规则**（简短、始终生效的指导）、**hook**（在 agent 调用工具前后以及它完成工作时运行的检查）和 **MCP 服务器配置**。它坚持质量优先：条目宁少勿滥，而且每一项都满足以下要求：
+编程 agent 总是很快就说“完成了”。Kete Loom 帮它们养成良好的工作习惯：先写测试，运行检查，给出证据，并说明哪些内容没有检查。
+
+```bash
+npx @ketecode/loom install --profile developer
+```
+
+然后在你的 agent 中：
+
+| 输入 | 用途 |
+|---|---|
+| `/plan-feature` | 在写代码之前得到一份分步计划 |
+| `/tdd` | 从一个失败的测试开始实现改动 |
+| `/review` | 检查你的改动是否有 bug 或缺少测试 |
+| `/verify` | 运行构建、lint 和测试，查看哪些通过了 |
+| `/commit` | 用清晰的提交信息提交工作 |
+
+你不必输入命令：skill 在合适的时候也会自动加载。
+
+去掉 `--profile developer` 即可安装全部内容，其中包括用来质疑你的计划的 `/grill-me`、在发布前检查移动应用的 `/mobsf`，以及 Stripe、Paystack、Flutterwave、M-Pesa、MTN MoMo 和 Hubtel 支付。
+
+## 包含内容
+
+Kete Loom 是 [Kete Code](https://ketecode.ai) 背后的 skill 库。它提供 **skill**（技能，agent 在相关时加载的文件夹）、**agent**（可被委派任务的 subagent，即子代理）、**命令**（你输入的斜杠命令）、**规则**（简短、始终生效的指导）、**hook**（在 agent 调用工具前后以及它完成工作时运行的检查）和 **MCP 服务器配置**。每一项都满足以下要求：
 
 - **可移植**：采用 [Agent Skills](https://agentskills.io) 格式中最严格的通用子集，任何宿主都不会拒绝加载；
 - **经过测试**：skill 和 agent 都附带触发评测（trigger eval），确保它们在该出现的请求中被加载，在无关请求中不会干扰；纪律类 skill 还附带行为评测（behaviour eval），与不使用该 skill 的运行对比，检查 agent 在压力下是否真正遵循它们；
