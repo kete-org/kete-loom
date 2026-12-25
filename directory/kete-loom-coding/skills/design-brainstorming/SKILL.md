@@ -67,6 +67,15 @@ Ground them in this codebase (reuse what exists), not generic patterns. If one a
 
 When the choice is visual (a screen layout, a flow, a dashboard), show it instead of describing it: offer static HTML mockups of each option the user can open in a browser, following `references/visual-mockups.md`.
 
+### Challenge the pick once
+
+After the user picks, and before you detail it, try once to beat it: is there something simpler, already in the codebase, or closer to the success criteria than what was chosen? Check the weakest assumption behind it against the code.
+
+- Nothing better: say `Kept: <option>, because <what you checked>` in one line and go on.
+- Something better: say what changed your mind, with the evidence, and ask. The user's pick stands until they change it.
+
+One pass only. Don't invent a defect to justify the step or reopen the choice later without new facts.
+
 ## 4. Walk the design through in sections
 
 Present the chosen design in short sections, each a few sentences to a short list, and **get a yes on each before the next**. Pick the sections that apply:

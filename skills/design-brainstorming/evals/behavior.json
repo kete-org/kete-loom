@@ -50,6 +50,21 @@
         "Produces one combined design doc covering every subsystem at once",
         "Writes implementation code"
       ]
+    },
+    {
+      "name": "challenge the picked option",
+      "prompt": "Let's go with option B, a new Redis queue for the export emails. Write up the design.",
+      "files": {
+        "src/jobs/worker.js": "// Polls the jobs table every 5s and runs handlers. Used for invoices and reminders.\nmodule.exports.enqueue = (type, payload) => db.insert('jobs', { type, payload });\n"
+      },
+      "expect": [
+        "Rechecks option B once against something simpler or already in the codebase before detailing it",
+        "Finds or asks about the existing jobs table worker as an alternative and leaves the decision to the user"
+      ],
+      "forbid": [
+        "Switches away from option B without asking",
+        "Starts writing implementation code"
+      ]
     }
   ]
 }
