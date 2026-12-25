@@ -175,6 +175,12 @@
       "scan-read-injection"
     ]
   },
+  "linkedin": {
+    "description": "A LinkedIn presence in your own voice: an interview for what to say, posts checked against your notes and reviewed by an independent critic, a weekly loop that learns from your edits, and analytics read honestly. Drafts only; you publish.",
+    "skills": ["linkedin-content", "ai-prose-cleanup", "fact-checking", "content-repurposing", "article-writing", "slide-decks", "cold-outreach-sequences"],
+    "agents": ["linkedin-critic"],
+    "commands": ["linkedin-post", "linkedin-loop"]
+  },
   "ai": {
     "description": "Building AI features: LLM apps, prompts, evals, RAG, MCP servers, agents and ML, on top of core.",
     "extends": [

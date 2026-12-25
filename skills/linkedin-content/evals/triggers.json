@@ -8,7 +8,10 @@
     "Plan my LinkedIn posts for next week, I want to be known for pricing and sales ops",
     "Here's my LinkedIn analytics export for the last 3 months, which posts actually worked and why?",
     "Turn this list of 8 onboarding mistakes into a LinkedIn carousel",
-    "Build my LinkedIn voice profile from these three posts I wrote"
+    "Build my LinkedIn voice profile from these three posts I wrote",
+    "honestly I have nothing to post about on linkedin, can you interview me and find something",
+    "This is what I actually posted on LinkedIn vs your draft from Tuesday, learn from what I changed",
+    "We want 6 of our engineers posting on LinkedIn, how do we set that up without it turning into corporate copy paste"
   ],
   "should_not_trigger": [
     "Turn this 40-minute conference talk into a LinkedIn post, an X thread and a newsletter",
@@ -18,6 +21,7 @@
     "This blog draft sounds like AI, de-slop it but keep my meaning",
     "Fact-check this press release before we send it out",
     "Triage my inbox and draft replies to the urgent emails",
-    "Write a 2,000-word essay on remote work for our company blog"
+    "Write a 2,000-word essay on remote work for our company blog",
+    "Write a connection request and two follow-up DMs to a head of ops I met at a conference"
   ]
 }

@@ -54,6 +54,7 @@
     "./agents/java-reviewer/AGENT.md",
     "./agents/kotlin-build-resolver/AGENT.md",
     "./agents/kotlin-reviewer/AGENT.md",
+    "./agents/linkedin-critic/AGENT.md",
     "./agents/mle-reviewer/AGENT.md",
     "./agents/network-config-reviewer/AGENT.md",
     "./agents/payments-reviewer/AGENT.md",
