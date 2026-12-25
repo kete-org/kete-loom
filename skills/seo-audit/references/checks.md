@@ -4,6 +4,8 @@ Read this when auditing a live site. Replace `$SITE` with the origin, for exampl
 
 ## Fetching
 
+`scripts/site-snapshot.js` covers robots.txt, the sitemap, status codes, redirects, canonicals, titles, headings and JSON-LD for up to 300 URLs. Use the commands below to confirm one of its findings by hand, or when Node isn't available.
+
 ```sh
 # robots.txt and sitemap
 curl -s "$SITE/robots.txt"
@@ -53,6 +55,7 @@ Search for:
 | mobile | Viewport tag, readable text | Desktop-only layout |
 | links | Real `<a href>`, descriptive anchors | JS-only navigation, "click here" |
 | links | No broken or redirected internal links | Links to old URLs after a migration |
+| pagination | Each page of a list has its own canonical | Page 2 and later point to page 1 |
 | hreflang | Reciprocal, canonical targets | One-way annotations |
 
 ## Migration checks

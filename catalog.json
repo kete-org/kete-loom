@@ -2165,13 +2165,14 @@
     },
     {
       "name": "seo-audit",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "business",
       "risk": "network",
       "requires": [
+        "node",
         "curl"
       ],
-      "description": "Technical and on-page SEO audit of a website or its source code, covering crawlability, robots.txt and sitemaps, indexation and canonicals, titles and meta descriptions, structured data, Core Web Vitals, and internal linking, ending in a fix list ranked by impact and effort. Use when someone asks why pages are not ranking or not indexed, wants an SEO health check before or after a launch or migration, or needs a prioritised list of search fixes for a site.",
+      "description": "Technical, on-page and AI-search audit of a website or its source code, covering crawlability, robots.txt and AI crawlers, sitemaps, indexation and canonicals, titles, structured data, Core Web Vitals, internal links, and whether ChatGPT, Perplexity, Claude or Google AI Overviews can read and cite the site, ending in a ranked fix list with evidence and a before/after check that proves each fix. Use when someone asks why pages are not ranking, not indexed or not cited in AI answers, wants an SEO, GEO or AEO health check around a launch or migration, wants to know if AI bots are blocked, or needs to confirm an SEO fix worked.",
       "path": "skills/seo-audit"
     },
     {
@@ -3565,6 +3566,20 @@
       "path": "agents/security-reviewer"
     },
     {
+      "name": "seo-finding-checker",
+      "version": "0.1.0",
+      "category": "business",
+      "risk": "network",
+      "requires": [],
+      "tools": [
+        "read",
+        "search",
+        "shell"
+      ],
+      "description": "Independent checker for a finished or draft SEO or AI-visibility audit that takes each finding, re-opens the evidence it rests on (snapshot, source file, robots.txt or export) and tries to prove it wrong, returning confirmed, refuted or unproven per finding plus any invented figure, unsupported promise or missed blocker, without editing the site or the report. Use when an SEO audit from an agent, agency or tool needs checking before anyone acts on it, or when the seo-audit skill or its loop needs a second read of its fix list.",
+      "path": "agents/seo-finding-checker"
+    },
+    {
       "name": "silent-failure-hunter",
       "version": "0.1.0",
       "category": "coding",
@@ -4241,6 +4256,15 @@
       "requires": [],
       "description": "Scan the current change for vulnerabilities, leaked secrets and unsafe dependencies, and report findings by severity.",
       "path": "commands/security-scan.md"
+    },
+    {
+      "name": "seo-loop",
+      "version": "0.1.0",
+      "category": "business",
+      "risk": "writes-files",
+      "requires": [],
+      "description": "Run one bounded turn of an SEO routine - audit (snapshot and checked fix list), fix (one finding, with approval), verify (prove it on the live site) or review (what changed since last time, from real data). Never promises rankings.",
+      "path": "commands/seo-loop.md"
     },
     {
       "name": "sessions",

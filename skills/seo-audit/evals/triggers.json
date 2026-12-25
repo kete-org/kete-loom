@@ -4,13 +4,18 @@
     "Do an SEO health check on https://shop.example.com before we launch next week",
     "We moved from WordPress to Next.js and organic traffic dropped 40%. Find the technical SEO problems.",
     "Check our robots.txt, sitemap, canonicals and meta titles and give me a prioritised fix list",
-    "Search Console says 300 pages are 'Crawled - currently not indexed'. What should we fix first?"
+    "Search Console says 300 pages are 'Crawled - currently not indexed'. What should we fix first?",
+    "ChatGPT and Perplexity never mention our clinic even when I ask for clinics in our town, competitors come up every time. can you look at our site and see if we're blocking them or something",
+    "I pushed the canonical fix for the shop pages last night, compare the site with the snapshot from tuesday and tell me if its really gone",
+    "our cloudflare robots.txt has a bunch of AI bots in it that nobody here added, which ones cost us visibility and which are only training?"
   ],
   "should_not_trigger": [
     "Our LCP is 5 seconds on the product page, profile the bundle and fix the slow hero image loading",
     "Plan a three-month launch campaign for our new budgeting app across email and LinkedIn",
     "Write a 1500-word blog post about how small shops can accept mobile money",
     "Audit the checkout form for screen reader and keyboard accessibility problems",
-    "Size the market for accounting software for SMEs in West Africa"
+    "Size the market for accounting software for SMEs in West Africa",
+    "Build a scraper that collects prices from three competitor shops every night, respecting robots.txt",
+    "Our docs chatbot gives answers without citing the right page, figure out if retrieval or the prompt is to blame"
   ]
 }

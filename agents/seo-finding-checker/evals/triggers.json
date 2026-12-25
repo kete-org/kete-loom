@@ -1,0 +1,12 @@
+{
+  "should_trigger": [
+    "An agency sent us this 40-page SEO report with a 28/100 score, can you check whether the critical findings are actually true before we pay them to fix it?",
+    "Double check the fix list from the audit against snapshot.json, I don't want to touch robots.txt because of a false alarm",
+    "The audit says GPTBot is blocked on our site and we have no schema at all. Verify each claim against the evidence and tell me which ones hold up"
+  ],
+  "should_not_trigger": [
+    "Audit our site and tell me why the product pages aren't indexed",
+    "Fact-check the statistics in this blog post about mobile money before I publish it",
+    "Review my branch that changes the sitemap generator for bugs"
+  ]
+}
