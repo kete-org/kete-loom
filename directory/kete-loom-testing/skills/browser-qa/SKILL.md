@@ -18,7 +18,7 @@ Before opening the browser, confirm:
 3. **What changed** or what matters most, if anything. Weight the pass toward it.
 4. **What is off limits**: sending emails or SMS, real payments, deleting shared data. When an action would have an external effect you weren't cleared for, stop and ask.
 
-If you have no way to control a browser, write the checklist from steps 1 to 5 and hand it to the user.
+If you have no way to control a browser, write the checklist from steps 1 to 6 and hand it to the user.
 
 ## 0.5 Start the app if it isn't running
 
@@ -78,7 +78,21 @@ Keep the console and network log open during every journey.
 - Network: any 4xx or 5xx, requests that take more than a couple of seconds, duplicate requests for the same thing, secrets or personal data in URLs or responses that shouldn't be there.
 - Note which user action produced each one.
 
-## 6. Verify before you report
+## 6. Be the worst user
+
+Go through the most important journey once more as someone impatient, distracted and careless. Stay inside the limits agreed in step 0, and only on a local or test environment.
+
+- Read nothing: click the most prominent thing on each screen. Where does that lead?
+- Click everything twice, press Enter early, and press Back at the worst moment.
+- Leave halfway: close the tab, let the session expire, come back later. Is the work still there, and does the app say what happened?
+- Go offline or slow the network in the middle of a save. Is the message true, and is there a way out besides retrying?
+- Paste the wrong thing: a whole paragraph in a name field, a price with a currency sign, a phone number with spaces.
+- Open a deep link while signed out, and an old link to something deleted.
+- At each screen ask "what is this, and what do I do now?" If the page doesn't answer, that is a finding.
+
+If the host has subagents, give this step to a fresh one with only the URL, the test account, the limits and this list. It hasn't seen how the app is meant to work, which is the point. Reproduce its findings yourself in step 7.
+
+## 7. Verify before you report
 
 For each issue: reproduce it a second time from a fresh page load. If it doesn't reproduce, report it as intermittent with what you observed, not as a confirmed bug. Check it isn't caused by your own test data or an expired session.
 
