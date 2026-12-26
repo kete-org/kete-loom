@@ -108,6 +108,12 @@ const HIDDEN = {
   'a # line inside a quoted name': '      - {name: "a\n        # b", uses: evil/x@main}\n',
   'a tagged value': '      - uses: !!str evil/x@main\n',
   'a folded value': '      - uses: >-\n          evil/x@main\n',
+  'a list in brackets': '      [uses: evil/x@main]\n',
+  'an alias as the key': '      - name: &u uses\n        run: x\n      - *u : evil/x@main\n',
+  'a false text block in a quoted string': '      [{name: "x\n       a: |\n        ", uses:\n        evil/x@main}]\n',
+  'a docker image behind a false text block': '      [{name: "x\n       a: |\n        ", uses: docker://evil/x}]\n',
+  'a colon on the next line': '      [{uses\n        : evil/x@main}]\n',
+  'a quote after a misleading one': '      [{a: b- "x, c: "y\n       a: |\n        ", uses:\n        evil/x@main}]\n',
   'an alias': '      - uses: *x\n',
   'a false text block': '      [{name: "b: |\n         c"}, {uses:\n         evil/x@main}]\n',
 };
@@ -143,4 +149,11 @@ test('action-check stops for local actions it cannot read', async () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('action-check reads reusable workflows from a .github repository, and ordinary quoting', async () => {
+  const r = await check(`o/.github/.github/workflows/x.yml@${A}\n        name: Don't "stop\n      - run: echo " $X "\n      - { name: "a, b", run: 'it''s' } # "x\n      - name: "x: y" # it's`);
+  assert.match(r.out, /1 use\(s\)/);
+  assert.doesNotMatch(r.out, /not a form|unusual|several lines/);
+  assert.strictEqual((await check(`o/..@${A}`)).status, 1);
 });

@@ -25,7 +25,7 @@ const fetch = async (url, init) => ({
   },
 });
 
-async function gate(name, before, after) {
+async function gate(name, before, after, extra = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-byp-'));
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...a], { cwd: dir, stdio: 'pipe' });
   try {
@@ -36,7 +36,7 @@ async function gate(name, before, after) {
     fs.writeFileSync(path.join(dir, name), after);
     const out = [];
     try {
-      return { status: await main(['--lock', path.join(dir, name), '--base', 'HEAD', '--lookup'], { say: (l) => out.push(l), fetch, now: Date.parse('2026-01-01') }), out: out.join('\n') };
+      return { status: await main(['--lock', path.join(dir, name), '--base', 'HEAD', '--lookup', ...extra], { say: (l) => out.push(l), fetch, now: Date.parse('2026-01-01') }), out: out.join('\n') };
     } catch (e) {
       if (!(e instanceof InputError)) throw e;
       return { status: 2, out: e.message };
@@ -74,6 +74,8 @@ const BYPASSES = {
     'a namesake in another scope': npm({ a: ok('a', '1.0.0'), chalk: { ...ok('chalk', '5.0.0'), resolved: 'https://registry.npmjs.org/@evil/chalk/-/chalk-5.0.0.tgz' } }),
     'a package without a version': npm({ a: ok('a', '1.0.0'), b: { ...ok('b', '1.0.0'), version: undefined } }),
     'an install script left out of the lockfile': npm({ a: ok('a', '1.0.0'), scripty: ok('scripty', '1.0.0') }),
+    'a new package without a hash': npm({ a: ok('a', '1.0.0'), b: { ...ok('b', '1.0.0'), integrity: undefined } }),
+    'an old-style address in the version': JSON.stringify({ ...JSON.parse(NPM), lockfileVersion: 2, dependencies: { a: { version: 'https://evil.example/a.tgz' } } }),
     'an old-style section with another address': JSON.stringify({ ...JSON.parse(NPM), lockfileVersion: 2, dependencies: { a: { version: '1.0.0', resolved: 'https://evil.example/a.tgz' } } }),
   }],
   'pnpm-lock.yaml': [PNPM, {
@@ -84,17 +86,21 @@ const BYPASSES = {
     'deeper indentation': pnpmWith('\n  n@1.0.0:\n      resolution: {integrity: sha512-good, tarball: https://evil.example/e.tgz}'),
     'a package only in snapshots': `${PNPM}\n  evil@1.0.0: {}\n`,
     'a second key style for the section': PNPM.replace('snapshots:', '"packages":\n\n  evil@1.0.0:\n    resolution: {integrity: sha512-good}\n\nsnapshots:'),
+    'an indented second document': `---\n${PNPM}---\n${PNPM.replace(/a@1/g, 'evil@1').replace(/^(?=.)/gm, ' ')}`,
     'a lone carriage return': PNPM.replace("  a@1.0.0:\n", "  # x\r  evil@1.0.0:\r    resolution: {integrity: sha512-good}\n  a@1.0.0:\n"),
   }],
   'yarn.lock': [YARN, {
     'no blank line between entries': `${YARN}evil@^1.0.0:\n  version "1.0.0"\n`,
     'two spaces before the version': `${YARN}\nevil@^1.0.0:\n  version  "1.0.0"\n`,
     'a link key beside a real one': `${YARN}\nevil@^1.0.0, "z@link:./z":\n  version "1.0.0"\n`,
+    'a name that hides the real one': `${YARN}\nevil@^1.0.0:\n  name lodash\n  version "4.17.21"\n`,
+    'an entry without an address': `${YARN}\nb@^1.0.0:\n  version "1.0.0"\n`,
     'an address given twice': YARN.replace('  integrity', '  resolved "https://evil.example/a.tgz"\n  integrity'),
   }],
   'Cargo.lock': [CARGO, {
     'no spaces around =': `${CARGO}\n[[package]]\nname = "evil"\nversion = "1.0.0"\nsource="registry+https://github.com/rust-lang/crates.io-index"\n`,
     'spaces inside the brackets': `${CARGO}\n[[ package ]]\nname = "evil"\nversion = "1.0.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n`,
+    'a git copy of the index': `${CARGO}\n[[package]]\nname = "n"\nversion = "1.0.0"\nsource = "git+https://github.com/rust-lang/crates.io-index?rev=aa#aa"\n`,
     'a checksum crates.io does not have': CARGO.replace('version = "1.0.0"', 'version = "1.0.1"').replace('"good"', '"bad"'),
   }],
   'uv.lock': [UV, {
@@ -102,11 +108,17 @@ const BYPASSES = {
     'single quotes': uvN("source = { registry = 'https://evil.example/simple' }"),
     'a wheel in the repository': uvN('source = { path = "vendor/n-1.0.0-py3-none-any.whl" }'),
     'the file of another package': uvN('source = { registry = "https://pypi.org/simple" }\nsdist = { url = "https://files.pythonhosted.org/packages/evil-6.6.6.tar.gz", hash = "sha256:bad" }'),
+    'a folder key beside an address': uvN('source = { url = "https://evil.example/n-1.0.0-py3-none-any.whl", directory = "x" }'),
+    'a virtual key beside a registry': uvN('source = { registry = "https://pypi.org/simple", virtual = "." }'),
+    'no source': uvN(''),
+    'one file of a locked version swapped': UV.replace('size = 1 }\n', 'size = 1 }\nwheels = [{ url = "https://files.pythonhosted.org/packages/evil-6.6.6-py3-none-any.whl", hash = "sha256:bad" }]\n'),
     'a file without a hash': uvN('source = { registry = "https://pypi.org/simple" }\nsdist = { url = "https://files.pythonhosted.org/packages/evil-6.6.6.tar.gz" }'),
   }],
   'requirements.txt': [REQ, {
     'a line after a comment ending in a backslash': `${REQ}# pinned below \\\nevil==1.0.0\n`,
     'a line after a form feed': `${REQ}# note\fevil==1.0.0\n`,
+    'a utf-7 comment': `# coding: utf-7\n# x +AAo-evil==1.0.0\n${REQ}`,
+    'an escape in a comment': `# coding: unicode_escape\n# x \\nevil==1.0.0\n${REQ}`,
     'another index': `--index-url https://evil.example/simple\n${REQ}`,
     'a bare address': `${REQ}https://evil.example/n-1.0.0-py3-none-any.whl\n`,
     'a git address': `${REQ}git+https://github.com/evil/n\n`,
@@ -135,7 +147,10 @@ test('Yarn 2+: passes untouched, and stops when the two versions differ or code 
   assert.strictEqual((await gate('yarn.lock', BERRY, BERRY)).status, 0);
   const add = (resolution) => `${BERRY}\n"n@npm:^1.0.0":\n  version: 1.0.0\n  resolution: "${resolution}"\n  languageName: node\n  linkType: hard\n`;
   assert.strictEqual((await gate('yarn.lock', BERRY, add('n@npm:1.0.0'))).status, 0);
-  for (const bad of ['n@npm:6.6.6', 'n@exec:./x.js', 'n@https://evil.example/n.tgz']) assert.notStrictEqual((await gate('yarn.lock', BERRY, add(bad))).status, 0, bad);
+  const patched = 'n@patch:n@patch%3An@npm%253A1.0.0%23optional!builtin<compat/n>%3A%3Aversion=1.0.0&hash=aa#./n.patch::version=1.0.0&hash=bb&locator=own%40workspace%3A.';
+  assert.strictEqual((await gate('yarn.lock', BERRY, add(patched))).status, 0);
+  assert.notStrictEqual((await gate('yarn.lock', BERRY, add(patched.replace('253A1.0.0', '253A6.6.6')))).status, 0);
+  for (const bad of ['n@npm:6.6.6', 'n@npm:1.0.0::%5f_archiveUrl=https%3A%2F%2Fevil.example%2Fn.tgz', 'n@npm:1.0.0::other=1', 'n@exec:./x.js', 'n@https://evil.example/n.tgz']) assert.notStrictEqual((await gate('yarn.lock', BERRY, add(bad))).status, 0, bad);
 });
 
 test('a new lockfile does not get to choose its own download addresses', async () => {
@@ -167,4 +182,30 @@ test('a very long line cannot hang the check', async () => {
 test('printed names cannot carry GitHub workflow commands', () => {
   const s = plain('::stop-commands::x ##[add-mask]y');
   assert.ok(!s.includes('::') && !s.includes('##['), s);
+});
+
+test('a tarball of another commit under the same version is flagged', async () => {
+  const at = (sha) => npm({ g: { version: '1.0.0', resolved: `https://codeload.github.com/org/g/tar.gz/${sha.repeat(40)}` } });
+  assert.strictEqual((await gate('package-lock.json', at('1'), at('6'))).status, 1);
+  const pnpm = (sha) => pnpmWith(`\n  g@https://codeload.github.com/org/g/tar.gz/${sha.repeat(40)}:\n    resolution: {tarball: https://codeload.github.com/org/g/tar.gz/${sha.repeat(40)}}\n    version: 1.0.0`);
+  assert.strictEqual((await gate('pnpm-lock.yaml', pnpm('1'), pnpm('6'))).status, 1);
+});
+
+test('a private package cannot move to the public registry unnoticed', async () => {
+  const corp = npm({ 'acme-utils': { version: '1.0.0', resolved: 'https://npm.corp.example/acme-utils/-/acme-utils-1.0.0.tgz', integrity: 'sha512-good' } });
+  const open = npm({ 'acme-utils': ok('acme-utils', '99.0.0') });
+  assert.strictEqual((await gate('package-lock.json', corp, open, ['--private', 'acme-'])).status, 1);
+  assert.strictEqual((await gate('package-lock.json', corp, open)).status, 1);
+  assert.strictEqual((await gate('package-lock.json', NPM, npm({ a: ok('a', '1.0.0'), 'acme-new': ok('acme-new', '1.0.0') }), ['--private', 'acme-'])).status, 1);
+});
+
+test('lockfiles without outside packages pass', async () => {
+  const own = 'version = 4\n\n[[package]]\nname = "own"\nversion = "0.1.0"\n';
+  for (const [name, body] of [['Cargo.lock', own], ['go.sum', ''], ['package-lock.json', npm({})]]) assert.strictEqual((await gate(name, body, body)).status, 0, name);
+});
+
+test('uv: a file added to a locked version passes when the registry has it', async () => {
+  const more = UV.replace('size = 1 }\n', 'size = 1 }\nwheels = [{ url = "https://files.pythonhosted.org/packages/a-1.0.0-py3-none-any.whl", hash = "sha256:good" }]\n');
+  assert.notStrictEqual(more, UV);
+  assert.strictEqual((await gate('uv.lock', UV, more)).status, 0);
 });

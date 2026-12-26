@@ -8,16 +8,29 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const SCRIPTS = path.join(__dirname, '..', '..', 'skills', 'sbom-supply-chain', 'scripts');
-const { InputError, plain } = require(path.join(SCRIPTS, 'packages.js'));
+const { InputError, plain, readText } = require(path.join(SCRIPTS, 'packages.js'));
 const lockDiff = require(path.join(SCRIPTS, 'lock-diff.js'));
 const actionCheck = require(path.join(SCRIPTS, 'action-check.js'));
 
 // go.sum, not go.mod: it has the hashes.
-const LOCK = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|Cargo\.lock|go\.sum|requirements[^/]*\.txt)$/;
+const LOCK = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|Cargo\.lock|go\.sum|requirements[^/]*\.txt|requirements\/[^/]+\.txt)$/;
 // Lockfiles nothing here can read. A change to one needs a person.
 const UNREAD = /(^|\/)(bun\.lockb?|deno\.lock|Pipfile\.lock|pdm\.lock|pylock[^/]*\.toml|Gemfile\.lock|composer\.lock|packages\.lock\.json|gradle\.lockfile|pubspec\.lock|Podfile\.lock|Package\.resolved|mix\.lock)$/;
 const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 const flags = (name, values) => values.flatMap((v) => [name, v]);
+
+// Requirements files include others, under any name.
+function included(cwd, files, tracked) {
+  const all = new Set(files);
+  for (const f of all) {
+    if (!/\.(txt|in)$/.test(f)) continue;
+    for (const m of readText(path.resolve(cwd, f)).matchAll(/^\s*(?:-r|-c|--requirement|--constraint)[\s=]*(\S+)/gm)) {
+      const target = path.posix.join(path.posix.dirname(f), m[1]);
+      if (tracked.includes(target)) all.add(target);
+    }
+  }
+  return [...all];
+}
 
 async function run(env, { cwd, say, fetch, now, tags }) {
   const list = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).split('\0').filter((f) => f && !/(^|\/)node_modules\//.test(f));
@@ -33,7 +46,7 @@ async function run(env, { cwd, say, fetch, now, tags }) {
     }
   };
 
-  const chosen = lines(env.INPUT_LOCKFILES), locks = chosen.length ? chosen : list('ls-files', '-z').filter((f) => LOCK.test(f));
+  const chosen = lines(env.INPUT_LOCKFILES), tracked = list('ls-files', '-z'), locks = chosen.length ? chosen : included(cwd, tracked.filter((f) => LOCK.test(f)), tracked);
   if (!base || base.startsWith('-')) { say('COULD NOT CHECK: set `base` to a branch, tag or commit. It is only known by itself on pull requests.'); return 2; }
   for (const f of locks) {
     await step(f, () => lockDiff.main(['--lock', path.resolve(cwd, f), '--base', base, '--lookup', '--min-age', env.INPUT_MIN_AGE || '3', ...flags('--private', lines(env.INPUT_PRIVATE)), ...allow], { say, fetch, now }));

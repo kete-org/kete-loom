@@ -78,7 +78,7 @@ test('sbom-check reports a missing optional package without failing', () => {
 
 const LOCKS = {
   'pnpm-lock.yaml': ['npm', "lockfileVersion: '9.0'\n\npackages:\n\n  a@1.0.0:\n    resolution: {integrity: x}\n\n  '@s/b@2.0.0':\n    resolution: {integrity: x}\n\nsnapshots:\n\n  a@1.0.0: {}\n", ['a@1.0.0', '%40s/b@2.0.0']],
-  'yarn.lock': ['npm', '# yarn lockfile v1\n\n\n"@s/b@^2.0.0", "@s/b@~2.0.0":\n  version "2.0.0"\n  dependencies:\n    version "^7.0.0"\n\na@^1.0.0:\n  version "1.0.0"\n', ['%40s/b@2.0.0', 'a@1.0.0']],
+  'yarn.lock': ['npm', '# yarn lockfile v1\n\n\n"@s/b@^2.0.0", "@s/b@~2.0.0":\n  version "2.0.0"\n  resolved "https://registry.yarnpkg.com/@s/b/-/b-2.0.0.tgz"\n  dependencies:\n    version "^7.0.0"\n\na@^1.0.0:\n  version "1.0.0"\n  resolved "https://registry.yarnpkg.com/a/-/a-1.0.0.tgz"\n', ['%40s/b@2.0.0', 'a@1.0.0']],
   'Cargo.lock': ['cargo', 'version = 4\n\n[[package]]\nname = "own"\nversion = "0.1.0"\n\n[[package]]\nname = "serde"\nversion = "1.0.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n', ['serde@1.0.1']],
   'uv.lock': ['pypi', 'version = 1\n\n[[package]]\nname = "own"\nversion = "0.1.0"\nsource = { virtual = "." }\n\n[[package]]\nname = "jinja2"\nversion = "3.1.6"\nsource = { registry = "https://pypi.org/simple" }\n', ['Jinja2@3.1.6']],
   'poetry.lock': ['pypi', '[[package]]\nname = "typing-extensions"\nversion = "4.1.0"\n', ['typing_extensions@4.1.0']],

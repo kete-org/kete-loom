@@ -71,3 +71,12 @@ test('the action stops when a lockfile it cannot read is changed', async () => {
   assert.match(r.out, /bun\.lock/);
   assert.strictEqual((await action({}, {}, { 'package-lock.json': lock('1.0.0'), 'bun.lock': '{}' })).status, 0);
 });
+
+test('the action checks requirements files that other requirements files include', async () => {
+  const base = { 'requirements.txt': '-r requirements/base.txt\n-r deps/more.in\n', 'requirements/base.txt': 'a==1.0.0\n', 'deps/more.in': 'b==1.0.0\n' };
+  assert.strictEqual((await action({}, {}, base)).status, 0);
+  for (const f of ['requirements/base.txt', 'deps/more.in']) {
+    const r = await action({ [f]: `${base[f]}--index-url https://evil.example/simple\n` }, {}, base);
+    assert.strictEqual(r.status, 1, r.out);
+  }
+});

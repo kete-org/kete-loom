@@ -17,7 +17,7 @@ const { InputError, plain, readText, show } = require('./packages.js');
 
 const USAGE = 'usage: action-check.js [<repository folder>] [--allow <owner/repo@commit>]...';
 // Every `uses:` on a line, with whatever follows it.
-const USES = /(?:^|[\s,{"'-])uses["']?\s*:\s*(["']?)([^\s"',}]*)\1/g;
+const USES = /(?:^|[\s,[{"'-])uses["']?\s*:\s*(["']?)([^\s"',}]*)\1/g;
 
 function files(root) {
   const out = [];
@@ -32,9 +32,27 @@ function files(root) {
   return out.sort();
 }
 
+// Follows brackets and quotes on one line outside text blocks. Returns how many brackets are open after it, or
+// null if a quoted string is left open: the next lines are then text, whatever they look like.
+function openAfter(l, depth) {
+  let s = l.replace(/^\s*(?:- +)*/, '');
+  if (!depth) {
+    s = s.replace(/^(?:"[^"\\]*"|'[^']*'|[^\s"'#[\]{}&*!|>%@`,][^#]*?)\s*:(?=\s)\s*/, '');
+    if (!/^(?:[&!]\S*\s+)*["'[{]/.test(s)) return 0; // plain text to the end of the line
+  }
+  const token = /\s+(?:#.*)?|([[{])|([\]}])|[,:]|[&*!][^\s,[\]{}]*|"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s,[\]{}"'#:&*!](?:[^\s,[\]{}:]|:(?![\s,[\]{}]|$)|\s+(?![\s#]))*/y;
+  while (token.lastIndex < s.length) {
+    const m = token.exec(s);
+    if (!m) return null;
+    depth += m[1] ? 1 : m[2] ? -1 : 0;
+  }
+  return Math.max(0, depth);
+}
+
 // Every use in one file: { line, what, comment } or { line, what, odd: why it can't be read }.
 function usesIn(text) {
   const out = [];
+  let depth = 0; // open brackets
   let block = -1; // the column of the key whose text block (`run: |`) we are in
   // GitHub's YAML reader also ends lines at these characters.
   text.split(/\r\n|[\r\n\x85\u2028\u2029]/).forEach((l, i) => {
@@ -43,7 +61,7 @@ function usesIn(text) {
     if (column <= block) block = -1;
     const inBlock = block >= 0;
     const start = l.match(/^(\s*(?:- +)*)(?:&\w+ +)?[\w-]+: *[|>][+-]?\d?[+-]?\s*(?:#.*)?$/);
-    if (!inBlock && start) block = start[1].length;
+    if (!inBlock && start && !depth) block = start[1].length;
     for (const m of l.matchAll(USES)) {
       const before = l.slice(0, m.index), what = m[2];
       if (/^\s*#/.test(l) && !/["']/.test(before)) continue; // commented out
@@ -53,8 +71,10 @@ function usesIn(text) {
       else out.push({ line, what, comment: rest && rest[1] });
     }
     if (inBlock || /^\s*#/.test(l)) return;
-    const yaml = l.replace(/\$\{\{.*?\}\}/g, '');
-    if (/^\s*(?:- +)*\?(?:\s|$)/.test(yaml) || /"[^"]*\\[^"]*"\s*:/.test(yaml)) out.push({ line, what: l.trim().slice(0, 60), odd: 'an unusual way to write a key, which can hide an action' });
+    const yaml = l.replace(/\$\{\{.*?\}\}/g, ''), open = openAfter(l, depth);
+    if (/^\s*(?:- +)*(?:\?|:|\*\S+\s*:)(?:\s|$)/.test(yaml) || /[[{,]\s*(?:\?\s|\*[^\s,]+\s*:\s)/.test(yaml) || /"[^"]*\\[^"]*"\s*:/.test(yaml)) out.push({ line, what: l.trim().slice(0, 60), odd: 'an unusual way to write a key, which can hide an action' });
+    else if (open === null) out.push({ line, what: l.trim().slice(0, 60), odd: 'a quoted text that goes on over several lines, which can hide an action. Put it on one line, or use a text block (|)' });
+    depth = open || 0;
   });
   return out;
 }
@@ -107,7 +127,7 @@ async function main(argv, { say, tags = tagsOnGitHub }) {
   const problems = [], notes = [], repos = new Map();
   for (const f of found) if (fs.lstatSync(f).isSymbolicLink()) problems.push([{ at: path.relative(root, f), what: 'workflow' }, 'a link to another file']);
   for (const u of uses) {
-    const m = u.what.match(/^([A-Za-z0-9][\w-]*\/[A-Za-z0-9_][\w.-]*)((?:\/[\w.-]+)*)@([\w./-]+)$/);
+    const m = u.what.match(/^([A-Za-z0-9][\w-]*\/[A-Za-z0-9_.][\w.-]*)((?:\/[\w.-]+)*)@([\w./-]+)$/);
     if (u.odd) problems.push([u, u.odd]);
     else if (u.what.startsWith('./')) { const why = localProblem(root, u.what, found); if (why) problems.push([u, why]); }
     else if (u.what.startsWith('docker://')) { if (!/@sha256:[0-9a-f]{64}$/.test(u.what)) problems.push([u, 'not pinned to a digest, so its contents can change']); }

@@ -85,6 +85,7 @@ function readSbom(file) {
 function compareLock(file, sbom, omitDev, say) {
   if (path.basename(file) === 'go.sum') throw new InputError(`${file} also lists modules the build does not use. Pass go.mod.`);
   const notes = [], odd = [], locked = readLock(file, notes, odd), have = new Set(sbom.packages.map((p) => p.key));
+  if (!locked.length) throw new InputError(`${file}: found no packages in it, so nothing can be compared.`);
   const missing = locked.filter((p) => !have.has(p.key));
   const skipped = missing.filter((p) => p.dev && omitDev);
   const optional = missing.filter((p) => p.optional && !skipped.includes(p));

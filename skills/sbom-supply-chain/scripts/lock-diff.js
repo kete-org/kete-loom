@@ -26,8 +26,8 @@ const MAX_LOOKUPS = 300;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // Only addresses this change brings in are judged. `known` is what the base used anywhere.
-function addressProblem(p, same, before, known) {
-  const type = typeOf(p), mine = new Set(before.filter((o) => o.name === p.name).flatMap(addresses).filter(Boolean).map((a) => a.text));
+function addressProblem(p, same, before, known, hidden) {
+  const type = typeOf(p), used = before.filter((o) => o.name === p.name).flatMap(addresses).filter(Boolean), mine = new Set(used.map((a) => a.text));
   for (const url of p.urls) {
     if (same && same.urls.includes(url)) continue;
     const a = address(url, type);
@@ -36,12 +36,15 @@ function addressProblem(p, same, before, known) {
     if (a.registry && !isOwnFile(a, p)) return `its address is for another package or version: ${a.host}${a.file}`;
     const was = same && same.urls.map((u) => address(u, type)).find((o) => o && o.text === a.text);
     if (was && was.ref !== a.ref && (a.git || was.git)) return `same version, now from another commit of ${a.text}: ${a.ref}`;
-    if (mine.has(a.text) || isPublic(a, type)) continue;
+    if (same && (p.bare || same.bare)) return `same version, now from another address, and no hash to compare: ${url}`;
+    if (mine.has(a.text)) continue;
+    if (isPublic(a, type) && hidden) return `is private, but downloads from the public registry ${a.host}. Anyone can publish that name there`;
+    if (isPublic(a, type) && used.every((o) => isPublic(o, type))) continue;
     if (mine.size) return `now downloads from ${a.text} (before: ${[...mine].join(', ')})`;
     if (a.registry ? known.hosts.has(a.host) : known.texts.has(a.text)) continue;
     return `downloads from ${a.text}, which this project has not used before`;
   }
-  if (!same && p.unhashed && addresses(p).every((a) => isPublic(a, type))) return 'one of its files has no hash, so an altered copy would not be noticed';
+  if (!same && !hidden && p.unhashed && addresses(p).every((a) => isPublic(a, type))) return 'one of its files has no hash, so an altered copy would not be noticed';
   return null;
 }
 
@@ -122,17 +125,21 @@ async function main(argv, { say, fetch, now }) {
     if (is && !was) review.push([p.key, from.length ? `runs a script on install, ${from.map((o) => o.version).join(', ')} did not` : 'new package that runs a script on install']);
   };
   for (const p of after) {
-    const problem = addressProblem(p, old.get(p.key), before, known);
+    const problem = addressProblem(p, old.get(p.key), before, known, isHidden(p, opt.private));
     if (problem) review.push([p.key, problem]);
   }
   for (const p of fresh) if (p.script !== undefined) checkScript(p, p.script, previous(p).some((o) => o.script));
+
+  // A locked Python version may gain files, but only ones the registry has. Elsewhere `compare` has caught it.
+  const gained = after.filter((p) => { const o = old.get(p.key); return typeOf(p) === 'pypi' && o && !o.bare && !altered.includes(p) && p.hashes.some((h) => !o.hashes.includes(h)); });
+  for (const p of gained) if (!opt.lookup || !askable(p, opt.private)) review.push([p.key, 'same version, but lists files it did not list before']);
 
   for (const p of fresh) if (!p.version) review.push([p.key, 'has no exact version, so whatever is newest gets installed']);
 
   if (!opt.lookup) say('  Registry: NOT ASKED. Add --lookup to check for reported malware, and the age and removal of new versions.');
   else {
     // The malware list is asked about every package, not only new ones: many are reported after they were merged.
-    const listed = after.filter((p) => askable(p, opt.private)), asked = fresh.filter((p) => listed.includes(p)), queue = asked.slice(0, MAX_LOOKUPS);
+    const listed = after.filter((p) => askable(p, opt.private)), asked = [...gained, ...fresh].filter((p) => listed.includes(p)), queue = asked.slice(0, MAX_LOOKUPS);
     try {
       for (const [key, r] of await reported(listed, fetch)) if (r.malicious.length) stop.push([key, `reported as malicious: ${r.malicious.join(', ')}`]);
     } catch (e) { stop.push(['malware list', `could not be read, so known malicious packages would not be noticed: ${e.message}`]); }
@@ -144,7 +151,7 @@ async function main(argv, { say, fetch, now }) {
         for (const problem of r.problems) review.push([p.key, problem]);
         const algs = new Set((r.hashes || []).map((h) => h.split(':')[0]));
         if (p.hashes.some((h) => algs.has(h.split(':')[0]) && !r.hashes.includes(h))) stop.push([p.key, 'its hash is not the one the registry has for this version']);
-        if (r.problems.includes(MISSING)) continue;
+        if (r.problems.includes(MISSING) || gained.includes(p)) continue;
         const age = (now - Date.parse(r.at)) / DAY;
         if (Number.isNaN(age)) review.push([p.key, 'could not be looked up: no publish date']);
         else if (age < opt.minAge) review.push([p.key, `published ${plural(Math.max(0, Math.floor(age)), 'day')} ago; the limit is ${opt.minAge}`]);

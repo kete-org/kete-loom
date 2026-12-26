@@ -27,12 +27,12 @@ function npmLock(text, file) {
   if (!doc || !doc.packages) throw new InputError(`${file} is an old npm lockfile (version 1). Refresh it with: npm install --package-lock-only --ignore-scripts`);
   const entries = Object.entries(doc.packages), known = new Set(entries.map(([, e]) => e && e.resolved));
   // Version 2 repeats everything in an older form that npm 6 reads. The two must agree.
-  const legacy = (deps) => { for (const [n, e] of Object.entries(deps || {})) { if (!e || (e.resolved && !known.has(e.resolved))) stop(file, 0, `"dependencies" and "packages" disagree about ${n}`); legacy(e.dependencies); } };
+  const legacy = (deps) => { for (const [n, e] of Object.entries(deps || {})) { if (!e || (e.resolved && !known.has(e.resolved)) || (/:/.test(String(e.version).replace(/^(npm|file):/, '')) && !known.has(e.version))) stop(file, 0, `"dependencies" and "packages" disagree about ${n}`); legacy(e.dependencies); } };
   legacy(doc.dependencies);
   return entries.filter(([p]) => p.includes('node_modules/')).filter(([p, e]) => {
     if (!e || typeof e !== 'object') stop(file, 0, p);
     return !(e.link && !/^[a-z+]+:/i.test(e.resolved || '')); // a folder of this repository
-  }).map(([p, e]) => pack('npm', e.name || p.slice(p.lastIndexOf('node_modules/') + 13), e.version, integrity(e.integrity), [e.resolved], { dev: Boolean(e.dev || e.devOptional), optional: Boolean(e.optional || e.devOptional), script: Boolean(e.hasInstallScript) }));
+  }).map(([p, e]) => pack('npm', e.name || p.slice(p.lastIndexOf('node_modules/') + 13), e.version, integrity(e.integrity), [e.resolved], { dev: Boolean(e.dev || e.devOptional), optional: Boolean(e.optional || e.devOptional), script: Boolean(e.hasInstallScript), unhashed: !e.integrity && !e.inBundle }));
 }
 
 const PNPM_KEY = /^ {2}(?:'([^']+)'|([\w.~/][^\s'"{},[\]]*)):( \{\})?$/;
@@ -51,6 +51,7 @@ function pnpmLock(text, file) {
       if (['packages', 'snapshots'].includes(section) && !['', ' {}'].includes(m[2])) bad();
       return;
     }
+    if (!section) bad();
     if (section !== 'packages' && section !== 'snapshots') return;
     const depth = l.search(/[^ ]/);
     if (depth === 2) {
@@ -87,7 +88,7 @@ function pnpmLock(text, file) {
         entry.read = true;
         entry.local = Boolean(r.directory) && !r.tarball && !r.repo;
         entry.hashes = integrity(r.integrity);
-        entry.bare = !entry.hashes.length;
+        entry.bare = entry.unhashed = !entry.hashes.length;
         entry.urls = [r.tarball, r.repo && `${r.repo}#${r.commit || ''}`].filter(Boolean);
       }
       return;
@@ -137,13 +138,18 @@ function yarnLock(text, file) {
   if (!/^__metadata:$/m.test(text)) {
     return yarnEntries(text, file, ' ', ['name', 'version', 'resolved', 'integrity']).flatMap(({ line, keys, fields }) => {
       if (!fields.version) stop(file, line, keys.join(', '));
-      // Every key gets this entry, so each name in the header is a package of its own.
-      const names = new Set(keys.map((k) => (k.match(/^@?[^@]+@npm:(@?[^@]+)(?:@|$)/) || k.match(/^(@?[^@]+)@/) || [])[1]));
-      if (fields.name) { names.clear(); names.add(fields.name); }
+      if (!fields.resolved) { // only a folder of this repository has no address
+        if (keys.every((k) => /^@?[^@]+@(link|file):/.test(k))) return [];
+        stop(file, line, `${keys.join(', ')} has no address`);
+      }
+      // Every key gets this entry, so each name in the header is a package of its own. `name` only adds one.
+      const names = new Set(keys.map((k) => (k.match(/^@?[^@]+@npm:(@?[^@]+)(?:@|$)/) || k.match(/^(@?[^@]+)@/) || [])[1]).filter((n) => !fields.name || (n && NPM_NAME.test(n))));
+      if (fields.name) names.add(fields.name);
       const sha1 = (fields.resolved || '').match(/#([0-9a-f]{40})$/);
       return [...names].map((n) => {
         if (!n || !NPM_NAME.test(n)) stop(file, line, keys.join(', '));
-        return pack('npm', n, fields.version, [...integrity(fields.integrity), ...(sha1 && !/^git|\.git#/.test(fields.resolved) ? [hash('sha1', sha1[1])] : [])], [fields.resolved]);
+        const hashes = [...integrity(fields.integrity), ...(sha1 && !/^git|\.git#/.test(fields.resolved) ? [hash('sha1', sha1[1])] : [])];
+        return pack('npm', n, fields.version, hashes, [fields.resolved], { unhashed: !hashes.length });
       });
     });
   }
@@ -155,12 +161,13 @@ function yarnLock(text, file) {
     let [, name, protocol = '', rest] = m;
     if (['workspace:', 'link:', 'portal:'].includes(protocol)) return []; // a folder of this repository
     // A patch changes a package that is listed as well; the patch file itself is in the repository.
-    if (protocol === 'patch:') { const inner = decode(rest.split('#')[0]).match(/^(@?[^@]+)@npm:(.+)$/); if (!inner || inner[1] !== name) stop(file, line, fields.resolution); [protocol, rest] = ['npm:', inner[2]]; }
+    while (protocol === 'patch:') { const inner = decode(rest.split('#')[0]).match(/^(@?[^@]+)@(npm:|patch:)(.+)$/); if (!inner || inner[1] !== name) stop(file, line, fields.resolution); [, , protocol, rest] = inner; }
     const urls = [];
     if (protocol === 'npm:') {
-      const [version, extra] = rest.split('::'), archive = (extra || '').match(/(?:^|&)__archiveUrl=([^&]+)/);
+      const cut = rest.indexOf('::'), version = cut < 0 ? rest : rest.slice(0, cut), extra = [...new URLSearchParams(cut < 0 ? '' : rest.slice(cut + 2))];
       if (version !== fields.version) stop(file, line, `${fields.resolution} is not version ${fields.version}`);
-      if (archive) urls.push(decode(archive[1]));
+      if (extra.length > 1 || extra.some(([k]) => k !== '__archiveUrl')) stop(file, line, fields.resolution);
+      if (extra.length) urls.push(extra[0][1]);
     } else urls.push(`${protocol}${rest}`.replace(/#(?:commit=|.*&commit=)/, '#'));
     // Yarn hashes its own archive, so this only compares with a value made under the same cache version.
     const sum = fields.checksum;
@@ -248,8 +255,12 @@ function tomlPackages(text, file) {
 }
 
 function uvLock(text, file) {
-  return tomlPackages(text, file).rows.filter((p) => !(p.source && ['virtual', 'editable', 'directory'].some((k) => k in p.source))).map((p) => {
-    const files = [p.sdist, ...(p.wheels || [])].filter(Boolean), source = p.source || {};
+  return tomlPackages(text, file).rows.filter((p) => {
+    const kinds = Object.keys(p.source || {}).filter((k) => k !== 'subdirectory');
+    if (kinds.length !== 1 || !['registry', 'git', 'url', 'path', 'directory', 'editable', 'virtual'].includes(kinds[0])) stop(file, 0, `the source of ${p.name}`);
+    return !['virtual', 'editable', 'directory'].includes(kinds[0]); // a folder of this repository
+  }).map((p) => {
+    const files = [p.sdist, ...(p.wheels || [])].filter(Boolean), source = p.source;
     const hashes = files.flatMap((f) => digest(f.hash));
     return pack('pypi', p.name, p.version, hashes, [source.registry, source.git, source.url, source.path, ...files.flatMap((f) => [f.url, f.path])], { unhashed: files.length > hashes.length });
   });
@@ -298,6 +309,9 @@ const goSum = (text, file) => text.split(/\r?\n/).flatMap((l, i) => {
 // Reads lines the way pip does: Python's line ends, a comment line never continues, a trailing \ joins the next.
 function requirements(text, file, notes, odd) {
   notes.push(`${path.basename(file)} holds only what was written in it; packages those bring in are checked only if they are listed too.`);
+  // pip obeys an encoding comment, which could turn a harmless comment into a package.
+  const coding = text.split('\n').slice(0, 2).map((l) => l.match(/^\s*#.*coding[:=]\s*([-\w.]+)/)).find(Boolean);
+  if ((coding && !/^(utf-?8|(us-)?ascii)$/i.test(coding[1])) || text.includes('\uFFFD')) stop(file, 0, 'it is not plain UTF-8');
   const joined = [];
   let held = '';
   // eslint-disable-next-line no-control-regex
@@ -310,7 +324,8 @@ function requirements(text, file, notes, odd) {
   if (held) joined.push(held);
   const out = [];
   for (const raw of joined) {
-    const l = raw.replace(/(^|\s+)#.*$/, '').trim();
+    if (raw.length > 100000) stop(file, 0, 'a very long line');
+    const l = raw.replace(/(^|\s)#.*$/, '').replace(/\s+/g, ' ').trim();
     if (!l) continue;
     const hashes = [...l.matchAll(/\s--hash[= ]\s*(sha\d+:[0-9A-Za-z]+)(?=\s|$)/g)].flatMap((m) => digest(m[1]));
     const line = l.replace(/\s--hash[= ]\s*sha\d+:[0-9A-Za-z]+(?=\s|$)/g, '').trim();
@@ -333,16 +348,15 @@ const LOCKS = [
   [/^Cargo\.lock$/, cargoLock],
   [/^go\.mod$/, goMod],
   [/^go\.sum$/, goSum],
-  [/^requirements.*\.txt$/, requirements],
+  [/\.(txt|in)$/, requirements], // any name: they include each other
 ];
 
 // notes: things to tell the reader. odd: lines that change what gets installed but name no package to check.
 function readLock(file, notes = [], odd = [], text = readText(file)) {
   const known = LOCKS.find(([name]) => name.test(path.basename(file)));
-  if (!known) throw new InputError(`${file}: this script reads package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock, uv.lock, poetry.lock, Cargo.lock, go.mod, go.sum and requirements*.txt. Compare other lockfiles by hand and say so in the report.`);
+  if (!known) throw new InputError(`${file}: this script reads package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock, uv.lock, poetry.lock, Cargo.lock, go.mod, go.sum and pip requirements (.txt, .in). Compare other lockfiles by hand and say so in the report.`);
   if (text.length > MAX_BYTES) throw new InputError(`${file} is too large to check.`);
   const found = known[1](text, file, notes, odd);
-  if (!found.length && !odd.length) throw new InputError(`${file}: found no packages in it, so nothing can be compared.`);
   return merge(found);
 }
 

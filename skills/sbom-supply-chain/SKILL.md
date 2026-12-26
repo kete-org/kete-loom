@@ -72,7 +72,8 @@ It compares lockfiles, which hold hashes and download addresses that many SBOMs 
 | Removed from the registry | Treat as hacked until shown otherwise. Look for an advisory. |
 | Published without provenance | Compare with the project's own release notes and tags. Often harmless. |
 | No exact version, or a new line that changes what gets installed | Pin it, or have a person read the line. |
-| Could not be looked up | Not a pass. Try again or check by hand. |
+| Could not be looked up, or listed under "Not looked up" | Not a pass. Try again or check by hand. New packages from a private registry or a proxy such as Artifactory are only listed: no malware, age or hash check was made. |
+| Private, but downloads from the public registry | **Stop.** Someone may have published your private name there. |
 
 - **New packages** each need a reason, even when nothing is flagged. Find what brought one in (`npm explain <name>`, `pnpm why`, `uv tree --invert`, `cargo tree -i`) and vet it with `dependency-audit` step 3. One you can't explain blocks the merge.
 - **GitHub Actions** are packages too, and often see secrets. `node <skill-dir>/scripts/action-check.js` checks that each is pinned to a commit and that the commit is the version its comment claims. It doesn't look at the actions those actions use, or at container images.

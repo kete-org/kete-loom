@@ -26,10 +26,10 @@ function address(url, type) {
   const host = u.host.replace(/^registry\.yarnpkg\.com$/, 'registry.npmjs.org'), open = u.protocol === 'http:' || u.protocol === 'git:';
   const registry = type === 'npm' && file.includes('/-/');
   const rest = registry ? file.slice(0, file.indexOf('/-/')) : type === 'pypi' && !FORGE.test(host) ? '' : file.replace(/\/$/, '').split('/').slice(0, 3).join('/').replace(/\.git$/, '');
-  return { host, open, registry, file, git: /^git|\.git$/.test(url.split('#')[0]) || u.protocol === 'ssh:', ref: u.hash.slice(1), text: `${open ? 'http://' : ''}${host}${rest}` };
+  return { host, open, registry, file, git: /^git|\.git$/.test(url.split('#')[0]) || u.protocol === 'ssh:', ref: u.hash.slice(1), text: `${type === 'cargo' && url.startsWith('git+') ? 'git ' : ''}${open ? 'http://' : ''}${host}${rest}` };
 }
 const addresses = (p) => (p.urls || []).map((u) => address(u, typeOf(p)));
-const isPublic = (a, type) => Boolean(a) && !a.open && (type !== 'npm' || a.registry) && (PUBLIC[type] || []).some((h) => (h.includes('/') ? a.text === h : a.host === h));
+const isPublic = (a, type) => Boolean(a) && !a.open && !a.git && (type !== 'npm' || a.registry) && (PUBLIC[type] || []).some((h) => (h.includes('/') ? a.text === h : a.host === h));
 
 // Is this npm address the file of exactly this package and version?
 function isOwnFile(a, p) {
