@@ -10,23 +10,35 @@ on: pull_request
 permissions:
   contents: read
 jobs:
-  lockfile:
+  dependencies:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<commit sha> # vX.Y.Z
         with:
           fetch-depth: 0
-      - run: node scripts/lock-diff.js --lock package-lock.json --base "origin/$BASE" --lookup
-        env:
-          BASE: ${{ github.base_ref }}
+      - uses: kete-org/kete-loom/actions/check-dependencies@<commit sha> # vX.Y.Z
 ```
 
-- Copy `lock-diff.js`, `sbom-check.js` and `packages.js` together into the project's `scripts/`.
+It finds every lockfile, runs `lock-diff` on each, stops if one was deleted, and runs `action-check` on the workflows. Options, all optional: `lockfiles`, `min-age`, `private`, `allow` (one per line), `actions: false`, and `base`, which is needed outside pull requests.
+
+- Pin both to a full commit, including this one. Look the commits up now.
+- **Private packages:** set `private` before the first run, or their names may be sent to public services.
 - Don't install packages in this job, and give it no secrets. Make it a required check, or it only gives advice.
 - Other jobs in the same pull request may install the package before this one finishes. Have them wait (`needs:`), or install with scripts off.
-- To accept a reviewed version, add `--allow <type/name@version>` in the same pull request, so reviewers see it. Remove it after the merge.
-- A pull request can edit these files too. Ask for an owner's review of `scripts/` and `.github/` (CODEOWNERS).
-- Dependabot and Renovate: set their waiting time to at least `--min-age`, or their updates will fail here.
+- To accept a reviewed version, add it to `allow` in the same pull request, so reviewers see it. Remove it after the merge.
+- A pull request can edit the workflow too. Ask for an owner's review of `.github/` (CODEOWNERS).
+- Dependabot and Renovate: set their waiting time to at least `min-age`. Dependabot's security updates skip that wait, so expect to review those.
+- Not on GitHub, or no outside actions allowed: copy the skill's whole `scripts/` folder and run `lock-diff.js` once per lockfile.
+
+## Recheck past releases
+
+Most reports come after a package shipped. Once a week, look up every stored SBOM again:
+
+```
+node scripts/sbom-check.js <old release>.cdx.json --lookup
+```
+
+It fails if a package is now reported as malicious. Kete Loom's own [workflow](https://github.com/kete-org/kete-loom/blob/main/.github/workflows/recheck-releases.yml) and [script](https://github.com/kete-org/kete-loom/blob/main/scripts/recheck-releases.sh) do this for the last 20 GitHub releases and open an issue. Copy them if the project attaches its SBOMs to releases. A public issue tells everyone at once: for a private or sensitive product, notify the team another way.
 
 ## Signing
 

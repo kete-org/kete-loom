@@ -37,6 +37,8 @@ jobs:
       - run: npm install -g npm@11.21.1
       - name: Dependencies changed since the last release hold no surprises
         run: node skills/sbom-supply-chain/scripts/lock-diff.js --lock package-lock.json --base "$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_SHA^")" --lookup
+      - name: Actions are pinned to the versions they claim
+        run: node skills/sbom-supply-chain/scripts/action-check.js
       # No dependency install scripts in a job that holds the publish token.
       - run: npm ci --ignore-scripts
       - run: npm audit signatures

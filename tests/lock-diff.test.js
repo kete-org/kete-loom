@@ -36,8 +36,12 @@ async function diff(before, after, { name = 'package-lock.json', args = [], fetc
 }
 
 const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
-function npmRegistry(docs, seen = []) {
-  return async (url) => {
+const OSV = 'https://api.osv.dev/v1/querybatch';
+// bad: { 'npm/a@1.0.1': ['MAL-1'] }. Answers in the order asked, like the real one.
+const osvAnswer = (init, bad = {}, asked = []) => json({ results: JSON.parse(init.body).queries.map((q) => { const key = `${q.package.ecosystem}/${q.package.name}@${q.version}`; asked.push(key); return bad[key] ? { vulns: bad[key].map((id) => ({ id })) } : {}; }) });
+function npmRegistry(docs, seen = [], bad, asked) {
+  return async (url, init) => {
+    if (url === OSV) return osvAnswer(init, bad, asked);
     seen.push(url);
     const name = decodeURIComponent(url.replace('https://registry.npmjs.org/', ''));
     return docs[name] ? json(docs[name]) : json({}, 404);
@@ -158,7 +162,7 @@ test('lock-diff --lookup flags versions that are too new, removed or no longer b
 
 test('lock-diff --lookup reads PyPI and crates.io dates', async () => {
   const urls = [];
-  const fetch = async (url) => { urls.push(url); return json(url.includes('pypi') ? { urls: [{ upload_time_iso_8601: daysAgo(1), yanked: false }] } : { version: { created_at: daysAgo(2), yanked: false } }); };
+  const fetch = async (url, init) => { if (url === OSV) return osvAnswer(init); urls.push(url); return json(url.includes('pypi') ? { urls: [{ upload_time_iso_8601: daysAgo(1), yanked: false }] } : { version: { created_at: daysAgo(2), yanked: false } }); };
   const uv = (v) => `[[package]]\nname = "a"\nversion = "${v}"\nsource = { registry = "https://pypi.org/simple" }\n`;
   const cargo = (v) => `[[package]]\nname = "a"\nversion = "${v}"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n`;
   assert.match((await diff(uv('1.0.0'), uv('1.0.1'), { name: 'uv.lock', args: ['--lookup'], fetch })).out, /published 1 day ago/);
@@ -175,11 +179,32 @@ test('lock-diff --lookup fails when the registry cannot be reached', async () =>
 test('lock-diff --lookup never sends private package names to a public registry', async () => {
   const before = npm({ a: reg('a', '1.0.0'), p: reg('p', '1.0.0', { resolved: 'https://npm.acme.test/p/-/p-1.0.0.tgz' }), '@acme/x': { version: '1.0.0' } });
   const after = npm({ a: reg('a', '1.0.1'), p: reg('p', '1.0.1', { resolved: 'https://npm.acme.test/p/-/p-1.0.1.tgz' }), '@acme/x': { version: '1.0.1' } });
-  const seen = [];
-  const r = await diff(before, after, { args: ['--lookup', '--private', '@acme/'], fetch: npmRegistry({ a: doc({ '1.0.0': { at: daysAgo(90) }, '1.0.1': { at: daysAgo(30) } }) }, seen) });
+  const seen = [], asked = [];
+  const r = await diff(before, after, { args: ['--lookup', '--private', '@acme/'], fetch: npmRegistry({ a: doc({ '1.0.0': { at: daysAgo(90) }, '1.0.1': { at: daysAgo(30) } }) }, seen, {}, asked) });
   assert.strictEqual(r.status, 0, r.out);
+  assert.deepStrictEqual(asked, ['npm/a@1.0.1']);
   assert.deepStrictEqual(seen, ['https://registry.npmjs.org/a']);
   assert.match(r.out, /not looked up .*: 2/i);
+});
+
+test('lock-diff --lookup stops for a package reported as malicious, new or already there, and --allow cannot hide it', async () => {
+  const before = npm({ old: reg('old', '1.0.0'), a: reg('a', '1.0.0') }), after = npm({ old: reg('old', '1.0.0'), a: reg('a', '1.0.1') });
+  const docs = { a: doc({ '1.0.0': { at: daysAgo(90) }, '1.0.1': { at: daysAgo(30) } }) };
+  const r = await diff(before, after, { args: ['--lookup', '--allow', 'npm/a@1.0.1'], fetch: npmRegistry(docs, [], { 'npm/a@1.0.1': ['GHSA-x', 'MAL-2026-1'], 'npm/old@1.0.0': ['MAL-2026-2'] }) });
+  assert.strictEqual(r.status, 1, r.out);
+  assert.match(r.out, /npm\/a@1\.0\.1: reported as malicious: MAL-2026-1\n/);
+  assert.match(r.out, /npm\/old@1\.0\.0: reported as malicious: MAL-2026-2/);
+  const ordinary = await diff(before, after, { args: ['--lookup'], fetch: npmRegistry(docs, [], { 'npm/a@1.0.1': ['GHSA-x'] }) });
+  assert.strictEqual(ordinary.status, 0, ordinary.out);
+});
+
+test('lock-diff --lookup fails when the malware list cannot be read in full', async () => {
+  const lock = npm({ a: reg('a', '1.0.0') });
+  for (const answer of [() => json({}, 500), () => json({ results: [] }), () => json({ results: [{ next_page_token: 'x' }] })]) {
+    const r = await diff(lock, lock, { args: ['--lookup'], fetch: async () => answer() });
+    assert.strictEqual(r.status, 1, r.out);
+    assert.match(r.out, /malware list/i);
+  }
 });
 
 test('lock-diff treats every package as new when the base has no lockfile', async () => {

@@ -1,0 +1,34 @@
+name: Check dependencies for hacked packages
+description: Stops a pull request that adds a malicious, tampered-with, brand-new or oddly sourced package, or an unpinned GitHub Action. Installs nothing.
+author: Kete-org
+inputs:
+  base:
+    description: Branch, tag or commit to compare with. Defaults to the pull request's target branch.
+    default: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+  lockfiles:
+    description: Lockfiles to check, one per line. Defaults to every supported lockfile in the repository.
+    default: ''
+  min-age:
+    description: Stop for versions published fewer than this many days ago.
+    default: '3'
+  private:
+    description: Name prefixes of private packages, one per line. They are never sent to a public service.
+    default: ''
+  allow:
+    description: Reviewed exceptions, one per line, such as npm/name@1.2.3 or owner/repo@commit.
+    default: ''
+  actions:
+    description: Also check that GitHub Actions are pinned to the version they claim.
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/run.js"
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_LOCKFILES: ${{ inputs.lockfiles }}
+        INPUT_MIN_AGE: ${{ inputs.min-age }}
+        INPUT_PRIVATE: ${{ inputs.private }}
+        INPUT_ALLOW: ${{ inputs.allow }}
+        INPUT_ACTIONS: ${{ inputs.actions }}

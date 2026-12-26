@@ -6,44 +6,30 @@
 //                     [--private <name prefix>]... [--allow <type/name@version>]...
 // Compares with the lockfile where this branch left the base. Fails for: a locked version whose contents
 // changed or whose hash is gone, a package that downloads from an unexpected place, and a new install script.
-// --lookup also asks the public registry (this sends it the new package names) and fails for versions that are
-// younger than --min-age (3 days), removed, or no longer published with provenance.
+// --lookup also asks the public registry about new versions, and fails for those younger than --min-age (3 days),
+// removed, or no longer published with provenance. It asks osv.dev whether any package in the lockfile was
+// reported as malicious. This sends them the package names.
 // --private keeps names starting with the prefix off the network. --allow accepts one reviewed version; it never
-// hides changed contents. Installs and runs nothing.
+// hides changed contents or reported malware. Installs and runs nothing.
 // Exit codes: 0 nothing to stop for, 1 needs a person, 2 bad input.
 
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { InputError, compare, decode, plain, readLock, show } = require('./packages.js');
+const { InputError, compare, plain, readLock, show } = require('./packages.js');
+const { askable, getJson, isPublic, nameOf, places, reported, typeOf } = require('./registry.js');
 
 const USAGE = 'usage: lock-diff.js --lock <lockfile> --base <branch, tag or commit> [--lookup] [--min-age <days>] [--private <prefix>]... [--allow <type/name@version>]...';
 const DAY = 86400000;
 const MAX_LOOKUPS = 300;
-const PUBLIC = { npm: ['registry.npmjs.org'], pypi: ['pypi.org', 'files.pythonhosted.org'], cargo: ['github.com/rust-lang/crates.io-index', 'index.crates.io'] };
-const FORGE = /^(codeload\.)?(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/;
 
-const typeOf = (p) => p.name.slice(0, p.name.indexOf('/'));
-const bare = (p) => p.name.slice(p.name.indexOf('/') + 1);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-// Where a package comes from, without the parts that change with every version. Drops user names and passwords.
-function place(url, type) {
-  const m = String(url).replace(/^(?:git|registry|sparse)\+/, '').replace(/^git@([^:/]+):/, 'ssh://$1/').match(/^([a-z+]+):\/\/(?:[^@/]*@)?([^/?#]+)\/?([^?#]*)/i);
-  if (!m) return null; // a local path
-  const host = m[2].toLowerCase().replace(/^registry\.yarnpkg\.com$/, 'registry.npmjs.org'), open = /^(http|git)$/i.test(m[1]) ? 'http://' : '';
-  const file = decode(m[3]), registry = type === 'npm' && file.includes('/-/');
-  const rest = registry ? file.slice(0, file.indexOf('/-/')) : type === 'pypi' && !FORGE.test(host) ? '' : file.split('/').slice(0, 2).join('/').replace(/\.git$/, '');
-  return { host, registry, open: Boolean(open), text: `${open}${host}${rest ? `/${rest}` : ''}` };
-}
-const places = (p) => (p.urls || []).map((u) => place(u, typeOf(p))).filter(Boolean);
-const isPublic = (q, type) => (PUBLIC[type] || []).some((h) => (h.includes('/') ? q.text === h : q.host === h && !q.open));
 
 function addressProblem(p, before, known) {
   const type = typeOf(p), mine = new Set(before.filter((o) => o.name === p.name).flatMap(places).map((q) => q.text));
   for (const q of places(p)) {
     if (mine.has(q.text)) continue;
     if (q.open) return `downloads from ${q.text} without encryption`;
-    if (q.registry && !`/${q.text}`.endsWith(`/${bare(p)}`)) return `its address is for another package: ${q.text}`;
+    if (q.registry && !`/${q.text}`.endsWith(`/${nameOf(p)}`)) return `its address is for another package: ${q.text}`;
     if (mine.size) return `now downloads from ${q.text} (before: ${[...mine].join(', ')})`;
     if (!known || isPublic(q, type) || (q.registry ? known.hosts.has(q.host) : known.texts.has(q.text))) continue;
     return `downloads from ${q.text}, which this project has not used before`;
@@ -65,25 +51,12 @@ function baseText(file, base) {
   return { commit, text: git(dir, ['ls-tree', '--name-only', commit, '--', `./${name}`]).trim() ? git(dir, ['show', `${commit}:./${name}`]) : null };
 }
 
-async function getJson(url, fetch) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const res = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'lock-diff' }, signal: AbortSignal.timeout(30000) });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      if (attempt) throw e;
-    }
-  }
-}
-
 const runsScript = (v) => Boolean(v && v.scripts && (v.scripts.preinstall || v.scripts.install || v.scripts.postinstall));
 const MISSING = 'removed from the registry, or never on it. Removed versions are often hacked ones';
 
 // What the public registry says about one new version: { at: publish time, problems: [] }.
 async function ask(p, old, fetch) {
-  const type = typeOf(p), name = encodeURIComponent(bare(p)), version = encodeURIComponent(p.version);
+  const type = typeOf(p), name = encodeURIComponent(nameOf(p)), version = encodeURIComponent(p.version);
   if (type === 'npm') {
     const doc = await getJson(`https://registry.npmjs.org/${name}`, fetch);
     const v = doc && doc.versions && doc.versions[p.version];
@@ -141,11 +114,14 @@ async function main(argv, { say, fetch, now }) {
   }
   for (const p of fresh) if (p.script !== undefined) checkScript(p, p.script, previous(p).some((o) => o.script));
 
-  if (!opt.lookup) say('  Registry: NOT ASKED. Add --lookup to check the age of new versions and whether they were removed.');
+  if (!opt.lookup) say('  Registry: NOT ASKED. Add --lookup to check for reported malware, and the age and removal of new versions.');
   else {
-    const type = (p) => PUBLIC[typeOf(p)] && !opt.private.some((x) => bare(p).startsWith(x) || p.name.startsWith(x)) && p.version && places(p).every((q) => isPublic(q, typeOf(p)));
-    const askable = fresh.filter(type), skipped = fresh.filter((p) => !type(p)), queue = askable.slice(0, MAX_LOOKUPS);
-    for (const p of askable.slice(MAX_LOOKUPS)) review.push([p.key, `could not be looked up: more than ${MAX_LOOKUPS} new versions at once`]);
+    // The malware list is asked about every package, not only new ones: many are reported after they were merged.
+    const listed = after.filter((p) => askable(p, opt.private)), asked = fresh.filter((p) => listed.includes(p)), queue = asked.slice(0, MAX_LOOKUPS);
+    try {
+      for (const [key, r] of await reported(listed, fetch)) if (r.malicious.length) stop.push([key, `reported as malicious: ${r.malicious.join(', ')}`]);
+    } catch (e) { stop.push(['malware list', `could not be read, so known malicious packages would not be noticed: ${e.message}`]); }
+    for (const p of asked.slice(MAX_LOOKUPS)) review.push([p.key, `could not be looked up: more than ${MAX_LOOKUPS} new versions at once`]);
     await Promise.all(Array.from({ length: 8 }, async () => {
       for (let p = queue.shift(); p; p = queue.shift()) {
         let r;
@@ -158,8 +134,8 @@ async function main(argv, { say, fetch, now }) {
         if (p.script === undefined && r.script !== undefined) checkScript(p, r.script, r.scriptBefore);
       }
     }));
-    say(`  Registry: asked about ${Math.min(askable.length, MAX_LOOKUPS)} new version(s)`);
-    show('  Not looked up (private, no exact version, or a registry this script does not know)', skipped.map((p) => p.key), say);
+    say(`  Registry: asked about ${Math.min(asked.length, MAX_LOOKUPS)} new version(s). Malware list (OSV): asked about ${listed.length} of ${after.length} packages`);
+    show('  Not looked up (private, no exact version, or a registry this script does not know)', after.filter((p) => !listed.includes(p)).map((p) => p.key), say);
   }
   for (const n of notes) say(`  Note: ${n}`);
 

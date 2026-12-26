@@ -163,7 +163,13 @@ A list of what you ship, an SBOM, is only useful if it is complete and someone l
 | `/sbom vendor.spdx.json` | What a supplier's SBOM leaves out. |
 | `/sbom <package>@<version>` | Which of your releases contain a package that was just hacked. |
 
-It can also add the check to every pull request, so a bad package is stopped before anyone installs it. This repository uses it on its own pull requests and releases. It can't catch everything: a patient attack inside a package you already trust can still pass.
+To check every pull request on GitHub before anyone installs anything, no agent needed, add this to a workflow after `actions/checkout` with `fetch-depth: 0`:
+
+```yaml
+- uses: kete-org/kete-loom/actions/check-dependencies@<commit> # pin it, like any action
+```
+
+It also stops packages already reported as malicious, and GitHub Actions that aren't pinned to the version they claim. This repository uses it on itself. If you have private packages, set `private` first so their names stay private; the [setup guide](skills/sbom-supply-chain/references/sign-and-automate.md) lists the options. It can't catch everything: a patient attack inside a package you already trust can still pass.
 
 ## Checking a mobile app's security
 

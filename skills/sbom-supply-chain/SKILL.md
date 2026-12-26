@@ -4,7 +4,7 @@ description: Creates a software bill of materials (SBOM) in CycloneDX or SPDX fo
 license: MIT
 compatibility: Any Agent Skills host that can run commands. Needs Node 18+ and a generator for the ecosystem (npm, pnpm and uv have one built in; Syft or Trivy cover the rest). Scanning needs network access to fetch advisories.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: security
   kete-loom/risk: runs-commands
   kete-loom/requires: "node"
@@ -59,11 +59,12 @@ node <skill-dir>/scripts/lock-diff.js --lock package-lock.json --base v3.1.0 --l
 
 It compares lockfiles, which hold hashes and download addresses that many SBOMs lack. Run it once per lockfile. For Go, pass `go.sum`.
 
-`--lookup` sends the names of new packages to the public registry (npm, PyPI, crates.io). **Ask first if the project has private packages**, and add `--private <prefix>` for each, such as `--private @acme/`.
+`--lookup` sends package names to the public registry (npm, PyPI, crates.io) and to osv.dev, which lists reported malware. **Ask first if the project has private packages**, and add `--private <prefix>` for each, such as `--private @acme/`.
 
 | It says | Do |
 |---|---|
 | Same version, different contents; lost its hash | **Stop and tell the user.** Published versions should never change. |
+| Reported as malicious | **Stop.** Treat it as an incident, as in step 4. |
 | Downloads from, or address is for, somewhere unexpected | **Stop.** Someone may have edited the lockfile. Find which commit did it. |
 | Runs a script on install | Read the script on the registry's site, without installing. |
 | Published days ago | Wait, unless it fixes a hole being attacked now. |
@@ -72,7 +73,8 @@ It compares lockfiles, which hold hashes and download addresses that many SBOMs 
 | Could not be looked up | Not a pass. Try again or check by hand. |
 
 - **New packages** each need a reason, even when nothing is flagged. Find what brought one in (`npm explain <name>`, `pnpm why`, `uv tree --invert`, `cargo tree -i`) and vet it with `dependency-audit` step 3. One you can't explain blocks the merge.
-- After a person has reviewed a flagged version, add `--allow npm/<name>@<version>`. Only the user decides that. It accepts one exact version and never hides changed contents.
+- **GitHub Actions** are packages too, and often see secrets. `node <skill-dir>/scripts/action-check.js` checks that each is pinned to a commit and that the commit is the version its comment claims. It doesn't look at the actions those actions use.
+- After a person has reviewed a flagged version, add `--allow npm/<name>@<version>`. Only the user decides that. It accepts one exact version and never hides changed contents or reported malware.
 - "Nothing to stop for" is not "safe": an attack that waits past the age limit, in a package already trusted, can still pass.
 
 Only two SBOMs and no repository, as with a supplier's product: `sbom-check.js new.json --previous old.json`.
@@ -85,7 +87,7 @@ trivy sbom --exit-code 1 sbom.cdx.json        # downloads its database, matches 
 ```
 
 - Private package names are sensitive: use Trivy, or `osv-scanner --offline-vulnerabilities --download-offline-databases`.
-- Advisories starting `MAL-` mean the package itself is malicious. Treat it as an incident: don't install it again, find every machine that did, and tell the user to rotate the secrets those machines could read.
+- Advisories starting `MAL-` mean the package itself is malicious. Some attacks are filed under other ids, so read the text of anything critical. Treat it as an incident: don't install it again, find every machine that did, and tell the user to rotate the secrets those machines could read.
 - Rank and fix the rest with `dependency-audit`.
 - No match means no **known** problem. A new attack has no advisory yet, which is why step 3 matters more.
 
@@ -95,7 +97,7 @@ Signing proves who made the SBOM and that it belongs to this file. Commands for 
 
 - **Ask before signing or publishing.** Keyless signing writes the signer's identity to a public log for good. A public SBOM shows outsiders your components.
 - Keep every release's SBOM next to the release. Old versions stay in use, and they are the ones you'll be asked about.
-- Offer both CI checks from the same reference: step 3 on every pull request, and steps 1 to 5 on each release.
+- Offer the CI checks from the same reference: step 3 on every pull request (a ready-made GitHub Action), steps 1 to 5 on each release, and a weekly recheck of past releases.
 
 ## Use it when a package is hacked
 
@@ -105,7 +107,7 @@ Search every stored SBOM for the bad version, including old releases:
 grep -lE 'pkg:npm/<name>@<bad-version>["?]' sboms/*.json
 ```
 
-A scoped npm name is stored as `%40scope/name`. Search first for a package you know is there: an empty result from a wrong pattern looks like good news. Then check developer and CI machines, which may have installed a version that never shipped.
+A scoped npm name is stored as `%40scope/name`. Search first for a package you know is there: an empty result from a wrong pattern looks like good news. `sbom-check.js <sbom> --lookup` does the reverse: it asks whether anything in one SBOM has been reported as malicious. Then check developer and CI machines, which may have installed a version that never shipped.
 
 ## A supplier's SBOM
 

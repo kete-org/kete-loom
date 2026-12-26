@@ -193,3 +193,30 @@ test('sbom-check strips control characters from a supplier\'s SBOM', () => {
   assert.ok(!r.out.includes('\u001b'));
   assert.doesNotMatch(r.out, /^All good/m);
 });
+
+test('sbom-check --lookup fails for a package reported as malicious after it shipped', async () => {
+  const { main } = require(CHECK);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-sbom-'));
+  try {
+    const file = path.join(dir, 's.json'), asked = [];
+    const from = (url) => ({ externalReferences: [{ type: 'distribution', url }] });
+    fs.writeFileSync(file, JSON.stringify(cdx([comp('pkg:npm/%40s/a@1.0.0'), comp('pkg:pypi/Bad_One@2.0.0'), comp('pkg:npm/secret@1.0.0', null, from('https://npm.acme.test/secret/-/secret-1.0.0.tgz')), comp('pkg:npm/%40acme/x@1.0.0')])));
+    const fetch = async (url, init) => {
+      const { queries } = JSON.parse(init.body);
+      asked.push(...queries.map((q) => `${q.package.ecosystem}/${q.package.name}`));
+      return { ok: true, status: 200, json: async () => ({ results: queries.map((q) => (q.package.name === 'bad-one' ? { vulns: [{ id: 'MAL-1' }] } : { vulns: [{ id: 'GHSA-1' }] })) }) };
+    };
+    const go = async (args) => { const lines = []; return { status: await main([file, ...args], { say: (l) => lines.push(l), fetch }), out: lines.join('\n') }; };
+    const r = await go(['--lookup', '--private', '@acme/']);
+    assert.strictEqual(r.status, 1, r.out);
+    assert.match(r.out, /pypi\/bad-one@2\.0\.0: MAL-1/);
+    assert.match(r.out, /other known problems: 1/i);
+    assert.deepStrictEqual(asked, ['npm/@s/a', 'PyPI/bad-one']);
+    assert.match(r.out, /not looked up.*: 2/i);
+    asked.length = 0;
+    assert.strictEqual((await go([])).status, 0);
+    assert.deepStrictEqual(asked, []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

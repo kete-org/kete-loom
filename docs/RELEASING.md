@@ -57,7 +57,7 @@ Every other Saturday at 09:00 UTC, `.github/workflows/release-prep.yml` does ste
    ```
 
 5. Watch the **Release** workflow (`gh run watch`). It refuses a tag that doesn't match `package.json`, stops if a dependency changed in a suspicious way since the last tag, runs the full check, signs an SBOM for the package, and publishes. The SBOM lists development packages only: the published package has no dependencies.
-6. Confirm: `npm view @ketecode/loom version`, and the green provenance badge on the npm page. Check the signed SBOM, and attach it to the GitHub release (the workflow keeps its copy for 90 days):
+6. Confirm: `npm view @ketecode/loom version`, and the green provenance badge on the npm page. Check the signed SBOM, and attach it to the GitHub release. The workflow keeps its copy for 90 days, and the weekly **Recheck releases** workflow only looks at SBOMs attached to releases:
 
    ```bash
    npm pack @ketecode/loom@X.Y.Z
