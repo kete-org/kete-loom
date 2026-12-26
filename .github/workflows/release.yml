@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  attestations: write # sign the SBOM
 
 jobs:
   publish:
@@ -34,6 +35,8 @@ jobs:
           package-manager-cache: false
       # Trusted publishing needs npm 11.5.1 or later; pinned so the publish job never runs an unreviewed npm.
       - run: npm install -g npm@11.21.1
+      - name: Dependencies changed since the last release hold no surprises
+        run: node skills/sbom-supply-chain/scripts/lock-diff.js --lock package-lock.json --base "$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_SHA^")" --lookup
       # No dependency install scripts in a job that holds the publish token.
       - run: npm ci --ignore-scripts
       - run: npm audit signatures
@@ -45,4 +48,20 @@ jobs:
             exit 1
           fi
       - run: npm run check
+      # npm pack writes the same bytes npm publish sends, so the attestation matches the file on npm.
+      - name: Create the SBOM
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          npm sbom --package-lock-only --sbom-format cyclonedx | jq '.metadata.authors = [{"name": "Kete-org"}]' > "$RUNNER_TEMP/release/sbom.cdx.json"
+          node skills/sbom-supply-chain/scripts/sbom-check.js "$RUNNER_TEMP/release/sbom.cdx.json" --lock package-lock.json
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/*.tgz
+          sbom-path: ${{ runner.temp }}/release/sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/release/sbom.cdx.json
+          if-no-files-found: error
       - run: npm publish

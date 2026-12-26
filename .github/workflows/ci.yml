@@ -9,6 +9,20 @@ permissions:
   contents: read
 
 jobs:
+  # Runs before anything is installed; this workflow never runs npm ci.
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, to find where the branch started
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node skills/sbom-supply-chain/scripts/lock-diff.js --lock package-lock.json --base "origin/$BASE" --lookup
+        env:
+          BASE: ${{ github.base_ref }}
   check:
     strategy:
       matrix:

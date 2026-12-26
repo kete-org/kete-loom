@@ -56,11 +56,21 @@ Every other Saturday at 09:00 UTC, `.github/workflows/release-prep.yml` does ste
    git push origin main vX.Y.Z
    ```
 
-5. Watch the **Release** workflow (`gh run watch`). It refuses a tag that doesn't match `package.json`, runs the full check, and publishes.
-6. Confirm: `npm view @ketecode/loom version`, and the green provenance badge on the npm page.
+5. Watch the **Release** workflow (`gh run watch`). It refuses a tag that doesn't match `package.json`, stops if a dependency changed in a suspicious way since the last tag, runs the full check, signs an SBOM for the package, and publishes. The SBOM lists development packages only: the published package has no dependencies.
+6. Confirm: `npm view @ketecode/loom version`, and the green provenance badge on the npm page. Check the signed SBOM, and attach it to the GitHub release (the workflow keeps its copy for 90 days):
+
+   ```bash
+   npm pack @ketecode/loom@X.Y.Z
+   gh attestation verify ketecode-loom-X.Y.Z.tgz --repo kete-org/kete-loom \
+     --signer-workflow kete-org/kete-loom/.github/workflows/release.yml \
+     --predicate-type https://cyclonedx.org/bom
+   gh run download <run id> --name sbom
+   gh release upload vX.Y.Z sbom.cdx.json
+   ```
 
 ## If something goes wrong
 
 - **Bad release:** publish a fixed patch version. Prefer `npm deprecate @ketecode/loom@X.Y.Z "reason; use X.Y.Z+1"` over unpublishing; npm only allows unpublishing within 72 hours and under conditions, and a version number can never be reused.
 - **Workflow fails with a 403 or OIDC error:** re-check the trusted publisher fields (case matters), that the tag was pushed to `kete-org/kete-loom`, and that the job ran npm 11.5.1 or later.
+- **"Dependencies changed..." step fails:** read what it flagged. If a person has checked that exact version, add `--allow npm/<name>@<version>` to the step in `release.yml`, commit, and tag again. Never add it just to get a release out.
 - **Wrong files shipped:** fix `files` in `package.json`, check with `npm pack --dry-run`, and release a patch.
