@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-testing",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Kete Loom testing pack: test-first work, test design, end-to-end and acceptance testing. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",

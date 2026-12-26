@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-ai",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Kete Loom ai pack: LLM apps, agents, prompts and evals. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",

@@ -1,6 +1,6 @@
 {
   "name": "@ketecode/loom",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Teach your coding agent to check its own work. Tested skills, subagents, commands, hooks and MCP servers for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.",
   "license": "MIT",
   "author": "Kete-org <support@ketecode.ai>",
