@@ -5,28 +5,44 @@
 
 const { decode } = require('./packages.js');
 
-const PUBLIC = { npm: ['registry.npmjs.org'], pypi: ['pypi.org', 'files.pythonhosted.org'], cargo: ['github.com/rust-lang/crates.io-index', 'index.crates.io'] };
-const ECOSYSTEM = { npm: 'npm', pypi: 'PyPI', cargo: 'crates.io' };
+const PUBLIC = { npm: ['registry.npmjs.org'], pypi: ['pypi.org', 'files.pythonhosted.org'], cargo: ['github.com/rust-lang/crates.io-index', 'index.crates.io'], golang: ['proxy.golang.org'] };
+const ECOSYSTEM = { npm: 'npm', pypi: 'PyPI', cargo: 'crates.io', golang: 'Go' };
 const FORGE = /^(codeload\.)?(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/;
 const BATCH = 500;
 
 const typeOf = (p) => p.name.slice(0, p.name.indexOf('/'));
-const nameOf = (p) => p.name.slice(p.name.indexOf('/') + 1);
+const nameOf = (p) => p.raw || p.name.slice(p.name.indexOf('/') + 1);
 
-// Where a package comes from, without the parts that change with every version. Drops user names and passwords.
-function place(url, type) {
-  const m = String(url).replace(/^(?:git|registry|sparse)\+/, '').replace(/^git@([^:/]+):/, 'ssh://$1/').match(/^([a-z+]+):\/\/(?:[^@/]*@)?([^/?#]+)\/?([^?#]*)/i);
-  if (!m) return null; // a local path
-  const host = m[2].toLowerCase().replace(/^registry\.yarnpkg\.com$/, 'registry.npmjs.org'), open = /^(http|git)$/i.test(m[1]) ? 'http://' : '';
-  const file = decode(m[3]), registry = type === 'npm' && file.includes('/-/');
-  const rest = registry ? file.slice(0, file.indexOf('/-/')) : type === 'pypi' && !FORGE.test(host) ? '' : file.split('/').slice(0, 2).join('/').replace(/\.git$/, '');
-  return { host, registry, open: Boolean(open), text: `${open}${host}${rest ? `/${rest}` : ''}` };
+// Where an address really leads, read the way package managers read it. null: a file, a shorthand, or something odd.
+// `text` leaves out the parts that change with every version.
+function address(url, type) {
+  // eslint-disable-next-line no-control-regex
+  if (/[\\\s\u0000-\u001f]/.test(url)) return null;
+  let u;
+  try { u = new URL(String(url).replace(/^(?:git|registry|sparse)\+/, '').replace(/^git@([\w.-]+):(?=[\w.])/, 'ssh://git@$1/')); } catch { return null; }
+  if (!['https:', 'http:', 'git:', 'ssh:'].includes(u.protocol) || !['', 'git'].includes(u.username) || u.password) return null;
+  const file = decode(u.pathname);
+  if (/\\|\/\/|(^|\/)\.\.?(\/|$)/.test(file) || !u.hostname) return null;
+  const host = u.host.replace(/^registry\.yarnpkg\.com$/, 'registry.npmjs.org'), open = u.protocol === 'http:' || u.protocol === 'git:';
+  const registry = type === 'npm' && file.includes('/-/');
+  const rest = registry ? file.slice(0, file.indexOf('/-/')) : type === 'pypi' && !FORGE.test(host) ? '' : file.replace(/\/$/, '').split('/').slice(0, 3).join('/').replace(/\.git$/, '');
+  return { host, open, registry, file, git: /^git|\.git$/.test(url.split('#')[0]) || u.protocol === 'ssh:', ref: u.hash.slice(1), text: `${open ? 'http://' : ''}${host}${rest}` };
 }
-const places = (p) => (p.urls || []).map((u) => place(u, typeOf(p))).filter(Boolean);
-const isPublic = (q, type) => (PUBLIC[type] || []).some((h) => (h.includes('/') ? q.text === h : q.host === h && !q.open));
+const addresses = (p) => (p.urls || []).map((u) => address(u, typeOf(p)));
+const isPublic = (a, type) => Boolean(a) && !a.open && (type !== 'npm' || a.registry) && (PUBLIC[type] || []).some((h) => (h.includes('/') ? a.text === h : a.host === h));
 
+// Is this npm address the file of exactly this package and version?
+function isOwnFile(a, p) {
+  const name = nameOf(p), base = name.split('/').pop();
+  return [base, name].some((n) => {
+    const end = `/${name}/-/${n}-${p.version}.tgz`;
+    return a.host === 'registry.npmjs.org' ? a.file === end : a.file.endsWith(end) && (name.startsWith('@') || !/\/@[^/]+$/.test(a.file.slice(0, -end.length)));
+  });
+}
+
+const isHidden = (p, hidden) => hidden.some((x) => nameOf(p).startsWith(x) || p.name.startsWith(x));
 // May this name be sent to a public service?
-const askable = (p, hidden) => Boolean(PUBLIC[typeOf(p)] && p.version && !hidden.some((x) => nameOf(p).startsWith(x) || p.name.startsWith(x)) && places(p).every((q) => isPublic(q, typeOf(p))));
+const askable = (p, hidden) => Boolean(PUBLIC[typeOf(p)] && p.version && !isHidden(p, hidden) && addresses(p).every((a) => isPublic(a, typeOf(p))));
 
 async function getJson(url, fetch, body) {
   for (let attempt = 0; ; attempt++) {
@@ -58,4 +74,4 @@ async function reported(packages, fetch) {
   return out;
 }
 
-module.exports = { askable, getJson, isPublic, nameOf, places, reported, typeOf };
+module.exports = { addresses, address, askable, getJson, isHidden, isOwnFile, isPublic, nameOf, reported, typeOf };

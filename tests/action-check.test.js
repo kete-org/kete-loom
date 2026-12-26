@@ -70,8 +70,8 @@ test('action-check fails when a repository cannot be read, and asks each one onc
   assert.deepStrictEqual(r.asked.sort(), ['o/gone', 'o/r']);
 });
 
-test('action-check skips local actions, checks container digests and reads composite actions', async () => {
-  assert.strictEqual((await check(['./actions/x', `docker://alpine@sha256:${'a'.repeat(64)}`])).status, 0);
+test('action-check checks container digests and reads composite actions', async () => {
+  assert.strictEqual((await check([`docker://alpine@sha256:${'a'.repeat(64)}`])).status, 0);
   assert.strictEqual((await check('docker://alpine:3')).status, 1);
   const r = await check('o/r@v1', { file: 'actions/x/action.yml' });
   assert.strictEqual(r.status, 1);
@@ -94,4 +94,53 @@ test('action-check never passes a strange name to git', async () => {
 
 test('action-check refuses to pass a folder with no workflows', async () => {
   await assert.rejects(check('', { file: null }), /no workflows/i);
+});
+
+// Valid YAML that GitHub would run. Written after the "steps:" line.
+const HIDDEN = {
+  'the value on the next line': '      - uses:\n          evil/x@main\n',
+  'two on one line': `      [{uses: o/r@${A}}, {uses: evil/x@main}]\n`,
+  'an escaped key': '      - "\\u0075ses": evil/x@main\n',
+  'a tagged key': '      - !!str uses: evil/x@main\n',
+  'an explicit key': '      - ? uses\n        : evil/x@main\n',
+  'a carriage return after a comment': '      # note\r      - uses: evil/x@main\n',
+  'a # inside quotes': `      - {name: " # ", uses: evil/x@main}\n`,
+  'a # line inside a quoted name': '      - {name: "a\n        # b", uses: evil/x@main}\n',
+  'a tagged value': '      - uses: !!str evil/x@main\n',
+  'a folded value': '      - uses: >-\n          evil/x@main\n',
+  'an alias': '      - uses: *x\n',
+  'a false text block': '      [{name: "b: |\n         c"}, {uses:\n         evil/x@main}]\n',
+};
+for (const [what, steps] of Object.entries(HIDDEN)) {
+  test(`action-check sees an action hidden by ${what}`, async () => {
+    const r = await check(`o/r@${A}\n  b:\n    steps:\n${steps}`);
+    assert.strictEqual(r.status, 1, r.out);
+  });
+}
+
+test('action-check does not trip over scripts, expressions or anchors', async () => {
+  const r = await check(`o/r@${A}\n        if: \${{ !cancelled() }}\n      - run: |\n          echo "uses:"\n          ? what\n          "a\\n": b\n      - &s\n        uses: o/r@${A} # v1.0.0\n      - *s`);
+  assert.strictEqual(r.status, 0, r.out);
+});
+
+test('action-check stops for local actions it cannot read', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-act-'));
+  try {
+    const write = (f, body) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), body); };
+    const go = async (use) => { write('.github/workflows/ci.yml', `steps:\n  - uses: ${use}\n`); return main([dir], { say: () => {}, tags: async () => '' }); };
+    write('ok/action.yml', 'runs:\n  using: composite\n');
+    write('node_modules/e/action.yml', 'runs:\n  steps:\n    - uses: evil/x@main\n');
+    write('real.txt', 'runs:\n  steps:\n    - uses: evil/x@main\n');
+    assert.strictEqual(await go('./ok'), 0);
+    assert.strictEqual(await go('./node_modules/e'), 1);
+    assert.strictEqual(await go('./missing'), 1);
+    assert.strictEqual(await go('./../outside'), 1);
+    if (process.platform !== 'win32') {
+      fs.mkdirSync(path.join(dir, 's'));
+      fs.symlinkSync('../real.txt', path.join(dir, 's', 'action.yml'));
+      assert.strictEqual(await go('./s'), 1);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

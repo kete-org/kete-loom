@@ -15,8 +15,9 @@
 
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { InputError, compare, plain, readLock, show } = require('./packages.js');
-const { askable, getJson, isPublic, nameOf, places, reported, typeOf } = require('./registry.js');
+const { InputError, compare, plain, show } = require('./packages.js');
+const { hash, integrity, readLock } = require('./lockfiles.js');
+const { address, addresses, askable, getJson, isHidden, isOwnFile, isPublic, nameOf, reported, typeOf } = require('./registry.js');
 
 const USAGE = 'usage: lock-diff.js --lock <lockfile> --base <branch, tag or commit> [--lookup] [--min-age <days>] [--private <prefix>]... [--allow <type/name@version>]...';
 const DAY = 86400000;
@@ -24,16 +25,23 @@ const MAX_LOOKUPS = 300;
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function addressProblem(p, before, known) {
-  const type = typeOf(p), mine = new Set(before.filter((o) => o.name === p.name).flatMap(places).map((q) => q.text));
-  for (const q of places(p)) {
-    if (mine.has(q.text)) continue;
-    if (q.open) return `downloads from ${q.text} without encryption`;
-    if (q.registry && !`/${q.text}`.endsWith(`/${nameOf(p)}`)) return `its address is for another package: ${q.text}`;
-    if (mine.size) return `now downloads from ${q.text} (before: ${[...mine].join(', ')})`;
-    if (!known || isPublic(q, type) || (q.registry ? known.hosts.has(q.host) : known.texts.has(q.text))) continue;
-    return `downloads from ${q.text}, which this project has not used before`;
+// Only addresses this change brings in are judged. `known` is what the base used anywhere.
+function addressProblem(p, same, before, known) {
+  const type = typeOf(p), mine = new Set(before.filter((o) => o.name === p.name).flatMap(addresses).filter(Boolean).map((a) => a.text));
+  for (const url of p.urls) {
+    if (same && same.urls.includes(url)) continue;
+    const a = address(url, type);
+    if (!a) return `installs from a file or an address this script does not understand: ${url}`;
+    if (a.open && !mine.has(a.text)) return `downloads from ${a.text} without encryption`;
+    if (a.registry && !isOwnFile(a, p)) return `its address is for another package or version: ${a.host}${a.file}`;
+    const was = same && same.urls.map((u) => address(u, type)).find((o) => o && o.text === a.text);
+    if (was && was.ref !== a.ref && (a.git || was.git)) return `same version, now from another commit of ${a.text}: ${a.ref}`;
+    if (mine.has(a.text) || isPublic(a, type)) continue;
+    if (mine.size) return `now downloads from ${a.text} (before: ${[...mine].join(', ')})`;
+    if (a.registry ? known.hosts.has(a.host) : known.texts.has(a.text)) continue;
+    return `downloads from ${a.text}, which this project has not used before`;
   }
+  if (!same && p.unhashed && addresses(p).every((a) => isPublic(a, type))) return 'one of its files has no hash, so an altered copy would not be noticed';
   return null;
 }
 
@@ -54,25 +62,30 @@ function baseText(file, base) {
 const runsScript = (v) => Boolean(v && v.scripts && (v.scripts.preinstall || v.scripts.install || v.scripts.postinstall));
 const MISSING = 'removed from the registry, or never on it. Removed versions are often hacked ones';
 
-// What the public registry says about one new version: { at: publish time, problems: [] }.
+// What the public registry says about one new version: { at: publish time, hashes, problems: [], script, scriptBefore }.
 async function ask(p, old, fetch) {
   const type = typeOf(p), name = encodeURIComponent(nameOf(p)), version = encodeURIComponent(p.version);
   if (type === 'npm') {
     const doc = await getJson(`https://registry.npmjs.org/${name}`, fetch);
     const v = doc && doc.versions && doc.versions[p.version];
     if (!v) return { problems: [MISSING] };
-    const was = old.map((o) => doc.versions[o.version]).filter(Boolean), signed = (x) => Boolean(x.dist && x.dist.attestations), problems = [];
+    const was = old.map((o) => doc.versions[o.version]).filter(Boolean), dist = v.dist || {}, signed = (x) => Boolean(x.dist && x.dist.attestations), problems = [];
     if (was.some(signed) && !signed(v)) problems.push('published without provenance, which the version before had. Someone may have used a stolen token');
-    return { at: doc.time && doc.time[p.version], problems, script: runsScript(v), scriptBefore: was.some(runsScript) };
+    return { at: doc.time && doc.time[p.version], hashes: [...integrity(dist.integrity), ...(dist.shasum ? [hash('sha1', dist.shasum)] : [])], problems, script: runsScript(v), scriptBefore: was.some(runsScript) };
   }
   if (type === 'pypi') {
     const doc = await getJson(`https://pypi.org/pypi/${name}/${version}/json`, fetch), files = (doc && doc.urls) || [];
     if (!files.length) return { problems: [MISSING] };
-    return { at: files.map((f) => f.upload_time_iso_8601).sort().pop(), problems: files.every((f) => f.yanked) ? ['withdrawn by its author (yanked)'] : [] };
+    return { at: files.map((f) => f.upload_time_iso_8601).sort().pop(), hashes: files.filter((f) => f.digests).map((f) => hash('sha256', f.digests.sha256)), problems: files.every((f) => f.yanked) ? ['withdrawn by its author (yanked)'] : [] };
+  }
+  if (type === 'golang') {
+    // Go's own checksum database vouches for the contents. The date is the commit's, which its author can set.
+    const doc = await getJson(`https://proxy.golang.org/${nameOf(p).split('/').map((s) => encodeURIComponent(s).replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`)).join('/')}/@v/v${version}.info`, fetch);
+    return doc ? { at: doc.Time, hashes: [], problems: [] } : { problems: [MISSING] };
   }
   const doc = await getJson(`https://crates.io/api/v1/crates/${name}/${version}`, fetch);
   if (!doc || !doc.version) return { problems: [MISSING] };
-  return { at: doc.version.created_at, problems: doc.version.yanked ? ['withdrawn by its author (yanked)'] : [] };
+  return { at: doc.version.created_at, hashes: doc.version.checksum ? [hash('sha256', doc.version.checksum)] : [], problems: doc.version.yanked ? ['withdrawn by its author (yanked)'] : [] };
 }
 
 function parse(argv) {
@@ -93,26 +106,28 @@ function parse(argv) {
 }
 
 async function main(argv, { say, fetch, now }) {
-  const opt = parse(argv), notes = [], after = readLock(opt.lock, notes), base = baseText(opt.lock, opt.base);
-  const before = base.text === null ? [] : readLock(opt.lock, [], base.text);
+  const opt = parse(argv), notes = [], odd = [], oddBefore = [], after = readLock(opt.lock, notes, odd), base = baseText(opt.lock, opt.base);
+  const before = base.text === null ? [] : readLock(opt.lock, [], oddBefore, base.text);
   say(`${plain(opt.lock)}: ${plural(after.length, 'package')}, compared with ${plain(opt.base)} (${base.commit.slice(0, 12)})`);
-  if (base.text === null) say(`  There is no ${path.basename(opt.lock)} at the base, so every package counts as new and addresses have nothing to compare with.`);
+  if (base.text === null) say(`  There is no ${path.basename(opt.lock)} at the base, so every package counts as new, and any address other than the public registry needs a person.`);
   const altered = compare(before, after, say), old = new Map(before.map((p) => [p.key, p]));
   const stop = altered.map((p) => [p.key, 'same version, different contents. Published versions should never change']);
   for (const p of after) if (old.has(p.key) && p.bare && !old.get(p.key).bare) stop.push([p.key, 'lost its hash, so an altered copy would not be noticed']);
 
-  const review = [], inUse = before.flatMap(places);
-  const known = base.text === null ? null : { hosts: new Set(inUse.map((q) => q.host)), texts: new Set(inUse.map((q) => q.text)) };
+  const review = odd.filter((l) => !oddBefore.includes(l)).map((l) => [path.basename(opt.lock), `new line that changes what gets installed: ${l}`]);
+  const inUse = before.flatMap(addresses).filter(Boolean), known = { hosts: new Set(inUse.map((a) => a.host)), texts: new Set(inUse.map((a) => a.text)) };
   const fresh = after.filter((p) => !old.has(p.key)), previous = (p) => before.filter((o) => o.name === p.name);
   const checkScript = (p, is, was) => {
     const from = previous(p);
     if (is && !was) review.push([p.key, from.length ? `runs a script on install, ${from.map((o) => o.version).join(', ')} did not` : 'new package that runs a script on install']);
   };
   for (const p of after) {
-    const problem = addressProblem(p, before, known);
+    const problem = addressProblem(p, old.get(p.key), before, known);
     if (problem) review.push([p.key, problem]);
   }
   for (const p of fresh) if (p.script !== undefined) checkScript(p, p.script, previous(p).some((o) => o.script));
+
+  for (const p of fresh) if (!p.version) review.push([p.key, 'has no exact version, so whatever is newest gets installed']);
 
   if (!opt.lookup) say('  Registry: NOT ASKED. Add --lookup to check for reported malware, and the age and removal of new versions.');
   else {
@@ -127,15 +142,18 @@ async function main(argv, { say, fetch, now }) {
         let r;
         try { r = await ask(p, previous(p), fetch); } catch (e) { review.push([p.key, `could not be looked up: ${e.message}`]); continue; }
         for (const problem of r.problems) review.push([p.key, problem]);
+        const algs = new Set((r.hashes || []).map((h) => h.split(':')[0]));
+        if (p.hashes.some((h) => algs.has(h.split(':')[0]) && !r.hashes.includes(h))) stop.push([p.key, 'its hash is not the one the registry has for this version']);
         if (r.problems.includes(MISSING)) continue;
         const age = (now - Date.parse(r.at)) / DAY;
         if (Number.isNaN(age)) review.push([p.key, 'could not be looked up: no publish date']);
         else if (age < opt.minAge) review.push([p.key, `published ${plural(Math.max(0, Math.floor(age)), 'day')} ago; the limit is ${opt.minAge}`]);
-        if (p.script === undefined && r.script !== undefined) checkScript(p, r.script, r.scriptBefore);
+        if (!p.script && r.script) checkScript(p, true, r.scriptBefore);
       }
     }));
     say(`  Registry: asked about ${Math.min(asked.length, MAX_LOOKUPS)} new version(s). Malware list (OSV): asked about ${listed.length} of ${after.length} packages`);
     show('  Not looked up (private, no exact version, or a registry this script does not know)', after.filter((p) => !listed.includes(p)).map((p) => p.key), say);
+    for (const p of fresh) if (!listed.includes(p) && p.version && !isHidden(p, opt.private) && !p.urls.length) review.push([p.key, 'could not be looked up']);
   }
   for (const n of notes) say(`  Note: ${n}`);
 

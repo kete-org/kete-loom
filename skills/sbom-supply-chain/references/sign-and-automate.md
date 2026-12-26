@@ -26,7 +26,7 @@ It finds every lockfile, runs `lock-diff` on each, stops if one was deleted, and
 - Don't install packages in this job, and give it no secrets. Make it a required check, or it only gives advice.
 - Other jobs in the same pull request may install the package before this one finishes. Have them wait (`needs:`), or install with scripts off.
 - To accept a reviewed version, add it to `allow` in the same pull request, so reviewers see it. Remove it after the merge.
-- A pull request can edit the workflow too. Ask for an owner's review of `.github/` (CODEOWNERS).
+- A pull request can edit the workflow too. Ask for an owner's review of `.github/` (CODEOWNERS), and of the scripts too if they are copied into the project.
 - Dependabot and Renovate: set their waiting time to at least `min-age`. Dependabot's security updates skip that wait, so expect to review those.
 - Not on GitHub, or no outside actions allowed: copy the skill's whole `scripts/` folder and run `lock-diff.js` once per lockfile.
 

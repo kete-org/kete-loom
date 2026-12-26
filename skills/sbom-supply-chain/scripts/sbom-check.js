@@ -13,7 +13,8 @@
 // Exit codes: 0 done, 1 empty, incomplete or changed contents, or malware, 2 bad input.
 
 const path = require('path');
-const { InputError, compare, decode, merge, packageId, plain, readLock, readText, show } = require('./packages.js');
+const { InputError, compare, decode, merge, packageId, plain, readText, show } = require('./packages.js');
+const { readLock } = require('./lockfiles.js');
 const { askable, reported } = require('./registry.js');
 
 const USAGE = 'usage: sbom-check.js <sbom.json> [--lock <lockfile>]... [--previous <older-sbom.json>] [--omit-dev] [--lookup [--private <prefix>]...]';
@@ -83,7 +84,7 @@ function readSbom(file) {
 
 function compareLock(file, sbom, omitDev, say) {
   if (path.basename(file) === 'go.sum') throw new InputError(`${file} also lists modules the build does not use. Pass go.mod.`);
-  const notes = [], locked = readLock(file, notes), have = new Set(sbom.packages.map((p) => p.key));
+  const notes = [], odd = [], locked = readLock(file, notes, odd), have = new Set(sbom.packages.map((p) => p.key));
   const missing = locked.filter((p) => !have.has(p.key));
   const skipped = missing.filter((p) => p.dev && omitDev);
   const optional = missing.filter((p) => p.optional && !skipped.includes(p));
@@ -93,6 +94,7 @@ function compareLock(file, sbom, omitDev, say) {
   show('  Optional packages not listed (normal if they are for another platform)', optional.map((p) => p.key), say);
   if (skipped.length) say(`  ${skipped.length} development package(s) left out, as asked. They still run on developer and build machines.`);
   for (const n of notes) say(`  Note: ${n}`);
+  for (const o of odd) say(`  Note: not followed in ${plain(path.basename(file))}: ${plain(o)}`);
   return gaps.length > 0;
 }
 

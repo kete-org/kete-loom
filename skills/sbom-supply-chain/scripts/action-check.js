@@ -5,7 +5,9 @@
 //   node action-check.js [<repository folder>] [--allow <owner/repo@commit>]...
 // Reads .github/workflows/ and every action.yml. Asks github.com for each action's tags with `git ls-remote`,
 // so it needs git and network access, but no token. Runs none of the actions.
-// Not covered: actions that a used action uses itself, and whether the pinned code is any good.
+// Finds `uses` as text, without a YAML parser, so anything written in an unusual way is reported, not skipped.
+// Not covered: actions that a used action uses itself, `container:` and `services:` images, Dockerfiles, and
+// whether the pinned code is any good.
 // Exit codes: 0 nothing to stop for, 1 needs a person, 2 bad input.
 
 const fs = require('fs');
@@ -14,19 +16,55 @@ const { execFile } = require('child_process');
 const { InputError, plain, readText, show } = require('./packages.js');
 
 const USAGE = 'usage: action-check.js [<repository folder>] [--allow <owner/repo@commit>]...';
-const USES = /(?:^\s*(?:-\s*)?|[{,]\s*)["']?uses["']?\s*:\s*["']?([^\s"'#,}]+)["']?[^#]*(?:#\s*(.*))?$/;
+// Every `uses:` on a line, with whatever follows it.
+const USES = /(?:^|[\s,{"'-])uses["']?\s*:\s*(["']?)([^\s"',}]*)\1/g;
 
 function files(root) {
   const out = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
+      const p = path.join(dir, e.name), workflow = /\.ya?ml$/.test(e.name) && path.relative(root, dir) === path.join('.github', 'workflows');
       if (e.isDirectory() && !['node_modules', '.git'].includes(e.name)) walk(p);
-      else if (e.isFile() && (/^action\.ya?ml$/.test(e.name) || (/\.ya?ml$/.test(e.name) && path.relative(root, dir) === path.join('.github', 'workflows')))) out.push(p);
+      else if (workflow || (e.isFile() && /^action\.ya?ml$/.test(e.name))) out.push(p);
     }
   };
   try { walk(root); } catch (e) { throw new InputError(`cannot read ${root}: ${e.code || e.message}`); }
   return out.sort();
+}
+
+// Every use in one file: { line, what, comment } or { line, what, odd: why it can't be read }.
+function usesIn(text) {
+  const out = [];
+  let block = -1; // the column of the key whose text block (`run: |`) we are in
+  // GitHub's YAML reader also ends lines at these characters.
+  text.split(/\r\n|[\r\n\x85\u2028\u2029]/).forEach((l, i) => {
+    const column = l.search(/\S/), line = i + 1;
+    if (column < 0) return;
+    if (column <= block) block = -1;
+    const inBlock = block >= 0;
+    const start = l.match(/^(\s*(?:- +)*)(?:&\w+ +)?[\w-]+: *[|>][+-]?\d?[+-]?\s*(?:#.*)?$/);
+    if (!inBlock && start) block = start[1].length;
+    for (const m of l.matchAll(USES)) {
+      const before = l.slice(0, m.index), what = m[2];
+      if (/^\s*#/.test(l) && !/["']/.test(before)) continue; // commented out
+      if (inBlock && !/^[^\s@]+\/[^\s@]+@\S/.test(what)) continue; // text of a script
+      const rest = l.slice(m.index + m[0].length).match(/^\s*(?:#\s*(.*))?$/);
+      if (/^[!&*|>\\]|^$/.test(what)) out.push({ line, what: what || 'uses', odd: 'written in a way this script does not read. Put the action on the same line, in plain text' });
+      else out.push({ line, what, comment: rest && rest[1] });
+    }
+    if (inBlock || /^\s*#/.test(l)) return;
+    const yaml = l.replace(/\$\{\{.*?\}\}/g, '');
+    if (/^\s*(?:- +)*\?(?:\s|$)/.test(yaml) || /"[^"]*\\[^"]*"\s*:/.test(yaml)) out.push({ line, what: l.trim().slice(0, 60), odd: 'an unusual way to write a key, which can hide an action' });
+  });
+  return out;
+}
+
+// A local action must be a plain file in this repository that `files` has read.
+function localProblem(root, what, found) {
+  const target = path.resolve(root, what), real = fs.realpathSync(root);
+  const file = /\.ya?ml$/.test(what) ? target : ['action.yml', 'action.yaml'].map((n) => path.join(target, n)).find((f) => fs.existsSync(f));
+  if (!file || !found.includes(file)) return 'a local action this script could not find. Everything under node_modules is left out too';
+  return fs.realpathSync(file) === path.join(real, path.relative(root, file)) ? null : 'a link to another file, which was not checked';
 }
 
 function tagsOnGitHub(repo) {
@@ -65,14 +103,14 @@ async function main(argv, { say, tags = tagsOnGitHub }) {
   const found = files(root);
   if (!found.length) throw new InputError(`${root} has no workflows or action.yml, so there is nothing to check.`);
 
-  const uses = found.flatMap((f) => readText(f).split(/\r?\n/).map((l, i) => {
-    const m = !/^\s*#/.test(l) && l.match(USES);
-    return m && { at: `${path.relative(root, f).split(path.sep).join('/')}:${i + 1}`, what: m[1], comment: m[2] };
-  }).filter(Boolean)).filter((u) => !u.what.startsWith('./'));
+  const uses = found.flatMap((f) => usesIn(readText(f)).map((u) => ({ ...u, at: `${path.relative(root, f).split(path.sep).join('/')}:${u.line}` })));
   const problems = [], notes = [], repos = new Map();
+  for (const f of found) if (fs.lstatSync(f).isSymbolicLink()) problems.push([{ at: path.relative(root, f), what: 'workflow' }, 'a link to another file']);
   for (const u of uses) {
-    const m = u.what.match(/^([A-Za-z0-9][\w-]*\/[A-Za-z0-9_][\w.-]*)((?:\/[\w.-]+)*)@(.+)$/);
-    if (u.what.startsWith('docker://')) { if (!/@sha256:[0-9a-f]{64}$/.test(u.what)) problems.push([u, 'not pinned to a digest, so its contents can change']); }
+    const m = u.what.match(/^([A-Za-z0-9][\w-]*\/[A-Za-z0-9_][\w.-]*)((?:\/[\w.-]+)*)@([\w./-]+)$/);
+    if (u.odd) problems.push([u, u.odd]);
+    else if (u.what.startsWith('./')) { const why = localProblem(root, u.what, found); if (why) problems.push([u, why]); }
+    else if (u.what.startsWith('docker://')) { if (!/@sha256:[0-9a-f]{64}$/.test(u.what)) problems.push([u, 'not pinned to a digest, so its contents can change']); }
     else if (!m || u.what.includes('..')) problems.push([u, 'not a form this script understands']);
     else if (!/^[0-9a-f]{40}$/.test(m[3])) problems.push([u, 'not pinned to a commit, so whoever controls the tag or branch can change what runs']);
     else repos.set(m[1], [...(repos.get(m[1]) || []), { ...u, sha: m[3] }]);

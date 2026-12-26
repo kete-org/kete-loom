@@ -57,23 +57,25 @@ node <skill-dir>/scripts/lock-diff.js --lock package-lock.json --base main --loo
 node <skill-dir>/scripts/lock-diff.js --lock package-lock.json --base v3.1.0 --lookup    # a release, against the last tag
 ```
 
-It compares lockfiles, which hold hashes and download addresses that many SBOMs lack. Run it once per lockfile. For Go, pass `go.sum`.
+It compares lockfiles, which hold hashes and download addresses that many SBOMs lack. Run it once per lockfile. For Go, pass `go.sum`. It stops at any line the package manager wouldn't have written, because a line it skipped could hide a package: regenerate the lockfile, and if that doesn't help, read the line yourself.
 
-`--lookup` sends package names to the public registry (npm, PyPI, crates.io) and to osv.dev, which lists reported malware. **Ask first if the project has private packages**, and add `--private <prefix>` for each, such as `--private @acme/`.
+`--lookup` sends package names to the public registry (npm, PyPI, crates.io, the Go proxy) and to osv.dev, which lists reported malware. **Ask first if the project has private packages**, and add `--private <prefix>` for each, such as `--private @acme/`.
 
 | It says | Do |
 |---|---|
 | Same version, different contents; lost its hash | **Stop and tell the user.** Published versions should never change. |
+| Hash is not the registry's | **Stop.** The lockfile points at a different file from the one that was published. |
 | Reported as malicious | **Stop.** Treat it as an incident, as in step 4. |
 | Downloads from, or address is for, somewhere unexpected | **Stop.** Someone may have edited the lockfile. Find which commit did it. |
 | Runs a script on install | Read the script on the registry's site, without installing. |
 | Published days ago | Wait, unless it fixes a hole being attacked now. |
 | Removed from the registry | Treat as hacked until shown otherwise. Look for an advisory. |
 | Published without provenance | Compare with the project's own release notes and tags. Often harmless. |
+| No exact version, or a new line that changes what gets installed | Pin it, or have a person read the line. |
 | Could not be looked up | Not a pass. Try again or check by hand. |
 
 - **New packages** each need a reason, even when nothing is flagged. Find what brought one in (`npm explain <name>`, `pnpm why`, `uv tree --invert`, `cargo tree -i`) and vet it with `dependency-audit` step 3. One you can't explain blocks the merge.
-- **GitHub Actions** are packages too, and often see secrets. `node <skill-dir>/scripts/action-check.js` checks that each is pinned to a commit and that the commit is the version its comment claims. It doesn't look at the actions those actions use.
+- **GitHub Actions** are packages too, and often see secrets. `node <skill-dir>/scripts/action-check.js` checks that each is pinned to a commit and that the commit is the version its comment claims. It doesn't look at the actions those actions use, or at container images.
 - After a person has reviewed a flagged version, add `--allow npm/<name>@<version>`. Only the user decides that. It accepts one exact version and never hides changed contents or reported malware.
 - "Nothing to stop for" is not "safe": an attack that waits past the age limit, in a package already trusted, can still pass.
 

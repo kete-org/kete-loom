@@ -64,3 +64,10 @@ test('the action refuses to pass when it has nothing to check or no base', async
   assert.strictEqual((await action({}, { INPUT_BASE: '' })).status, 2);
   assert.strictEqual((await action({}, { INPUT_LOCKFILES: 'nope/package-lock.json' })).status, 2);
 });
+
+test('the action stops when a lockfile it cannot read is changed', async () => {
+  const r = await action({ 'bun.lock': '{}' });
+  assert.strictEqual(r.status, 1);
+  assert.match(r.out, /bun\.lock/);
+  assert.strictEqual((await action({}, {}, { 'package-lock.json': lock('1.0.0'), 'bun.lock': '{}' })).status, 0);
+});
