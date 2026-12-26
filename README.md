@@ -8,7 +8,7 @@
 Tested skills, subagents, commands and hooks for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">272 skills · 66 agents · 71 commands · 19 rules · 20 hooks · 120 MCP servers</p>
+<p align="center">272 skills · 66 agents · 72 commands · 19 rules · 20 hooks · 120 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -170,6 +170,23 @@ To check every pull request on GitHub before anyone installs anything, no agent 
 ```
 
 It also stops packages already reported as malicious, and GitHub Actions that aren't pinned to the version they claim. This repository uses it on itself. If you have private packages, set `private` first so their names stay private; the [setup guide](skills/sbom-supply-chain/references/sign-and-automate.md) lists the options. It can't catch everything: a patient attack inside a package you already trust can still pass.
+
+## Checking an app against the OWASP Top 10
+
+`/owasp` checks your web app or API against the [OWASP Top 10:2025](https://owasp.org/projects/top-ten), the best-known list of web security risks:
+
+| You type | You get |
+|---|---|
+| `/owasp` | All ten categories for this repository. |
+| `/owasp --diff main` | Only the categories your branch touches. |
+| `/owasp A01 A07` | Only the categories you name. |
+
+- **All ten rows, every time.** Each says what was checked, how, and what wasn't. A quiet scanner is never counted as a pass.
+- **Findings are proven:** who the attacker is, their steps, and what they get. Dismissed ones say why.
+- **Placed for 2025.** Most scanner rules still carry 2021 labels, where the same number can mean another risk, so findings are sorted by weakness type instead.
+- **It asks what code can't show,** such as who gets the alerts.
+
+It changes nothing in your code and won't call your app "compliant": the list is a starting point, not a certificate. Scanners are optional. It is part of `--profile security` and needs the full install (`npx @ketecode/loom install`), because it includes a script. How well it finds problems [hasn't been measured yet](docs/testing/owasp-top-10-validation.md).
 
 ## Checking a mobile app's security
 
@@ -744,6 +761,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/model-route`](commands/model-route.md) | ai | read-only | Recommend which model tier to use for a task (fast, balanced or most capable), weighing complexity, risk and cost, and say how to switch in this host. |
 | [`/onboard`](commands/onboard.md) | docs | runs-commands | Get oriented in an unfamiliar codebase: what it does, how it is laid out, how to build, test and run it, and where to start. |
 | [`/orchestrate`](commands/orchestrate.md) | meta | writes-files | Split a large task into independent pieces, run them in parallel subagents, then verify and merge their results. |
+| [`/owasp`](commands/owasp.md) | security | runs-commands | Check a web app or API against the OWASP Top 10:2025, category by category, with proven findings and an honest list of what was not checked. |
 | [`/plan-feature`](commands/plan-feature.md) | meta | read-only | Turn a feature request into a step-by-step implementation plan with files to touch, risks and tests, without writing code. |
 | [`/postmortem`](commands/postmortem.md) | meta | writes-files | Write a blameless postmortem for an incident, with timeline, impact, root cause, contributing factors and owned action items. |
 | [`/pr`](commands/pr.md) | devops | network | Open a pull request for the current branch: check it is ready, write the title and description, push, and create the PR, asking before anything leaves the machine. |

@@ -10,6 +10,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const SKILL = path.join(__dirname, '..', 'skills', 'owasp-top-10');
 const SCRIPT = path.join(SKILL, 'scripts', 'owasp-report.js');
 const MAP = JSON.parse(fs.readFileSync(path.join(SKILL, 'references', 'cwe-map.json'), 'utf8'));
+const sample = require('./lib/owasp-sample');
 const IDS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10'];
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kl-owasp-'));
@@ -258,4 +259,27 @@ test('the example in review-format.md is accepted once all ten categories are fi
   const r = run(['report', dir, '--repo', root], root);
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(run(['gate', dir], root).status, 1);
+});
+
+test('the accuracy sample has 12 weaknesses over all ten categories, 6 look-alikes, and gives nothing away', () => {
+  const dir = tmp(), { files, places } = sample.build();
+  sample.make(dir);
+  assert.deepStrictEqual([...new Set(Object.values(sample.PLANTED).map(([c]) => c))].sort(), IDS);
+  assert.strictEqual(Object.keys(sample.PLANTED).length, 12);
+  assert.strictEqual(Object.keys(sample.HARMLESS).length, 6);
+  assert.deepStrictEqual(Object.keys(places).sort(), [...Object.keys(sample.PLANTED), ...Object.keys(sample.HARMLESS)].sort());
+  for (const [file, text] of Object.entries(files)) {
+    assert.doesNotMatch(text, /^@|owasp|CWE-|vulnerab|insecure/im, file);
+    if (file.endsWith('.js')) execFileSync(process.execPath, ['--check', path.join(dir, file)]);
+  }
+  assert.throws(() => sample.make(dir), /not empty/);
+});
+
+test('the accuracy score counts what was found, placed, missed and wrongly reported', () => {
+  const { places } = sample.build(), at = (id, category, verdict = 'TRUE_POSITIVE') => ({ category, verdict, title: id, file: places[id].file, line: places[id].from });
+  const all = Object.entries(sample.PLANTED).map(([id, [category]]) => at(id, category));
+  assert.strictEqual(sample.score({ findings: all }).met, true);
+  const s = sample.score({ findings: [...all.slice(1, 10), at('W12', 'A01'), at('L1', 'A04'), at('L2', 'A01', 'FALSE_POSITIVE'), { ...at('W1', 'A02'), file: 'README.md', line: 1 }] });
+  assert.deepStrictEqual([s.found.length, s.placed.length, s.missed, s.falseAlarms, s.judgeByHand.length, s.met], [10, 9, ['W1', 'W11'], ['L1'], 1, true]);
+  assert.strictEqual(sample.score({ findings: [] }).met, false);
 });

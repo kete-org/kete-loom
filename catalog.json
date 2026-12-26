@@ -354,7 +354,7 @@
     },
     {
       "name": "code-scanning",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "security",
       "risk": "runs-commands",
       "requires": [
@@ -2257,7 +2257,7 @@
     },
     {
       "name": "security-review",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "security",
       "risk": "read-only",
       "requires": [
@@ -4231,6 +4231,15 @@
       "requires": [],
       "description": "Split a large task into independent pieces, run them in parallel subagents, then verify and merge their results.",
       "path": "commands/orchestrate.md"
+    },
+    {
+      "name": "owasp",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [],
+      "description": "Check a web app or API against the OWASP Top 10:2025, category by category, with proven findings and an honest list of what was not checked.",
+      "path": "commands/owasp.md"
     },
     {
       "name": "plan-feature",

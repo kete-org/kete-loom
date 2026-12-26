@@ -176,6 +176,7 @@
       "reverse-engineer",
       "exposure-audit",
       "mobsf",
+      "owasp",
       "sbom"
     ],
     "rules": [
