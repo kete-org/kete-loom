@@ -24,6 +24,14 @@ function severityOf(result, rule) {
   return { error: 'high', warning: 'medium', note: 'low', none: 'info' }[level] || 'medium';
 }
 
+// Weakness ids the scanner states itself: tags (Opengrep, Semgrep, our Bandit converter) or a link to the CWE list
+// (gosec). Descriptions are not searched, and no id means an empty list.
+function cweOf(result, rule) {
+  const tags = [result, rule || {}].flatMap((o) => (o.properties || {}).tags || []).map((t) => (String(t).match(/^CWE-(\d+)\b/i) || [])[1]);
+  const links = ((rule || {}).relationships || []).map((r) => r.target || {}).filter((t) => (t.toolComponent || {}).name === 'CWE').map((t) => t.id);
+  return [...new Set([...tags, ...links].map(Number).filter(Boolean))].map((n) => `CWE-${n}`);
+}
+
 function messageOf(result, rule) {
   const text = ((result.message && result.message.text) || (rule && rule.shortDescription && rule.shortDescription.text) || '').trim();
   // Trivy puts "Artifact: ...\nType: ...\nMessage: <the finding>" in the message; keep the finding.
@@ -107,7 +115,7 @@ function normalise(outDir) {
         findings.push({
           id: fingerprint.slice(0, 12), fingerprint, tool, tools: [tool], category, rule: ruleId,
           severity: severityOf(result, rules[ruleId]), file, line,
-          message: messageOf(result, rules[ruleId]),
+          message: messageOf(result, rules[ruleId]), cwe: cweOf(result, rules[ruleId]),
         });
       }
       runs.push({ ...sr, results: kept });
@@ -131,6 +139,7 @@ function normalise(outDir) {
     }
     dropped.duplicates++;
     if (prev.fingerprint === f.fingerprint) continue;
+    prev.cwe = [...new Set([...prev.cwe, ...f.cwe])];
     prev.tools.push(f.tool);
     prev.also = [...(prev.also || []), `${f.tool}:${f.rule}`];
     if (SEVERITIES.indexOf(f.severity) < SEVERITIES.indexOf(prev.severity)) prev.severity = f.severity;

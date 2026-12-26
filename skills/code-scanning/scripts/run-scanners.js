@@ -63,6 +63,7 @@ function banditToSarif(stdout, root, version) {
   const results = data.results.map((r) => ({
     ruleId: `${r.test_id}:${r.test_name}`,
     level: BANDIT_LEVEL[r.issue_severity] || 'warning',
+    ...(r.issue_cwe && r.issue_cwe.id ? { properties: { tags: [`CWE-${r.issue_cwe.id}`] } } : {}),
     // B105-B107 quote the hard-coded value itself; keep only its first 4 characters.
     message: { text: r.issue_text.replace(/'([^']{5,})'/g, (_, v) => `'${v.slice(0, 4)}… (${v.length} chars)'`) },
     locations: at(path.relative(root, path.resolve(root, r.filename)), r.line_number),

@@ -450,6 +450,26 @@ test('normalise merges one issue found by two tools but keeps two rules from one
   assert.match(combined, /keteLoom\/v1/);
 });
 
+test('normalise keeps each scanner\'s CWE and joins them when two tools agree', () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'a.py'), 'one\ntwo\nthree\nfour\n');
+  const { normalise } = require(path.join(CS, 'normalise.js'));
+  const { banditToSarif } = require(path.join(CS, 'run-scanners.js'));
+  const withRules = (name, results, rules) => { const r = sarifRun(name, results); r.runs[0].tool.driver.rules = rules; return r; };
+  // Shapes copied from Opengrep 1.32, gosec 2.30 and Bandit 1.9.4 output.
+  const opengrep = withRules('opengrep', [hit('shell', 'a.py', 1), hit('plain', 'a.py', 2)], [
+    { id: 'shell', properties: { tags: ["CWE-078: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')", 'OWASP-A03:2021 - Injection', 'security'] } },
+    { id: 'plain', properties: { tags: ['OWASP-A03:2021 - Injection'] }, fullDescription: { text: 'like CWE-79' } },
+  ]);
+  const gosec = withRules('gosec', [hit('G401', 'a.py', 3)], [{ id: 'G401', relationships: [{ kinds: ['superset'], target: { id: '328', toolComponent: { name: 'CWE' } } }, { target: { id: '9', toolComponent: { name: 'Other' } } }] }]);
+  const bandit = banditToSarif(JSON.stringify({ errors: [], results: [
+    { test_id: 'B602', test_name: 'x', issue_severity: 'HIGH', issue_text: 'shell', filename: './a.py', line_number: 1, issue_cwe: { id: 88, link: 'https://cwe.mitre.org/data/definitions/88.html' } },
+    { test_id: 'B000', test_name: 'y', issue_severity: 'LOW', issue_text: 'none', filename: './a.py', line_number: 4 },
+  ] }), root, '1.9.4');
+  const cwe = Object.fromEntries(normalise(scanFixture(root, { opengrep, gosec, bandit })).findings.map((f) => [f.line, [...f.cwe].sort()]));
+  assert.deepStrictEqual(cwe, { 1: ['CWE-78', 'CWE-88'], 2: [], 3: ['CWE-328'], 4: [] });
+});
+
 test('normalise drops vendored, generated and out-of-diff paths, and the fingerprint survives a line shift', () => {
   const root = tmp();
   fs.writeFileSync(path.join(root, 'a.js'), 'eval(x);\n');
