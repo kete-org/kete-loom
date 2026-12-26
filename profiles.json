@@ -175,7 +175,8 @@
       "deps-audit",
       "reverse-engineer",
       "exposure-audit",
-      "mobsf"
+      "mobsf",
+      "sbom"
     ],
     "rules": [
       "security"

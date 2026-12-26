@@ -108,12 +108,14 @@ Automated update tools have their own equivalent (Renovate `minimumReleaseAge`, 
 ## SBOM
 
 ```
-npm sbom --sbom-format cyclonedx > sbom.cdx.json   # from package-lock.json
-npm sbom --sbom-format spdx > sbom.spdx.json
+npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json   # without the flag it reads node_modules
+npm sbom --package-lock-only --sbom-format spdx > sbom.spdx.json
 pnpm sbom --sbom-format cyclonedx                  # pnpm 11+
 syft . -o cyclonedx-json > sbom.cdx.json           # a directory; or syft <image>
 cargo cyclonedx                                    # after: cargo install cargo-cyclonedx
 ```
+
+Count the packages in the result and compare with the lockfile: some tools write an empty SBOM and exit 0 when they find no lockfile. The `sbom-supply-chain` skill has a script for this.
 
 Generate the SBOM from the exact lockfile or image that ships, attach it to the release, and scan it later (for example `grype sbom:sbom.cdx.json`) when new advisories appear.
 

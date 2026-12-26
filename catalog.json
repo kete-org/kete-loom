@@ -645,11 +645,11 @@
     },
     {
       "name": "dependency-audit",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "security",
       "risk": "network",
       "requires": [],
-      "description": "Software supply-chain audit of a project's third-party packages across npm, pnpm, Yarn, pip/uv, Cargo, Go modules and similar ecosystems. Runs the ecosystem's vulnerability scanner, checks that lockfiles exist and are enforced in CI, vets new or suspicious packages for typosquatting, install scripts and abandoned maintainers, and sets a pinning, update-cadence and SBOM policy. Use when a scanner or Dependabot reports a vulnerable package, before adding a new library, when asked whether the project's dependencies are safe, or when setting up dependency hygiene and an SBOM for a release.",
+      "description": "Software supply-chain audit of a project's third-party packages across npm, pnpm, Yarn, pip/uv, Cargo, Go modules and similar ecosystems. Runs the ecosystem's vulnerability scanner, checks that lockfiles exist and are enforced in CI, vets new or suspicious packages for typosquatting, install scripts and abandoned maintainers, and sets a pinning and update-cadence policy. Use when a scanner or Dependabot reports a vulnerable package, before adding a new library, when asked whether the project's dependencies are safe, or when setting up dependency hygiene.",
       "path": "skills/dependency-audit"
     },
     {
@@ -2213,6 +2213,17 @@
       ],
       "description": "Writing and organising tests for Rust crates with cargo test, covering #[cfg(test)] unit modules, integration tests under tests/, doc tests, trait-based fakes and mockall, property tests with proptest, #[tokio::test] for async code, and the cargo test flags for filtering and output. Use when adding or fixing Rust tests, deciding where a test belongs in a crate, testing async or I/O-bound Rust code, or getting a flaky cargo test run under control.",
       "path": "skills/rust-testing"
+    },
+    {
+      "name": "sbom-supply-chain",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [
+        "node"
+      ],
+      "description": "Creates a software bill of materials (SBOM) in CycloneDX or SPDX for a project, container image or release, proves it is complete against the lockfile, scans and signs it, and checks each pull request's lockfile changes for hacked packages (changed contents, odd download addresses, new install scripts, versions published hours ago). Use when someone asks to generate, check, compare or sign an SBOM, needs one for a customer, the EU Cyber Resilience Act or a US government buyer, receives one from a supplier, wants pull requests or releases blocked when a suspicious package appears, or asks which releases contain a package that was just hacked.",
+      "path": "skills/sbom-supply-chain"
     },
     {
       "name": "scientific-simulation",
@@ -4373,6 +4384,15 @@
       "requires": [],
       "description": "Save a handoff note recording the current goal, progress, decisions and next steps so a later session can resume.",
       "path": "commands/save-session.md"
+    },
+    {
+      "name": "sbom",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [],
+      "description": "Create an SBOM and prove it is complete, or check a branch, release or supplier's SBOM for suspicious package changes.",
+      "path": "commands/sbom.md"
     },
     {
       "name": "security-scan",

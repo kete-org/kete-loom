@@ -1,10 +1,10 @@
 ---
 name: dependency-audit
-description: Software supply-chain audit of a project's third-party packages across npm, pnpm, Yarn, pip/uv, Cargo, Go modules and similar ecosystems. Runs the ecosystem's vulnerability scanner, checks that lockfiles exist and are enforced in CI, vets new or suspicious packages for typosquatting, install scripts and abandoned maintainers, and sets a pinning, update-cadence and SBOM policy. Use when a scanner or Dependabot reports a vulnerable package, before adding a new library, when asked whether the project's dependencies are safe, or when setting up dependency hygiene and an SBOM for a release.
+description: Software supply-chain audit of a project's third-party packages across npm, pnpm, Yarn, pip/uv, Cargo, Go modules and similar ecosystems. Runs the ecosystem's vulnerability scanner, checks that lockfiles exist and are enforced in CI, vets new or suspicious packages for typosquatting, install scripts and abandoned maintainers, and sets a pinning and update-cadence policy. Use when a scanner or Dependabot reports a vulnerable package, before adding a new library, when asked whether the project's dependencies are safe, or when setting up dependency hygiene.
 license: MIT
 compatibility: Any Agent Skills host. Needs the project's package manager; audit tools such as pip-audit, cargo-audit, govulncheck or osv-scanner are used when installed. Advisory lookups need network access.
 metadata:
-  kete-loom/version: "0.1.1"
+  kete-loom/version: "0.1.2"
   kete-loom/category: security
   kete-loom/risk: network
   kete-loom/owner: "Kete-org"
@@ -85,7 +85,8 @@ Recommend what is missing, briefly:
 - **Release-age cooldown**: if the package manager supports a minimum release age, set a few days so a freshly hijacked release is not picked up at once (see `references/tools.md`).
 - **Updates**: automated update PRs (Dependabot or Renovate) grouped weekly for patch/minor, security updates immediately, majors reviewed by hand. Every update PR runs the full test suite.
 - **Gate**: the scanner runs in CI and fails on high or critical in production dependencies (`npm audit --omit=dev --audit-level=high`).
-- **SBOM**: generate one per release in CycloneDX or SPDX (`npm sbom --sbom-format cyclonedx`, `syft <dir-or-image> -o cyclonedx-json`, `cargo cyclonedx`) and store it with the release artifacts. Details in `references/tools.md`.
+- **Pull requests**: check lockfile changes before the merge, when a hacked package can still be refused. The `sbom-supply-chain` skill has a script for this.
+- **SBOM**: one per release, checked against the lockfile, compared with the previous release and stored with it. Use the `sbom-supply-chain` skill if installed; otherwise see `references/tools.md`.
 - **Registry**: for private scoped packages, map the scope to the private registry explicitly so a public package with the same name cannot be resolved (dependency confusion).
 
 ## Never

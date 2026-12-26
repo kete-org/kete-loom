@@ -8,7 +8,7 @@
 Tested skills, subagents, commands and hooks for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">270 skills · 66 agents · 70 commands · 19 rules · 20 hooks · 120 MCP servers</p>
+<p align="center">271 skills · 66 agents · 71 commands · 19 rules · 20 hooks · 120 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -151,6 +151,19 @@ npx @ketecode/loom install --mcp rea        # optional: Ghidra, jadx and other e
 | See what your own release gives away before you ship it | `/exposure-audit <build>` |
 
 It asks who allowed the analysis before it starts, reads before it runs anything, and never runs a suspicious file on your machine. A small checker refuses findings that go further than their evidence: an "it never does that" from a partial search, or a finding labelled as run-time behaviour that nobody observed. It won't help defeat licence checks, DRM or someone else's access controls.
+
+## Catching hacked packages
+
+A list of what you ship, an SBOM, is only useful if it is complete and someone looks at what changed. `/sbom` does both:
+
+| You type | You get |
+|---|---|
+| `/sbom` | An SBOM for this project, checked against the lockfile. Some tools write an empty one and report success; this one says so. |
+| `/sbom main` or `/sbom v3.1.0` | What changed in your lockfile since then, and anything that needs a person: changed contents, a new download address, a new install script, a version published hours ago or removed from the registry. |
+| `/sbom vendor.spdx.json` | What a supplier's SBOM leaves out. |
+| `/sbom <package>@<version>` | Which of your releases contain a package that was just hacked. |
+
+It can also add the check to every pull request, so a bad package is stopped before anyone installs it. This repository uses it on its own pull requests and releases. It can't catch everything: a patient attack inside a package you already trust can still pass.
 
 ## Checking a mobile app's security
 
@@ -547,6 +560,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`runbook-writing`](skills/runbook-writing/SKILL.md) | docs | runs-commands | Operational runbook and playbook authoring for on-call engineers, built around the alert or symptom that sends someone to the page, ordered read-only diagnosis checks with expected output, copy-paste remediation commands that each carry a rollback and a stop condition, escalation paths with contacts and time limits, verification that service has recovered, and a schedule for testing the runbook in drills. |
 | [`rust-patterns`](skills/rust-patterns/SKILL.md) | coding | runs-commands | Idiomatic Rust design guide covering ownership and borrowing choices, Result-based errors with thiserror in libraries and anyhow in binaries, traits and generics, iterator chains, async with tokio, rules for unsafe, cargo workspaces and clippy settings. |
 | [`rust-testing`](skills/rust-testing/SKILL.md) | testing | runs-commands | Writing and organising tests for Rust crates with cargo test, covering #[cfg(test)] unit modules, integration tests under tests/, doc tests, trait-based fakes and mockall, property tests with proptest, #[tokio::test] for async code, and the cargo test flags for filtering and output. |
+| [`sbom-supply-chain`](skills/sbom-supply-chain/SKILL.md) | security | runs-commands | Creates a software bill of materials (SBOM) in CycloneDX or SPDX for a project, container image or release, proves it is complete against the lockfile, scans and signs it, and checks each pull request's lockfile changes for hacked packages (changed contents, odd download addresses, new install scripts, versions published hours ago). |
 | [`scientific-simulation`](skills/scientific-simulation/SKILL.md) | data | runs-commands | Numerical simulation discipline for physics, chemistry, materials and engineering codes - checking stability limits such as the CFL and explicit diffusion conditions, choosing explicit or implicit time stepping and linear or nonlinear solvers with stated tolerances, running grid and time-step convergence studies with observed order and Richardson extrapolation, keeping code verification against analytic or manufactured solutions separate from validation against experiment, planning parameter sweeps, and making runs and post-processing reproducible. |
 | [`search-first`](skills/search-first/SKILL.md) | meta | network | Reuse-before-build check that runs before writing any new helper, utility, component or integration. |
 | [`security-review`](skills/security-review/SKILL.md) | security | read-only | Security review of a code change or module covering secrets, injection, authentication and authorization, input validation, data exposure, dependencies and unsafe configuration, with findings ranked by severity and concrete fixes. |
@@ -740,6 +754,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/review`](commands/review.md) | coding | runs-commands | Review the current changes for bugs, risky patterns and missing tests, routed to the reviewer for the language that changed. |
 | [`/rules-review`](commands/rules-review.md) | meta | runs-commands | Review recent local agent session logs, read-only, against AGENTS.md, CLAUDE.md, rules and installed skills; report broken, missing, stale and untriggered guidance, and edit only what you approve. |
 | [`/save-session`](commands/save-session.md) | meta | writes-files | Save a handoff note recording the current goal, progress, decisions and next steps so a later session can resume. |
+| [`/sbom`](commands/sbom.md) | security | runs-commands | Create an SBOM and prove it is complete, or check a branch, release or supplier's SBOM for suspicious package changes. |
 | [`/security-scan`](commands/security-scan.md) | security | runs-commands | Scan the current change for vulnerabilities, leaked secrets and unsafe dependencies, and report findings by severity. |
 | [`/seo-loop`](commands/seo-loop.md) | business | writes-files | Run one bounded turn of an SEO routine - audit (snapshot and checked fix list), fix (one finding, with approval), verify (prove it on the live site) or review (what changed since last time, from real data). |
 | [`/sessions`](commands/sessions.md) | meta | writes-files | List the session handoff notes in this repository with their branch, date and next step, and tidy up ones that are finished, only with the user's go-ahead. |

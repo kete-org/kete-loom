@@ -1,0 +1,21 @@
+{
+  "should_trigger": [
+    "a bank we sell to wants an sbom with our 2.4 release by thursday, we're node + a docker image, can you make one?",
+    "that npm package that got hacked last night, did any of our shipped versions include it? we have releases going back to 2024",
+    "trivy gave me a cyclonedx file with 40 components but our package-lock has like 900, what's wrong with it",
+    "what new packages came in between v3.1.0 and v3.2.0? I want to see them before we tag the release",
+    "vendor sent us sbom.spdx.json with their installer, is it any good?",
+    "add a step to our release workflow that generates the bill of materials, signs it and blocks the release if something unexpected shows up",
+    "can we block PRs that sneak in a package published yesterday or change where something in package-lock downloads from?",
+    "do we need an SBOM for the Cyber Resilience Act and can you generate it from our uv.lock"
+  ],
+  "should_not_trigger": [
+    "dependabot says lodash has a critical CVE, what's the smallest safe upgrade?",
+    "is this npm package ok to add? 200 downloads a week and it has a postinstall script",
+    "set up renovate with a 5 day cooldown and grouped weekly updates",
+    "what can people extract from our Electron installer? look for source maps and .env files",
+    "run semgrep and gitleaks on the monorepo before the audit",
+    "create a bill of materials for the wooden desk product so purchasing can order parts",
+    "write the changelog and bump the version for v3.2.0"
+  ]
+}

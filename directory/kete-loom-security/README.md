@@ -6,8 +6,8 @@ Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and 
 
 **Agents:** binary-analyst, healthcare-reviewer, security-reviewer, solidity-reviewer
 
-**Commands:** /deps-audit, /exposure-audit, /hookify, /mobsf, /reverse-engineer, /security-scan, /threat-model
+**Commands:** /deps-audit, /exposure-audit, /hookify, /mobsf, /reverse-engineer, /sbom, /security-scan, /threat-model
 
-This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, clean-room-rebuild, code-scanning, design-system, human-setup-wizard, linkedin-content, mobile-app-security, mtn-momo-integration, release-exposure-audit, reverse-engineering, security-review, seo-audit, software-factory, verification-loop, work-item-tracking), is installed as described at https://github.com/Kete-org/kete-loom#install.
+This plugin is Markdown only: it runs no hooks or scripts and installs nothing. The full library, including the safety hooks and the skills that need their scripts (ai-prose-cleanup, clean-room-rebuild, code-scanning, design-system, human-setup-wizard, linkedin-content, mobile-app-security, mtn-momo-integration, release-exposure-audit, reverse-engineering, sbom-supply-chain, security-review, seo-audit, software-factory, verification-loop, work-item-tracking), is installed as described at https://github.com/Kete-org/kete-loom#install.
 
 Source: https://github.com/Kete-org/kete-loom. License: MIT.
