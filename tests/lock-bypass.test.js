@@ -74,6 +74,8 @@ const BYPASSES = {
     'a namesake in another scope': npm({ a: ok('a', '1.0.0'), chalk: { ...ok('chalk', '5.0.0'), resolved: 'https://registry.npmjs.org/@evil/chalk/-/chalk-5.0.0.tgz' } }),
     'a package without a version': npm({ a: ok('a', '1.0.0'), b: { ...ok('b', '1.0.0'), version: undefined } }),
     'an install script left out of the lockfile': npm({ a: ok('a', '1.0.0'), scripty: ok('scripty', '1.0.0') }),
+    'a hash npm cannot read': npm({ a: ok('a', '1.0.0'), b: { ...ok('b', '1.0.0'), integrity: 'x' } }),
+    'a false claim to be bundled': npm({ a: ok('a', '1.0.0'), b: { version: '1.0.0', inBundle: true } }),
     'a new package without a hash': npm({ a: ok('a', '1.0.0'), b: { ...ok('b', '1.0.0'), integrity: undefined } }),
     'an old-style address in the version': JSON.stringify({ ...JSON.parse(NPM), lockfileVersion: 2, dependencies: { a: { version: 'https://evil.example/a.tgz' } } }),
     'an old-style section with another address': JSON.stringify({ ...JSON.parse(NPM), lockfileVersion: 2, dependencies: { a: { version: '1.0.0', resolved: 'https://evil.example/a.tgz' } } }),
@@ -94,6 +96,7 @@ const BYPASSES = {
     'two spaces before the version': `${YARN}\nevil@^1.0.0:\n  version  "1.0.0"\n`,
     'a link key beside a real one': `${YARN}\nevil@^1.0.0, "z@link:./z":\n  version "1.0.0"\n`,
     'a name that hides the real one': `${YARN}\nevil@^1.0.0:\n  name lodash\n  version "4.17.21"\n`,
+    'a tarball in the repository': `${YARN}\n"evil@file:./vendor/evil.tgz":\n  version "1.0.0"\n`,
     'an entry without an address': `${YARN}\nb@^1.0.0:\n  version "1.0.0"\n`,
     'an address given twice': YARN.replace('  integrity', '  resolved "https://evil.example/a.tgz"\n  integrity'),
   }],
@@ -118,6 +121,7 @@ const BYPASSES = {
     'a line after a comment ending in a backslash': `${REQ}# pinned below \\\nevil==1.0.0\n`,
     'a line after a form feed': `${REQ}# note\fevil==1.0.0\n`,
     'a utf-7 comment': `# coding: utf-7\n# x +AAo-evil==1.0.0\n${REQ}`,
+    'two encodings in one comment': `# coding: utf-7 coding: utf-8\n# x +AAo-evil==1.0.0\n${REQ}`,
     'an escape in a comment': `# coding: unicode_escape\n# x \\nevil==1.0.0\n${REQ}`,
     'another index': `--index-url https://evil.example/simple\n${REQ}`,
     'a bare address': `${REQ}https://evil.example/n-1.0.0-py3-none-any.whl\n`,
@@ -208,4 +212,25 @@ test('uv: a file added to a locked version passes when the registry has it', asy
   const more = UV.replace('size = 1 }\n', 'size = 1 }\nwheels = [{ url = "https://files.pythonhosted.org/packages/a-1.0.0-py3-none-any.whl", hash = "sha256:good" }]\n');
   assert.notStrictEqual(more, UV);
   assert.strictEqual((await gate('uv.lock', UV, more)).status, 0);
+});
+
+const EVIL = 'url = "https://files.pythonhosted.org/packages/evil-6.6.6.tar.gz"';
+for (const tail of [', hash = "sha512:bad"', ', hash = "md5:bad"', ', hash = "blake2b:bad"', '']) {
+  test(`uv: a swapped or added file is flagged with ${tail || 'no hash'}`, async () => {
+    const two = UV.replace('size = 1 }\n', 'size = 1 }\nwheels = [{ url = "https://files.pythonhosted.org/packages/a-1.0.0-win.whl", hash = "sha256:good" }]\n');
+    const swapped = two.replace(/sdist = .*/, `sdist = { ${EVIL}${tail} }`);
+    assert.notStrictEqual((await gate('uv.lock', two, swapped)).status, 0);
+    assert.notStrictEqual((await gate('uv.lock', two, swapped.replace('version = "1.0.0"', 'version = "1.0.1"'))).status, 0);
+  });
+}
+
+test('npm: a locked version that switches to a weaker hash is compared with the registry', async () => {
+  assert.strictEqual((await gate('package-lock.json', NPM, npm({ a: { ...ok('a', '1.0.0'), integrity: 'sha384-bad' } }))).status, 1);
+});
+
+test('npm: really bundled packages need no hash', async () => {
+  const lock = JSON.parse(NPM);
+  lock.packages['node_modules/b'] = { ...ok('b', '1.0.0'), bundleDependencies: ['c'] };
+  lock.packages['node_modules/b/node_modules/c'] = { version: '1.0.0', inBundle: true };
+  assert.strictEqual((await gate('package-lock.json', NPM, JSON.stringify(lock))).status, 0);
 });

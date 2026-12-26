@@ -19,17 +19,19 @@ const UNREAD = /(^|\/)(bun\.lockb?|deno\.lock|Pipfile\.lock|pdm\.lock|pylock[^/]
 const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 const flags = (name, values) => values.flatMap((v) => [name, v]);
 
-// Requirements files include others, under any name.
+// Requirements files include others, under any name. Returns { kinds: Map(file -> requirements | constraints), missed }.
 function included(cwd, files, tracked) {
-  const all = new Set(files);
-  for (const f of all) {
-    if (!/\.(txt|in)$/.test(f)) continue;
-    for (const m of readText(path.resolve(cwd, f)).matchAll(/^\s*(?:-r|-c|--requirement|--constraint)[\s=]*(\S+)/gm)) {
-      const target = path.posix.join(path.posix.dirname(f), m[1]);
-      if (tracked.includes(target)) all.add(target);
+  const kinds = new Map(), missed = new Set(), queue = files.filter((f) => /\.(txt|in)$/.test(f)).map((f) => [f, 'requirements']);
+  for (const [f, kind] of queue) {
+    if (kinds.get(f) === 'requirements' || kinds.get(f) === kind) continue;
+    kinds.set(f, kind);
+    for (const m of readText(path.resolve(cwd, f)).replace(/\\\r?\n/g, ' ').matchAll(/^[ \t]*--?(?!require-hashes|config|cert|client)([rc])[a-z]*[ \t=]*(.+)$/gm)) {
+      const name = m[2].replace(/\s#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2'), target = path.posix.join(path.posix.dirname(f), name);
+      if (tracked.includes(target)) queue.push([target, m[1] === 'c' ? 'constraints' : kind]);
+      else missed.add(name);
     }
   }
-  return [...all];
+  return { kinds, missed };
 }
 
 async function run(env, { cwd, say, fetch, now, tags }) {
@@ -46,11 +48,13 @@ async function run(env, { cwd, say, fetch, now, tags }) {
     }
   };
 
-  const chosen = lines(env.INPUT_LOCKFILES), tracked = list('ls-files', '-z'), locks = chosen.length ? chosen : included(cwd, tracked.filter((f) => LOCK.test(f)), tracked);
+  const chosen = lines(env.INPUT_LOCKFILES), tracked = list('ls-files', '-z'), found = chosen.length ? chosen : tracked.filter((f) => LOCK.test(f));
+  const { kinds, missed } = included(cwd, found, tracked), locks = [...new Set([...found, ...kinds.keys()])];
   if (!base || base.startsWith('-')) { say('COULD NOT CHECK: set `base` to a branch, tag or commit. It is only known by itself on pull requests.'); return 2; }
   for (const f of locks) {
-    await step(f, () => lockDiff.main(['--lock', path.resolve(cwd, f), '--base', base, '--lookup', '--min-age', env.INPUT_MIN_AGE || '3', ...flags('--private', lines(env.INPUT_PRIVATE)), ...allow], { say, fetch, now }));
+    await step(f, () => lockDiff.main(['--lock', path.resolve(cwd, f), '--base', base, '--lookup', '--min-age', env.INPUT_MIN_AGE || '3', ...(kinds.has(f) ? ['--as', kinds.get(f)] : []), ...flags('--private', lines(env.INPUT_PRIVATE)), ...allow], { say, fetch, now }));
   }
+  for (const f of missed) say(`\nNot checked: ${plain(f)}, which a requirements file includes. It is not a file in this repository.`);
   let gone = [], unread = [];
   try {
     const changed = (filter) => list('diff', '--name-only', '--no-renames', `--diff-filter=${filter}`, '-z', `${base}...HEAD`, '--');

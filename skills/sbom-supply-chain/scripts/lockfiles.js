@@ -29,10 +29,12 @@ function npmLock(text, file) {
   // Version 2 repeats everything in an older form that npm 6 reads. The two must agree.
   const legacy = (deps) => { for (const [n, e] of Object.entries(deps || {})) { if (!e || (e.resolved && !known.has(e.resolved)) || (/:/.test(String(e.version).replace(/^(npm|file):/, '')) && !known.has(e.version))) stop(file, 0, `"dependencies" and "packages" disagree about ${n}`); legacy(e.dependencies); } };
   legacy(doc.dependencies);
+  // Bundled packages come inside another one, so they have no hash of their own.
+  const bundled = (p, e) => { if (!e.inBundle || e.resolved) return false; for (let i = p.lastIndexOf('/node_modules/'); i > 0; i = p.lastIndexOf('/node_modules/', i - 1)) if ((doc.packages[p.slice(0, i)] || {}).bundleDependencies) return true; return false; };
   return entries.filter(([p]) => p.includes('node_modules/')).filter(([p, e]) => {
     if (!e || typeof e !== 'object') stop(file, 0, p);
     return !(e.link && !/^[a-z+]+:/i.test(e.resolved || '')); // a folder of this repository
-  }).map(([p, e]) => pack('npm', e.name || p.slice(p.lastIndexOf('node_modules/') + 13), e.version, integrity(e.integrity), [e.resolved], { dev: Boolean(e.dev || e.devOptional), optional: Boolean(e.optional || e.devOptional), script: Boolean(e.hasInstallScript), unhashed: !e.integrity && !e.inBundle }));
+  }).map(([p, e]) => pack('npm', e.name || p.slice(p.lastIndexOf('node_modules/') + 13), e.version, integrity(e.integrity), [e.resolved], { dev: Boolean(e.dev || e.devOptional), optional: Boolean(e.optional || e.devOptional), script: Boolean(e.hasInstallScript), unhashed: !integrity(e.integrity).length && !bundled(p, e) }));
 }
 
 const PNPM_KEY = /^ {2}(?:'([^']+)'|([\w.~/][^\s'"{},[\]]*)):( \{\})?$/;
@@ -138,8 +140,9 @@ function yarnLock(text, file) {
   if (!/^__metadata:$/m.test(text)) {
     return yarnEntries(text, file, ' ', ['name', 'version', 'resolved', 'integrity']).flatMap(({ line, keys, fields }) => {
       if (!fields.version) stop(file, line, keys.join(', '));
-      if (!fields.resolved) { // only a folder of this repository has no address
-        if (keys.every((k) => /^@?[^@]+@(link|file):/.test(k))) return [];
+      if (!fields.resolved) { // only a folder or file of this repository has no address
+        const tarball = keys.map((k) => (k.match(/^@?[^@]+@(file:.*\.(?:tgz|tar|gz))$/i) || [])[1]).find(Boolean);
+        if (keys.every((k) => /^@?[^@]+@(link|file):/.test(k))) return tarball ? [pack('npm', keys[0].match(/^(@?[^@]+)@/)[1], fields.version, [], [tarball])] : [];
         stop(file, line, `${keys.join(', ')} has no address`);
       }
       // Every key gets this entry, so each name in the header is a package of its own. `name` only adds one.
@@ -246,7 +249,7 @@ function parseToml(text, file) {
   return root;
 }
 
-const digest = (v) => { const m = String(v || '').match(/^(sha\d+):(.+)$/); return m ? [hash(m[1], m[2])] : []; };
+const digest = (v) => { const m = String(v || '').match(/^([\w-]+):(.+)$/); return m ? [hash(m[1], m[2])] : []; };
 function tomlPackages(text, file) {
   const doc = parseToml(text, file), rows = doc.package || [];
   if (!Array.isArray(rows)) stop(file, 0, 'package');
@@ -310,8 +313,8 @@ const goSum = (text, file) => text.split(/\r?\n/).flatMap((l, i) => {
 function requirements(text, file, notes, odd) {
   notes.push(`${path.basename(file)} holds only what was written in it; packages those bring in are checked only if they are listed too.`);
   // pip obeys an encoding comment, which could turn a harmless comment into a package.
-  const coding = text.split('\n').slice(0, 2).map((l) => l.match(/^\s*#.*coding[:=]\s*([-\w.]+)/)).find(Boolean);
-  if ((coding && !/^(utf-?8|(us-)?ascii)$/i.test(coding[1])) || text.includes('\uFFFD')) stop(file, 0, 'it is not plain UTF-8');
+  const codings = text.split('\n').slice(0, 2).flatMap((l) => [...l.matchAll(/coding[:=]\s*([-\w.]+)/g)]);
+  if (codings.some((m) => !/^(utf-?8|(us-)?ascii)$/i.test(m[1])) || text.includes('\uFFFD')) stop(file, 0, 'it is not plain UTF-8');
   const joined = [];
   let held = '';
   // eslint-disable-next-line no-control-regex
@@ -352,8 +355,9 @@ const LOCKS = [
 ];
 
 // notes: things to tell the reader. odd: lines that change what gets installed but name no package to check.
-function readLock(file, notes = [], odd = [], text = readText(file)) {
-  const known = LOCKS.find(([name]) => name.test(path.basename(file)));
+// pip: read it as a requirements file, whatever its name.
+function readLock(file, notes = [], odd = [], text = readText(file), pip = false) {
+  const known = pip ? [null, requirements] : LOCKS.find(([name]) => name.test(path.basename(file)));
   if (!known) throw new InputError(`${file}: this script reads package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock, uv.lock, poetry.lock, Cargo.lock, go.mod, go.sum and pip requirements (.txt, .in). Compare other lockfiles by hand and say so in the report.`);
   if (text.length > MAX_BYTES) throw new InputError(`${file} is too large to check.`);
   const found = known[1](text, file, notes, odd);

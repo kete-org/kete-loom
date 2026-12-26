@@ -3,7 +3,7 @@
 
 // Checks what a change does to a lockfile, before anyone installs it. Run it on every pull request.
 //   node lock-diff.js --lock <lockfile> --base <branch, tag or commit> [--lookup] [--min-age <days>]
-//                     [--private <name prefix>]... [--allow <type/name@version>]...
+//                     [--private <name prefix>]... [--allow <type/name@version>]... [--as requirements|constraints]
 // Compares with the lockfile where this branch left the base. Fails for: a locked version whose contents
 // changed or whose hash is gone, a package that downloads from an unexpected place, and a new install script.
 // --lookup also asks the public registry about new versions, and fails for those younger than --min-age (3 days),
@@ -11,6 +11,7 @@
 // reported as malicious. This sends them the package names.
 // --private keeps names starting with the prefix off the network. --allow accepts one reviewed version; it never
 // hides changed contents or reported malware. Installs and runs nothing.
+// --as reads a pip file with another name. Constraints only limit versions, so they may hold ranges.
 // Exit codes: 0 nothing to stop for, 1 needs a person, 2 bad input.
 
 const path = require('path');
@@ -19,7 +20,7 @@ const { InputError, compare, plain, show } = require('./packages.js');
 const { hash, integrity, readLock } = require('./lockfiles.js');
 const { address, addresses, askable, getJson, isHidden, isOwnFile, isPublic, nameOf, reported, typeOf } = require('./registry.js');
 
-const USAGE = 'usage: lock-diff.js --lock <lockfile> --base <branch, tag or commit> [--lookup] [--min-age <days>] [--private <prefix>]... [--allow <type/name@version>]...';
+const USAGE = 'usage: lock-diff.js --lock <lockfile> --base <branch, tag or commit> [--lookup] [--min-age <days>] [--private <prefix>]... [--allow <type/name@version>]... [--as requirements|constraints]';
 const DAY = 86400000;
 const MAX_LOOKUPS = 300;
 
@@ -44,7 +45,7 @@ function addressProblem(p, same, before, known, hidden) {
     if (a.registry ? known.hosts.has(a.host) : known.texts.has(a.text)) continue;
     return `downloads from ${a.text}, which this project has not used before`;
   }
-  if (!same && !hidden && p.unhashed && addresses(p).every((a) => isPublic(a, type))) return 'one of its files has no hash, so an altered copy would not be noticed';
+  if ((!same || !same.unhashed) && !hidden && p.unhashed && addresses(p).every((a) => isPublic(a, type))) return 'one of its files has no hash, so an altered copy would not be noticed';
   return null;
 }
 
@@ -96,7 +97,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--lookup') { opt.lookup = true; continue; }
-    if (!['--lock', '--base', '--min-age', '--private', '--allow'].includes(a)) throw new InputError(`unexpected argument: ${a}`);
+    if (!['--lock', '--base', '--min-age', '--private', '--allow', '--as'].includes(a)) throw new InputError(`unexpected argument: ${a}`);
     const v = argv[++i];
     if (!v || v.startsWith('--')) throw new InputError(`${a} needs a value`);
     if (a === '--allow' || a === '--private') opt[a.slice(2)].push(v);
@@ -104,13 +105,14 @@ function parse(argv) {
     else opt[a.slice(2)] = v;
   }
   if (!opt.lock || !opt.base) throw new InputError(USAGE);
+  if (opt.as && !['requirements', 'constraints'].includes(opt.as)) throw new InputError('--as needs requirements or constraints');
   if (!(opt.minAge >= 0)) throw new InputError('--min-age needs a number of days');
   return opt;
 }
 
 async function main(argv, { say, fetch, now }) {
-  const opt = parse(argv), notes = [], odd = [], oddBefore = [], after = readLock(opt.lock, notes, odd), base = baseText(opt.lock, opt.base);
-  const before = base.text === null ? [] : readLock(opt.lock, [], oddBefore, base.text);
+  const opt = parse(argv), notes = [], odd = [], oddBefore = [], after = readLock(opt.lock, notes, odd, undefined, Boolean(opt.as)), base = baseText(opt.lock, opt.base);
+  const before = base.text === null ? [] : readLock(opt.lock, [], oddBefore, base.text, Boolean(opt.as));
   say(`${plain(opt.lock)}: ${plural(after.length, 'package')}, compared with ${plain(opt.base)} (${base.commit.slice(0, 12)})`);
   if (base.text === null) say(`  There is no ${path.basename(opt.lock)} at the base, so every package counts as new, and any address other than the public registry needs a person.`);
   const altered = compare(before, after, say), old = new Map(before.map((p) => [p.key, p]));
@@ -130,11 +132,11 @@ async function main(argv, { say, fetch, now }) {
   }
   for (const p of fresh) if (p.script !== undefined) checkScript(p, p.script, previous(p).some((o) => o.script));
 
-  // A locked Python version may gain files, but only ones the registry has. Elsewhere `compare` has caught it.
-  const gained = after.filter((p) => { const o = old.get(p.key); return typeOf(p) === 'pypi' && o && !o.bare && !altered.includes(p) && p.hashes.some((h) => !o.hashes.includes(h)); });
-  for (const p of gained) if (!opt.lookup || !askable(p, opt.private)) review.push([p.key, 'same version, but lists files it did not list before']);
+  // A locked Python version may gain files, but only ones the registry has. Other packages may gain a new kind of hash.
+  const gained = after.filter((p) => { const o = old.get(p.key); return o && !o.bare && !altered.includes(p) && (p.hashes.some((h) => !h.startsWith('YARN:') && /^[A-Z]/.test(h) && !o.hashes.includes(h)) || (typeOf(p) === 'pypi' && p.urls.some((u) => !o.urls.includes(u)))); });
+  for (const p of gained) if (typeOf(p) === 'pypi' && (p.unhashed || !opt.lookup || !askable(p, opt.private))) review.push([p.key, 'same version, but lists files it did not list before']);
 
-  for (const p of fresh) if (!p.version) review.push([p.key, 'has no exact version, so whatever is newest gets installed']);
+  if (opt.as !== 'constraints') for (const p of fresh) if (!p.version) review.push([p.key, 'has no exact version, so whatever is newest gets installed']);
 
   if (!opt.lookup) say('  Registry: NOT ASKED. Add --lookup to check for reported malware, and the age and removal of new versions.');
   else {
@@ -151,6 +153,7 @@ async function main(argv, { say, fetch, now }) {
         for (const problem of r.problems) review.push([p.key, problem]);
         const algs = new Set((r.hashes || []).map((h) => h.split(':')[0]));
         if (p.hashes.some((h) => algs.has(h.split(':')[0]) && !r.hashes.includes(h))) stop.push([p.key, 'its hash is not the one the registry has for this version']);
+        else if (algs.size && (typeOf(p) === 'pypi' ? p.hashes.some((h) => !r.hashes.includes(h)) : p.hashes.some((h) => h.startsWith('SHA')) && !p.hashes.some((h) => algs.has(h.split(':')[0])))) review.push([p.key, 'has a kind of hash the registry does not list, so it could not be compared']);
         if (r.problems.includes(MISSING) || gained.includes(p)) continue;
         const age = (now - Date.parse(r.at)) / DAY;
         if (Number.isNaN(age)) review.push([p.key, 'could not be looked up: no publish date']);

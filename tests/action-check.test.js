@@ -114,6 +114,12 @@ const HIDDEN = {
   'a docker image behind a false text block': '      [{name: "x\n       a: |\n        ", uses: docker://evil/x}]\n',
   'a colon on the next line': '      [{uses\n        : evil/x@main}]\n',
   'a quote after a misleading one': '      [{a: b- "x, c: "y\n       a: |\n        ", uses:\n        evil/x@main}]\n',
+  'a quote inside text that goes on over lines': '      [{n|\n       ",ame: "x\n       ain}]\n      a: |\n        ", uses:\n        evil/x@main}]\n',
+  'an anchor before the key': '    &k steps: [{name: "x\n       a: |\n        ", uses:\n        evil/x@main}]\n',
+  'a tag before the key': '    !!str steps: [{name: "x\n       a: |\n        ", uses:\n        evil/x@main}]\n',
+  'a # inside a key': '      - A#B: "x\n           a: |\n            "\n        uses:\n          evil/x@main\n',
+  'an explicit key split over lines': '      [{?\n       "us\\x65s"\n       :evil/x@main}]\n',
+  'an escaped key split over lines': '      [{"us\\x65s"\n       :evil/x@main}]\n',
   'an alias': '      - uses: *x\n',
   'a false text block': '      [{name: "b: |\n         c"}, {uses:\n         evil/x@main}]\n',
 };
@@ -156,4 +162,10 @@ test('action-check reads reusable workflows from a .github repository, and ordin
   assert.match(r.out, /1 use\(s\)/);
   assert.doesNotMatch(r.out, /not a form|unusual|several lines/);
   assert.strictEqual((await check(`o/..@${A}`)).status, 1);
+});
+
+test('action-check accepts the ordinary ways to write a workflow', async () => {
+  const r = await check(`o/r@${A}\n        with: { a: [1, 'x, y'], "b": "c d" }\n        env:\n          'K': "a\\tb" # note\n          U: https://x.example/a#b\n      - name: long text\n          that goes on, "quoted" [here]\n        args:\n          - |\n            uses: [ "\n          - -v\n      -\n        run: >-\n          a: "b\n    strategy: {matrix: {os: [\n      a, # one\n      "b"\n    ]}}\n---\n"on": [push]`);
+  assert.doesNotMatch(r.out, /unusual|several lines/);
+  assert.match(r.out, /1 use\(s\)/);
 });

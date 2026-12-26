@@ -80,3 +80,13 @@ test('the action checks requirements files that other requirements files include
     assert.strictEqual(r.status, 1, r.out);
   }
 });
+
+test('the action follows quoted includes, any extension, and treats constraints as limits', async () => {
+  const base = { 'requirements.txt': '-r "deps/base.pip"\n-c limits.txt\n', 'deps/base.pip': 'a==1.0.0\n', 'limits.txt': 'b==1.0.0\n' };
+  assert.strictEqual((await action({}, {}, base)).status, 0);
+  assert.strictEqual((await action({ 'deps/base.pip': 'a==1.0.0\nevil\n' }, {}, base)).status, 1);
+  assert.strictEqual((await action({ 'limits.txt': 'b==1.0.0\nurllib3<3\n' }, {}, base)).status, 0);
+  assert.strictEqual((await action({ 'limits.txt': 'b==1.0.0\n--index-url https://evil.example\n' }, {}, base)).status, 1);
+  const r = await action({}, {}, { ...base, 'requirements.txt': '-r ../outside.txt\n-r "deps/base.pip"\n' });
+  assert.match(r.out, /not checked.*outside\.txt/i);
+});

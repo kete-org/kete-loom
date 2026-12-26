@@ -5,7 +5,7 @@
 //   node action-check.js [<repository folder>] [--allow <owner/repo@commit>]...
 // Reads .github/workflows/ and every action.yml. Asks github.com for each action's tags with `git ls-remote`,
 // so it needs git and network access, but no token. Runs none of the actions.
-// Finds `uses` as text, without a YAML parser, so anything written in an unusual way is reported, not skipped.
+// Reads workflows without a YAML parser: it knows the ordinary ways to write a line and reports every other one.
 // Not covered: actions that a used action uses itself, `container:` and `services:` images, Dockerfiles, and
 // whether the pinned code is any good.
 // Exit codes: 0 nothing to stop for, 1 needs a person, 2 bad input.
@@ -32,49 +32,61 @@ function files(root) {
   return out.sort();
 }
 
-// Follows brackets and quotes on one line outside text blocks. Returns how many brackets are open after it, or
-// null if a quoted string is left open: the next lines are then text, whatever they look like.
-function openAfter(l, depth) {
-  let s = l.replace(/^\s*(?:- +)*/, '');
+const KEY = /^(?:"[^"\\]*"|'[^']*'|[\w$./(<][^"'#[\]{}&*!?|>%@`,:\\]*)\s*:(?:\s+|$)/;
+const TOKEN = /\s+(?:#.*)?|([[{])|([\]}])|[,:]|"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s,[\]{}"'#:&*!?|>%@`](?:[^\s,[\]{}:]|:(?![\s,[\]{}]|$)|\s+(?![\s#]))*/y;
+const UNUSUAL = 'written in an unusual way, which can hide an action. Write it the plain way, with quoted text on one line';
+
+// Reads one line outside text blocks. `depth`: how many brackets are open before it. `text`: the line before ended
+// in text, which may go on. Returns both after it, { block: column } if a text block starts, or null for anything but the ordinary forms.
+function readLine(l, { depth, text }) {
+  let s = l, value = false;
   if (!depth) {
-    s = s.replace(/^(?:"[^"\\]*"|'[^']*'|[^\s"'#[\]{}&*!|>%@`,][^#]*?)\s*:(?=\s)\s*/, '');
-    if (!/^(?:[&!]\S*\s+)*["'[{]/.test(s)) return 0; // plain text to the end of the line
-  }
-  const token = /\s+(?:#.*)?|([[{])|([\]}])|[,:]|[&*!][^\s,[\]{}]*|"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s,[\]{}"'#:&*!](?:[^\s,[\]{}:]|:(?![\s,[\]{}]|$)|\s+(?![\s#]))*/y;
-  while (token.lastIndex < s.length) {
-    const m = token.exec(s);
-    if (!m) return null;
+    if (/^---\s*(?:#.*)?$/.test(l)) return { depth };
+    const dashes = l.match(/^\s*(?:-(?:\s+|$))*/)[0];
+    s = l.slice(dashes.length).replace(/^&[\w-]+(?:\s+|$)/, '');
+    let block = l.length - s.length;
+    const key = s.match(KEY);
+    if (key) s = s.slice(key[0].length).replace(/^&[\w-]+(?:\s+|$)/, '');
+    else block = dashes.lastIndexOf('-');
+    if (/^(?:#.*)?$/.test(s) || /^\*[\w-]+\s*(?:#.*)?$/.test(s)) return { depth };
+    if (/^[|>][+-]?\d?[+-]?\s*(?:#.*)?$/.test(s)) return block < 0 ? null : { depth, block };
+    // Plain text. A colon in it means the key was not one this knows.
+    if (!/^["'[{]/.test(s)) return /^[\]}&*!?|>%@`,:]/.test(s) || /:(?:\s|$)/.test(s.replace(/\s#.*$/, '')) ? null : { depth };
+  } else if (/^\s*:/.test(l)) return null;
+  TOKEN.lastIndex = 0;
+  while (TOKEN.lastIndex < s.length) {
+    const m = TOKEN.exec(s);
+    if (!m || (text && depth && /^["']/.test(m[0])) || (value && !depth && !/^\s/.test(m[0])) || (depth && /^".*\\/.test(m[0]))) return null;
+    value = value || !/^\s/.test(m[0]);
+    if (!/^\s/.test(m[0])) text = !/^[[{\]},:]/.test(m[0]);
     depth += m[1] ? 1 : m[2] ? -1 : 0;
+    if (depth < 0) return null;
   }
-  return Math.max(0, depth);
+  return { depth, text: text && depth > 0 };
 }
 
 // Every use in one file: { line, what, comment } or { line, what, odd: why it can't be read }.
 function usesIn(text) {
   const out = [];
-  let depth = 0; // open brackets
-  let block = -1; // the column of the key whose text block (`run: |`) we are in
+  let state = { depth: 0 }, block = -1; // block: the column of the key whose text block (`run: |`) we are in
   // GitHub's YAML reader also ends lines at these characters.
-  text.split(/\r\n|[\r\n\x85\u2028\u2029]/).forEach((l, i) => {
+  text.replace(/^\uFEFF/, '').split(/\r\n|[\r\n\x85\u2028\u2029]/).forEach((l, i) => {
     const column = l.search(/\S/), line = i + 1;
     if (column < 0) return;
     if (column <= block) block = -1;
-    const inBlock = block >= 0;
-    const start = l.match(/^(\s*(?:- +)*)(?:&\w+ +)?[\w-]+: *[|>][+-]?\d?[+-]?\s*(?:#.*)?$/);
-    if (!inBlock && start && !depth) block = start[1].length;
-    for (const m of l.matchAll(USES)) {
-      const before = l.slice(0, m.index), what = m[2];
-      if (/^\s*#/.test(l) && !/["']/.test(before)) continue; // commented out
+    const inBlock = block >= 0, comment = /^\s*#/.test(l);
+    for (const m of comment ? [] : l.matchAll(USES)) {
+      const what = m[2];
       if (inBlock && !/^[^\s@]+\/[^\s@]+@\S/.test(what)) continue; // text of a script
       const rest = l.slice(m.index + m[0].length).match(/^\s*(?:#\s*(.*))?$/);
       if (/^[!&*|>\\]|^$/.test(what)) out.push({ line, what: what || 'uses', odd: 'written in a way this script does not read. Put the action on the same line, in plain text' });
       else out.push({ line, what, comment: rest && rest[1] });
     }
-    if (inBlock || /^\s*#/.test(l)) return;
-    const yaml = l.replace(/\$\{\{.*?\}\}/g, ''), open = openAfter(l, depth);
-    if (/^\s*(?:- +)*(?:\?|:|\*\S+\s*:)(?:\s|$)/.test(yaml) || /[[{,]\s*(?:\?\s|\*[^\s,]+\s*:\s)/.test(yaml) || /"[^"]*\\[^"]*"\s*:/.test(yaml)) out.push({ line, what: l.trim().slice(0, 60), odd: 'an unusual way to write a key, which can hide an action' });
-    else if (open === null) out.push({ line, what: l.trim().slice(0, 60), odd: 'a quoted text that goes on over several lines, which can hide an action. Put it on one line, or use a text block (|)' });
-    depth = open || 0;
+    if (inBlock || comment) return;
+    const read = readLine(l, state);
+    if (!read) out.push({ line, what: l.trim().slice(0, 60), odd: UNUSUAL });
+    state = read || { depth: 0 };
+    if (read && read.block !== undefined) block = read.block;
   });
   return out;
 }
