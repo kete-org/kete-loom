@@ -1713,6 +1713,18 @@
       "path": "skills/open-source-release"
     },
     {
+      "name": "owasp-top-10",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "runs-commands",
+      "requires": [
+        "node",
+        "git"
+      ],
+      "description": "Checks a web application or API against the OWASP Top 10:2025 and reports, for each of the ten categories, what was checked and how, which problems were proven, and what could not be checked, with a pass or fail gate that never counts an unchecked category as a pass. Use when someone asks to check an app, API or branch against the OWASP Top 10, which OWASP categories they are weak on or nobody looked at, or needs an OWASP Top 10 report for a client, an audit or a release.",
+      "path": "skills/owasp-top-10"
+    },
+    {
       "name": "parallel-agent-orchestration",
       "version": "0.1.1",
       "category": "meta",

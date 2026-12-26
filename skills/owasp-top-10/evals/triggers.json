@@ -1,0 +1,18 @@
+{
+  "should_trigger": [
+    "check our API against the OWASP Top 10",
+    "which OWASP categories are we weak on? it's a django app with a react front end",
+    "the client wants an OWASP Top 10 report before go-live on friday, can you put one together from the repo",
+    "do an OWASP 2025 gap check on this branch, only what it changes compared to main",
+    "we ran semgrep last week. of the owasp top ten risks, which ones did nobody actually look at?"
+  ],
+  "should_not_trigger": [
+    "run semgrep on the whole repo",
+    "review my last commit for vulnerabilities",
+    "check my APK against OWASP",
+    "check our agent against the OWASP LLM Top 10, it has shell and email tools",
+    "explain what the OWASP Top 10 is",
+    "pentest our staging site, we have written permission from the owner",
+    "our dependabot opened 14 PRs for vulnerable packages, which ones matter?"
+  ]
+}
