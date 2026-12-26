@@ -1,7 +1,7 @@
 {
   "name": "kete-loom",
   "displayName": "Kete Loom",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Tested skills that teach your coding agent to check its own work: test-first coding, reviews, security checks, and payments from Stripe to M-Pesa.",
   "author": {
     "name": "Kete-org",

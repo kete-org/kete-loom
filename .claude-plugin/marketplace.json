@@ -12,7 +12,7 @@
       "name": "kete-loom",
       "source": "./",
       "description": "Tested skills that teach your coding agent to check its own work: test-first coding, reviews, security checks, and payments from Stripe to M-Pesa.",
-      "version": "0.10.0",
+      "version": "0.11.0",
       "author": {
         "name": "Kete-org",
         "email": "support@ketecode.ai"

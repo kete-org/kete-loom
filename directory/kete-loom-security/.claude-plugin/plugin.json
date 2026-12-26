@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-security",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Kete Loom security pack: security review, threat modelling and compliance. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",

@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-coding",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Kete Loom coding pack: language and framework patterns, reviewers and build fixers. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",

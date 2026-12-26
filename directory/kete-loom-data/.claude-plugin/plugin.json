@@ -1,6 +1,6 @@
 {
   "name": "kete-loom-data",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Kete Loom data pack: data pipelines, databases, analytics and ML. Markdown skills, subagents and commands; no hooks or scripts.",
   "author": {
     "name": "ketecode",
