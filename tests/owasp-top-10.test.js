@@ -12,6 +12,8 @@ const SCRIPT = path.join(SKILL, 'scripts', 'owasp-report.js');
 const MAP = JSON.parse(fs.readFileSync(path.join(SKILL, 'references', 'cwe-map.json'), 'utf8'));
 const IDS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10'];
 
+// Windows checks files out with CRLF line endings.
+const readDoc = (f) => fs.readFileSync(path.join(SKILL, f), 'utf8').replace(/\r\n/g, '\n');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kl-owasp-'));
 const run = (args, cwd) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8' });
 const hit = (id, extra) => ({ id, tool: 'opengrep', tools: ['opengrep'], category: 'sast', rule: `rule-${id}`, severity: 'high', file: 'app.js', line: 1, message: 'm', cwe: [], ...extra });
@@ -241,15 +243,14 @@ test('bad input exits 2 with a message, not a stack trace', () => {
 });
 
 test('the guides cover all ten categories and the skills they name exist', () => {
-  const read = (f) => fs.readFileSync(path.join(SKILL, f), 'utf8');
-  const guides = read('references/categories-01-05.md') + read('references/categories-06-10.md');
+  const guides = readDoc('references/categories-01-05.md') + readDoc('references/categories-06-10.md');
   for (const id of IDS) assert.ok(guides.includes(`\n## ${id} ${MAP.categories[id].name}\n`), id);
-  const root = path.join(__dirname, '..'), named = [...(guides + read('SKILL.md')).matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)].map((m) => m[1]);
+  const root = path.join(__dirname, '..'), named = [...(guides + readDoc('SKILL.md')).matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)].map((m) => m[1]);
   for (const n of new Set(named)) assert.ok(['skills', 'agents'].some((d) => fs.existsSync(path.join(root, d, n))) , n);
 });
 
 test('the example in review-format.md is accepted once all ten categories are filled in', () => {
-  const text = fs.readFileSync(path.join(SKILL, 'references', 'review-format.md'), 'utf8'), example = JSON.parse(text.match(/```json\n([^]*?)```/)[1]);
+  const text = readDoc('references/review-format.md'), example = JSON.parse(text.match(/```json\n([^]*?)```/)[1]);
   const root = tmp(), { dir } = mapped([], root);
   for (const f of ['src/routes/orders.js', 'src/refunds.js']) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), 'x\n'.repeat(20)); }
   delete example.commit;
