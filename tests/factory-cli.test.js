@@ -177,7 +177,7 @@ describe('factory commands', { concurrency: 4 }, () => {
 
   test('the config fills in defaults and refuses unknown keys and wrong types', async () => {
     assert.deepStrictEqual(loadConfig('{}'), DEFAULTS);
-    assert.strictEqual(loadConfig('{"budget":{"hours":2}}').budget.sessions, 60);
+    assert.strictEqual(loadConfig('{"budget":{"hours":2}}').budget.sessions, 120);
     for (const [text, want] of [
       ['{"budgt":{}}', /budgt/], ['{"caps":{"reviewRounds":"3"}}', /caps\.reviewRounds/], ['{"parallel":4}', /parallel/], ['{"parallel":0}', /parallel/],
       ['{"tracker":{"kind":"trello"}}', /tracker\.kind/], ['{"git":{"integration":"main"}}', /git\.integration/], ['{"git":{"integration":"factory/{run}"}}', /git\.integration/], ['{"checks":[]}', /checks/],

@@ -1,0 +1,243 @@
+'use strict';
+
+const { describe, test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { SCRIPTS, repo } = require('./lib/factory-repo');
+const { fakeHost, json } = require('./lib/fake-host');
+const { run, NotReady, productionSecrets, without, parseAnswer } = require('../scripts/lib/factory-run');
+const claude = require('../scripts/lib/factory-hosts/claude');
+const kete = require('../scripts/lib/factory-hosts/kete');
+const codex = require('../scripts/lib/factory-hosts/codex');
+const { runProcess } = require('../scripts/lib/factory-hosts/process');
+const { openStore } = require(path.join(SCRIPTS, 'store.js'));
+const { openMarkdown } = require(path.join(SCRIPTS, '..', '..', 'work-item-tracking', 'scripts', 'markdown.js'));
+
+// Holdouts must not land in the real home folder.
+process.env.KETE_LOOM_STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-run-state-'));
+const CHECKS = { checks: ['node check.js'] };
+const ENV = { PATH: process.env.PATH, HOME: process.env.HOME, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, KETE_LOOM_STATE_DIR: process.env.KETE_LOOM_STATE_DIR, GIT_AUTHOR_NAME: 't' };
+
+// A repository with a backlog of the given titles, and a contract signed at a terminal.
+async function ready(titles, config = {}, how = 'terminal') {
+  const r = repo({ ...CHECKS, ...config }, { 'check.js': '', 'README.md': '# App\n' });
+  const tracker = openMarkdown(r.dir);
+  tracker.create([
+    { type: 'epic', externalKey: 'e', title: 'Epic', description: 'x', priority: 'must' },
+    ...titles.map((title, i) => ({ type: 'story', externalKey: `s${i}`, parentKey: 'e', title, description: 'x', acceptanceCriteria: ['Given 1, when I run it, then I see 1.'], priority: 'must', size: 'S', requirementIds: [`R-${i + 1}`], dependsOn: [] })),
+  ]);
+  await r.ok('init', 'docs/brief.md', '--run', 'app');
+  await r.ok('import');
+  // The tests have no terminal, so the signature is recorded the way "sign" records one.
+  await r.ok('sign', '--how', 'chat');
+  const store = openStore(path.join(r.dir, '.git', 'kete-loom', 'factory', 'app'));
+  const { contract, config: c, checks } = store.load().state;
+  if (how === 'terminal') store.transact(() => [{ type: 'signed', by: 'person', how, contract: contract.hash, config: c, checks }]);
+  const lines = [];
+  const go = (host, more = {}) => run({ cwd: r.dir, host, env: ENV, log: (l) => lines.push(l), sleep: async () => {}, scanner: () => ({ text: 'nothing found', missing: [] }), ...more });
+  const states = async () => Object.fromEntries(Object.values((await r.ok('status')).stories).map((s) => [s.id, s.state]));
+  return { ...r, tracker, store, go, lines, states };
+}
+
+describe('unattended factory run', { concurrency: 4 }, () => {
+  test('four good stories, a vague one and one that never works: four integrated, two parked, exit 2', async () => {
+    const r = await ready(['One', 'Two', 'Vague reports', 'Hard one', 'Three', 'Four']);
+    const host = fakeHost();
+    assert.strictEqual(await r.go(host), 2, r.lines.join('\n'));
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'integrated', 'ST-002': 'integrated', 'ST-003': 'parked', 'ST-004': 'parked', 'ST-005': 'integrated', 'ST-006': 'integrated' });
+    const { stories, usd, sessions } = await r.ok('status');
+    assert.match(stories['ST-003'].reason, /Which report/);
+    assert.match(stories['ST-004'].reason, /checks: node test\/ST-004\.js exited 1/);
+    assert.strictEqual(sessions, host.calls.length);
+    assert.ok(Math.abs(usd - host.calls.length * 0.1) < 1e-6);
+    assert.match(r.lines.join('\n'), /NOT FINISHED/);
+    assert.strictEqual(r.git('branch', '--show-current').trim(), 'main');
+    assert.strictEqual(r.git('log', '--oneline', 'main').trim().split('\n').length, 1, 'main is untouched');
+  });
+
+  test('killed halfway and started again, no finished story is built twice', async () => {
+    const r = await ready(['One', 'Two', 'Three']);
+    const program = path.join(__dirname, 'lib', 'fake-host.js');
+    const first = spawnSync(process.execPath, [program, r.dir, '2'], { env: ENV, encoding: 'utf8' });
+    assert.notStrictEqual(first.status, 0);
+    assert.strictEqual(Object.values(await r.states()).filter((s) => s === 'integrated').length, 2, first.stderr);
+    const host = fakeHost();
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.deepStrictEqual([...new Set(host.calls.map((c) => c.story).filter(Boolean))], ['ST-003']);
+    assert.strictEqual(r.git('log', '--merges', '--format=%s', 'factory/app/integration').trim().split('\n').length, 3);
+  });
+
+  test('a failed epic is repaired with a new story, judged again, and ends in a release candidate', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({ overrides: { evaluate: ({ nth, usual, ...o }) => (nth === 1 ? usual(o).replace('AC1 | PASS | ran it -> 1', 'AC1 | FAIL | ran it -> 2') : usual(o)) } });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'integrated', 'ST-002': 'integrated' });
+    assert.match(fs.readFileSync(path.join(r.dir, '.planning/factory/app/report.md'), 'utf8'), /RELEASE CANDIDATE READY[\s\S]*Added ST-002 Repair the sum/);
+  });
+
+  test("the tests' author never gets the plan, and the builder never hears of holdouts", async () => {
+    const r = await ready(['One']);
+    let inTree = null;
+    const host = fakeHost({ overrides: { tests: ({ usual, ...o }) => { inTree = fs.existsSync(path.join(o.cwd, '.planning/evidence/ST-001/plan.md')); return usual(o); } } });
+    await r.go(host);
+    const said = (name) => host.calls.find((c) => c.name === name).prompt;
+    assert.strictEqual(inTree, false);
+    assert.doesNotMatch(said('tests'), /SECRET-PLAN/);
+    assert.match(said('build'), /SECRET-PLAN/);
+    assert.doesNotMatch(said('build'), /do it twice/);
+    assert.match(said('evaluate'), /do it twice/);
+  });
+
+  test('a review that fails sends the story back with the findings; a review that edits files does not count', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({
+      overrides: {
+        review({ nth, usual, ...o }) {
+          if (nth === 1) fs.writeFileSync(path.join(o.cwd, 'src', 'ST-001.js'), 'module.exports = 1; // helped\n');
+          return nth === 2 ? json({ spec: { result: 'pass', findings: 'ok' }, quality: { result: 'fail', findings: 'src/ST-001.js:1 is a stub' }, security: { result: 'pass', findings: 'ok' } }) : usual(o);
+        },
+        build: ({ nth, usual, ...o }) => {
+          const out = usual(o);
+          if (nth === 2) fs.appendFileSync(path.join(o.cwd, 'src', 'ST-001.js'), '// real now\n');
+          return out;
+        },
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.match(host.calls.filter((c) => c.name === 'build')[1].prompt, /src\/ST-001\.js:1 is a stub/);
+    assert.doesNotMatch(r.git('show', 'factory/app/integration:src/ST-001.js'), /helped/);
+  });
+
+  test('a builder who doubts a locked test gets it judged by its author, who may keep it', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({
+      overrides: {
+        build: ({ nth, usual, ...o }) => (nth === 1 ? json({ status: 'test_wrong', question: 'AC1 says 1, the test wants 1' }) : usual(o)),
+        tests: ({ nth, usual, ...o }) => (nth === 2 ? json({ status: 'refused', reason: 'the story says 1' }) : usual(o)),
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.match(host.calls.filter((c) => c.name === 'build')[1].prompt, /The test is right: the story says 1/);
+  });
+
+  test('a conflict with integrated work is resolved in the story branch and checked again', async () => {
+    const both = ({ usual, ...o }) => {
+      const out = usual(o);
+      fs.writeFileSync(path.join(o.cwd, 'shared.txt'), `${o.story}\n`);
+      return out;
+    };
+    const r = await ready(['One', 'Two'], { parallel: 2 });
+    let markers;
+    const host = fakeHost({
+      overrides: {
+        build: both,
+        integrate({ cwd }) {
+          markers = fs.readFileSync(path.join(cwd, 'shared.txt'), 'utf8');
+          fs.writeFileSync(path.join(cwd, 'shared.txt'), 'ST-001\nST-002\n');
+          return json({ status: 'ok' });
+        },
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.match(markers, /<<<<<<< /);
+    assert.strictEqual(r.git('show', 'factory/app/integration:shared.txt'), 'ST-001\nST-002\n');
+  });
+
+  test('rate limits are waited out, a spent budget exits 3, and a scan that could not run parks the release', async () => {
+    const r = await ready(['One', 'Two'], { budget: { spendUsd: 0.65 } });
+    const waits = [];
+    const host = fakeHost({ overrides: { plan: ({ nth, usual, ...o }) => (nth <= 2 ? { ok: false, limited: true, error: '429', usd: 0 } : usual(o)) } });
+    assert.strictEqual(await r.go(host, { sleep: async (ms) => waits.push(ms) }), 3, r.lines.join('\n'));
+    assert.deepStrictEqual(waits.slice(0, 2), [60000, 120000]);
+    assert.ok(host.calls.at(-1).usd < 5, 'the last sessions get what is left');
+    const s = await ready(['One']);
+    assert.strictEqual(await s.go(fakeHost(), { scanner: () => ({ text: '', missing: ['dependencies'] }) }), 2);
+    assert.match((await s.ok('status')).judged.release.parked, /not checked: dependencies/);
+  });
+
+  test('Ctrl-C stops the session and keeps the claim for the next start', async () => {
+    const r = await ready(['One']);
+    const stop = new AbortController();
+    const host = fakeHost({ overrides: { build: () => { stop.abort(); return { ok: false, error: 'killed' }; } } });
+    assert.strictEqual(await r.go(host, { signal: stop.signal }), 130);
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'building' });
+    assert.strictEqual(await r.go(fakeHost()), 0, r.lines.join('\n'));
+  });
+
+  test('it refuses a chat approval, live credentials and agent settings nobody read; a dry run starts nothing', async () => {
+    const r = await ready(['One'], {}, 'chat');
+    r.write('.claude/settings.json', '{}');
+    const host = fakeHost();
+    const env = { ...ENV, DB_URL: 'postgres://app:pw@db.example.com/app', STRIPE: 'sk_live_x' };
+    await assert.rejects(r.go(host, { env }), (e) => e instanceof NotReady && /approved in a chat/.test(e.message) && /DB_URL, STRIPE/.test(e.message) && !/pw@/.test(e.message) && /\.claude\/settings\.json/.test(e.message));
+    assert.strictEqual(await r.go(host, { env, dryRun: true }), 4);
+    assert.strictEqual(host.calls.length, 0);
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'ready' });
+  });
+});
+
+test('secrets are named, never shown, and only the host\'s own sign-in reaches an agent', () => {
+  const env = { AWS_SECRET_ACCESS_KEY: 'x', PROD_API_KEY: 'x', DEV_URL: 'postgres://a:b@localhost/x', NPM_TOKEN: 'x', ANTHROPIC_API_KEY: 'x', PATH: 'x', HTTPS_PROXY: 'http://u:p@proxy.example.com' };
+  assert.deepStrictEqual(productionSecrets(env), ['AWS_SECRET_ACCESS_KEY', 'PROD_API_KEY']);
+  assert.deepStrictEqual(productionSecrets(env, ['AWS_SECRET_ACCESS_KEY', 'PROD_API_KEY']), []);
+  assert.deepStrictEqual(Object.keys(without(env, (n) => n.startsWith('ANTHROPIC_'))), ['DEV_URL', 'ANTHROPIC_API_KEY', 'PATH', 'HTTPS_PROXY']);
+  assert.deepStrictEqual(parseAnswer('```json\n{"a":1}\n```\nthen\n```json\n{"a":2}\n```'), { a: 2 });
+  assert.throws(() => parseAnswer('Looks good to me'), /agreed form/);
+});
+
+test('Claude Code: locked-down flags, and an error is seen although it says "success"', () => {
+  const o = { write: true, model: 'm', usd: 2, allow: ['npm test'], domains: ['registry.npmjs.org'], gitDir: '/r/.git' };
+  const args = claude.args(o);
+  const after = (f) => args[args.indexOf(f) + 1];
+  assert.strictEqual(after('--permission-mode'), 'dontAsk');
+  assert.match(after('--allowedTools'), /Edit,Write,Bash\(npm test\),Bash\(npm test \*\)/);
+  assert.doesNotMatch(claude.args({ ...o, write: false }).join(' '), /Agent,Edit/);
+  assert.ok(!args.some((a) => /dangerously|bypass/i.test(a)));
+  const { sandbox } = JSON.parse(after('--settings'));
+  assert.deepStrictEqual([sandbox.enabled, sandbox.failIfUnavailable, sandbox.allowUnsandboxedCommands, sandbox.filesystem.denyWrite], [true, true, false, ['/r/.git']]);
+  const read = (r, code = 0) => claude.read({ code, stdout: JSON.stringify(r), stderr: '', timedOut: false });
+  assert.deepStrictEqual([read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).ok, read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).usd], [true, 0.2]);
+  assert.deepStrictEqual([read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).ok, read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).limited], [false, true]);
+  assert.strictEqual(read({ subtype: 'error_max_turns', is_error: false }).ok, false);
+  assert.match(claude.read({ code: 1, stdout: '', stderr: 'no sandbox', timedOut: false }).error, /no sandbox/);
+});
+
+test('Kete Code: a budget and time limit in every job, and its work comes back uncommitted', () => {
+  const spec = kete.spec({ write: false, usd: 5, minutes: 30, allow: ['npm test'] });
+  assert.deepStrictEqual(spec.policy, { version: 1, allow: [{ action: 'shell', resource: 'npm test*' }], budget: 5, timeout: 30 });
+  assert.match(kete.read({ code: 4, stdout: '{"outcome":"budget"}', stderr: '' }).error, /spending cap/);
+  const r = repo(null);
+  const job = `${r.dir}-job`;
+  r.git('worktree', 'add', '-q', '-b', 'kete/job/1', job);
+  fs.writeFileSync(path.join(job, 'new.txt'), 'x');
+  const head = r.git('rev-parse', 'HEAD');
+  kete.collect({ ok: true, job: { isolated: true, worktree: job, branch: 'kete/job/1' } }, { cwd: r.dir, write: true });
+  assert.strictEqual(fs.readFileSync(path.join(r.dir, 'new.txt'), 'utf8'), 'x');
+  assert.strictEqual(r.git('rev-parse', 'HEAD'), head);
+  assert.ok(!fs.existsSync(job));
+  assert.strictEqual(r.git('branch', '--list', 'kete/*').trim(), '');
+  // A job that changed nothing must not touch the story's history, also when git still remembers an older position.
+  r.git('commit', '-qm', 'new');
+  const later = r.git('rev-parse', 'HEAD');
+  r.git('worktree', 'add', '-q', '-b', 'kete/job/2', job);
+  kete.collect({ ok: true, job: { isolated: true, worktree: job, branch: 'kete/job/2' } }, { cwd: r.dir, write: true });
+  assert.strictEqual(r.git('rev-parse', 'HEAD'), later);
+});
+
+test('Codex: read-only unless it writes, and a failed turn is an error', () => {
+  assert.deepStrictEqual(codex.args({ write: false, cwd: '/w' }).slice(0, 5), ['exec', '--sandbox', 'read-only', '-c', 'approval_policy="never"']);
+  const read = (...events) => codex.read({ code: 0, stdout: events.map((e) => JSON.stringify(e)).join('\n'), stderr: '', timedOut: false });
+  assert.deepStrictEqual([read({ type: 'item.completed', item: { type: 'agent_message', text: 'hi' } }, { type: 'turn.completed' }).ok, read({ type: 'item.completed', item: { type: 'agent_message', text: 'hi' } }, { type: 'turn.completed' }).text], [true, 'hi']);
+  assert.match(read({ type: 'turn.failed', error: { message: 'boom' } }).error, /boom/);
+});
+
+test('a session that runs too long is ended together with what it started', async () => {
+  const started = Date.now();
+  const child = "require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], { stdio: 'inherit' }); setTimeout(() => {}, 20000)";
+  const out = await runProcess(process.execPath, ['-e', child], { minutes: 0.01, env: process.env });
+  assert.strictEqual(out.timedOut, true);
+  assert.ok(Date.now() - started < 10000);
+});

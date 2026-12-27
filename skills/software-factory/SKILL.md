@@ -33,6 +33,8 @@ In `auto` mode don't ask anything between the signature and the stop. What needs
 
 **This runs in one session, so it is attended:** a long one loses context. After every epic, or when the context gets full, start a new session; `/factory resume` or `next` picks up exactly where the record is.
 
+For a run without anyone watching, the user starts `npx @ketecode/loom factory run` in a terminal. That program asks the engine, starts a fresh headless agent for each step and runs the gates itself, so no agent can record its own result. It only accepts a contract signed at a terminal. Never start it yourself without being asked: it spends money. Try `--dry-run` first.
+
 ### When it stops
 
 Run `report`, and start your answer with its first line.

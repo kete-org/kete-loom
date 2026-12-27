@@ -77,6 +77,7 @@ Usage
   kete-loom profiles  [--json]    List install profiles
   kete-loom doctor    [options]   Show what is installed where, and which hosts can see it
                                   (--fix repairs the hook runtime and stale registrations)
+  kete-loom factory run [options] Run a signed software factory unattended ("kete-loom factory help")
   kete-loom observe <sub>         The skill observation log ("kete-loom observe help")
 
 Options
@@ -766,7 +767,70 @@ function observe(argv) {
   }
 }
 
+const FACTORY_HELP = `kete-loom factory: the software factory from the command line
+
+  kete-loom factory run [options]   work through the signed run with a fresh headless agent for each step
+    --host claude|kete|codex        the agent to run (default: claude; codex is untested)
+    --run <id>                      which run, when there are several
+    --dry-run                       show what is missing, the next step and what sessions may do; start nothing
+    --pass-env <A,B>                pass these variables to the agent; by default it gets no secret but its own sign-in
+    --trust-project-config          use this repository's agent settings; read them first
+  kete-loom factory <command>       any engine command: init, import, preflight, sign, status, answer, report ...
+                                    ("kete-loom factory help-engine" lists them)
+
+Exit codes of run: 0 release candidate ready, 2 only parked work is left, 3 the budget is spent, 4 failed or not ready.`;
+
+async function factory([sub = 'help', ...rest]) {
+  if (['help', '--help', '-h'].includes(sub)) return console.log(FACTORY_HELP), 0;
+  if (sub !== 'run') {
+    process.exitCode = 0;
+    try {
+      await require('../skills/software-factory/scripts/factory.js').main(sub === 'help-engine' ? ['help'] : [sub, ...rest]);
+      return process.exitCode;
+    } catch (e) {
+      console.error(`factory: ${e.message}`);
+      return 2;
+    }
+  }
+  const { HOSTS, NotReady, run } = require('../scripts/lib/factory-run');
+  const opts = { host: 'claude', pass: [] };
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    const value = () => {
+      if (rest[i + 1] === undefined) throw new NotReady(`${a} needs a value`);
+      return rest[++i];
+    };
+    try {
+      if (a === '--dry-run') opts.dryRun = true;
+      else if (a === '--trust-project-config') opts.trustProjectConfig = true;
+      else if (a === '--host') opts.host = value();
+      else if (a === '--run') opts.run = value();
+      else if (a === '--pass-env') opts.pass = csv(value());
+      else throw new NotReady(`unknown option ${a}`);
+      if (!HOSTS.includes(opts.host)) throw new NotReady(`--host is one of ${HOSTS.join(', ')}`);
+    } catch (e) {
+      console.error(`error: ${e.message}\nRun "kete-loom factory help" for usage.`);
+      return 4;
+    }
+  }
+  const stop = new AbortController();
+  const interrupt = () => {
+    console.error('stopping; run the same command again to go on');
+    stop.abort();
+  };
+  process.once('SIGINT', interrupt).once('SIGTERM', interrupt);
+  try {
+    return await run({ ...opts, signal: stop.signal });
+  } catch (e) {
+    console.error(e instanceof NotReady ? `not ready:\n${e.message}` : `factory: ${e.message}`);
+    return 4;
+  } finally {
+    process.off('SIGINT', interrupt).off('SIGTERM', interrupt);
+  }
+}
+
 function main(argv) {
+  if (argv[0] === 'factory') return factory(argv.slice(1));
   if (argv[0] === 'observe') {
     try {
       return observe(argv.slice(1));
@@ -828,6 +892,6 @@ function main(argv) {
   return 0;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+if (require.main === module) Promise.resolve(main(process.argv.slice(2))).then((code) => (process.exitCode = code));
 
 module.exports = { main, parseArgs, install, uninstall, MARKER };

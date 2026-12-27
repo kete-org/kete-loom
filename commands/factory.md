@@ -26,6 +26,8 @@ Use the `software-factory` skill. If it isn't installed, say so, give the instal
 
 With nothing after the command: `status` if there is a run, otherwise ask for the brief.
 
+If the user wants it to run without a session open, give them the command to start themselves: `npx @ketecode/loom factory run --dry-run`, then without `--dry-run`.
+
 The mode is part of the signed contract (`mode` in `.planning/factory.json`). If the user asks for the other one, change it there and let them sign again.
 
 Request: $ARGUMENTS

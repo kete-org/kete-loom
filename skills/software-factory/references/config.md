@@ -10,11 +10,12 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
   "wiki": { "kind": "none", "space": null },
   "git": { "base": "main", "integration": "factory/{run}/integration", "push": false, "openFinalPr": false },
   "parallel": 1,
-  "budget": { "sessions": 60, "hours": 8, "spendUsd": null, "storySessions": 6, "storyMinutes": 60 },
+  "budget": { "sessions": 120, "hours": 8, "spendUsd": null, "storySessions": 12, "storyMinutes": 60 },
   "caps": { "reviewRounds": 3, "storyAttempts": 2, "epicRounds": 3, "sameError": 3 },
   "models": { "plan": "default", "build": "default", "review": "default", "evaluate": "default" },
   "setup": [],
   "checks": "detect",
+  "unattended": { "allow": [], "domains": [], "sessionUsd": 5 },
   "dependencies": { "allowNew": true, "licences": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"] }
 }
 ```
@@ -25,6 +26,8 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
 - `parallel`: 1 to 3 stories at a time.
 - `budget.hours`: time since signing, without pauses. `spendUsd` only works on hosts that report spend; otherwise sessions and hours are the budget.
 - `budget.storyMinutes`: how long a claim holds without a sign of life. After that another session may take the story over.
+- `budget.storySessions`: an unattended run parks a story after this many sessions. A story that goes well takes five.
+- `unattended`: only for `kete-loom factory run`. `allow` lists commands its sessions may run besides the checks and setup, such as `node src/server.js` or `npm install`; `domains` lists hosts they may reach, such as `registry.npmjs.org`; `sessionUsd` caps one session on hosts that count dollars.
 - `caps.reviewRounds`: how often a story goes back to building before it is re-planned (once) or fails.
 - `caps.epicRounds`: how often an epic or the release may fail its judgement before it is parked for a person.
 - `caps.sameError`: the run stops when this many stories in a row stop for the same reason.

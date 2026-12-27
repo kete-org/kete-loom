@@ -216,6 +216,10 @@ const HANDLERS = {
   session(s, e) {
     s.sessions += 1;
     s.usd += e.usd || 0;
+    if (e.story) {
+      need(Object.hasOwn(s.stories, e.story), `no story ${e.story}`);
+      s.stories[e.story].sessions = (s.stories[e.story].sessions || 0) + 1;
+    }
   },
 
   claimed(s, e, story) {
@@ -296,7 +300,7 @@ const HANDLERS = {
     if (to === 'released') need(e.by === 'person', 'only a person releases');
     if (to === 'ready' && from !== 'backlog') {
       if (from !== 'failed') need(e.by === 'person', `${story.id} is ${from}; a person has to answer first`);
-      if (e.by === 'person') story.tries = 0;
+      if (e.by === 'person') Object.assign(story, { tries: 0, sessions: 0 });
       need(story.tries < s.config.caps.storyAttempts, `${story.id} has used its ${s.config.caps.storyAttempts} attempts`);
     }
     // Several stories stopping for the same reason in a row point at the setup, not the stories.

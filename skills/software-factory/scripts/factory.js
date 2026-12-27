@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline/promises');
-const { ACTIVE, RELEASE, Refused, apply, finishedIn, isTarget, next, settle, spent, wholePassed } = require('./state');
+const { ACTIVE, RELEASE, REVIEWS, Refused, apply, finishedIn, isTarget, next, passed, settle, spent, wholePassed } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
 const { locate, hasRef, detectChecks } = require('./repo');
@@ -49,7 +49,8 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
   answer <story|epic|release> [--reason <answer>]
                                        a person puts parked or unclear work back
   decide <what was chosen, how to undo> [--story <id>]
-  session [--usd <spend>]              count one agent session against the budget
+  session [--usd <spend>] [--story <id>]
+                                       count one agent session against the budget
   report                               write the report and a copy of the run to .planning/factory/<run>/
   status | pause | resume | stop
   rebuild [--run <id>]                 repair the run, or load the copy from .planning/ on another machine
@@ -259,13 +260,16 @@ const COMMANDS = {
   async story({ store, where, args: [id] }) {
     const { state, events } = store.load();
     if (!id || !Object.hasOwn(state.stories, id)) throw new Refused(`no story ${id}`);
-    const { key, title, state: at, attempt, rounds, requirements, dependsOn, gates, locks } = state.stories[id];
+    const { key, title, epic, state: at, attempt, rounds, sessions = 0, requirements, dependsOn, gates, locks } = state.stories[id];
     const tracker = key ? Tracking.openTracker(where, state.config) : null;
     const item = tracker && (await tracker.list()).find((i) => i.key === key);
     const { description, acceptanceCriteria, outOfScope } = item || {};
+    const worktree = ACTIVE.includes(at) ? Gates.worktreeOf(where, state, state.stories[id]) : null;
+    // The reviews that hold for the code as it is now.
+    const tree = at === 'reviewing' && fs.existsSync(worktree) ? Gates.codeTree(worktree) : null;
     return {
-      run: state.run, story: id, title, state: at, attempt, rounds, requirements, dependsOn, description, acceptanceCriteria, outOfScope,
-      worktree: ACTIVE.includes(at) ? Gates.worktreeOf(where, state, state.stories[id]) : null,
+      run: state.run, story: id, title, epic, state: at, attempt, rounds, sessions, requirements, dependsOn, description, acceptanceCriteria, outOfScope,
+      worktree, passed: tree ? REVIEWS.filter((g) => passed(state.stories[id], g, tree)) : [],
       integration: Gates.integrationBranch(state), checks: state.checks, gates, locks,
       // Why it stopped or went back before, and what a person answered. A new attempt must not repeat either.
       history: events.filter((e) => e.story === id && e.reason).map((e) => ({ by: e.by, to: e.to || e.type, reason: e.reason })),
@@ -315,7 +319,7 @@ const COMMANDS = {
   },
 
   session({ store, opts }) {
-    const { sessions, usd } = store.transact(() => [{ type: 'session', by: 'engine', usd: Number(opts.usd || 0) }]).state;
+    const { sessions, usd } = store.transact(() => [{ type: 'session', by: 'engine', usd: Number(opts.usd || 0), story: opts.story }]).state;
     return { sessions, usd };
   },
 

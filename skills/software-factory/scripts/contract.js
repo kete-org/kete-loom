@@ -12,11 +12,13 @@ const DEFAULTS = {
   wiki: { kind: 'none', space: null },
   git: { base: 'main', integration: 'factory/{run}/integration', push: false, openFinalPr: false },
   parallel: 1,
-  budget: { sessions: 60, hours: 8, spendUsd: null, storySessions: 6, storyMinutes: 60 },
+  budget: { sessions: 120, hours: 8, spendUsd: null, storySessions: 12, storyMinutes: 60 },
   caps: { reviewRounds: 3, storyAttempts: 2, epicRounds: 3, sameError: 3 },
   models: { plan: 'default', build: 'default', review: 'default', evaluate: 'default' },
   setup: [],
   checks: 'detect',
+  // Only for "kete-loom factory run": what its sessions may run and reach besides the project's own checks and setup.
+  unattended: { allow: [], domains: [], sessionUsd: 5 },
   dependencies: { allowNew: true, licences: ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'] },
 };
 
@@ -38,6 +40,9 @@ const SPECIAL = {
   'budget.hours': [(v) => Number.isFinite(v) && v > 0, 'a positive number'],
   setup: [isCommands, 'a list of commands without shell syntax'],
   checks: [(v) => v === 'detect' || (isCommands(v) && v.length > 0), '"detect" or a list of commands without shell syntax'],
+  'unattended.allow': [isCommands, 'a list of commands without shell syntax'],
+  'unattended.domains': [(v) => Array.isArray(v) && v.every((d) => isText(d) && /^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)), 'a list of host names'],
+  'unattended.sessionUsd': [(v) => Number.isFinite(v) && v > 0, 'a positive number'],
   'dependencies.licences': [isTextList, 'a list of licence names'],
 };
 
@@ -106,6 +111,7 @@ Contract: ${contract.hash.slice(0, 12)}
 - **Budget:** ${c.budget.sessions} sessions, ${minutes(c.budget.hours * 60)}, ${c.budget.spendUsd ? `$${c.budget.spendUsd}` : 'no spend limit (sessions and time are the budget)'}; per story ${c.budget.storySessions} sessions, ${minutes(c.budget.storyMinutes)}
 - **Checks:** ${state.checks.length ? state.checks.map((x) => `\`${x}\``).join(', ') : 'none found yet; fixed when the first story sets them up'}
 - **Setup:** ${c.setup.map((x) => `\`${x}\``).join(', ') || 'none'}
+- **Unattended sessions** may also run: ${c.unattended.allow.map((x) => `\`${x}\``).join(', ') || 'nothing else'}; may reach: ${c.unattended.domains.join(', ') || 'no outside hosts'}; at most $${c.unattended.sessionUsd} each, where the host counts dollars
 - **Stops when:** the release gate passes, the budget is spent, only parked work is left, or ${c.caps.sameError} stories in a row stop for the same reason
 - **Never:** merge to \`${c.git.base}\`, deploy to production, set an item to Done, touch secrets, drop data
 
