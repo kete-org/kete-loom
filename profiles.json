@@ -160,6 +160,14 @@
       "revert-work"
     ]
   },
+  "factory": {
+    "description": "Project plus the software factory: a brief checked and turned into stories, stories built with locked tests and independent reviews, epics judged in the running product, a release gate, Markdown, Jira or Azure Boards as the tracker, and the safety and injection hooks.",
+    "extends": ["project"],
+    "skills": ["software-factory", "story-delivery", "brief-intake", "work-item-tracking", "prd-writing", "user-story-writing", "code-scanning", "dependency-audit", "jira-integration", "azure-devops-integration", "confluence-integration", "subagent-driven-development"],
+    "agents": ["product-owner", "acceptance-author", "task-implementer", "spec-reviewer", "integration-engineer", "security-reviewer", "product-evaluator"],
+    "commands": ["factory", "work-on", "issue-sync"],
+    "hooks": ["block-dangerous-commands", "block-no-verify", "protect-files", "guard-secrets", "guard-factory-state", "guard-factory-remote", "guard-prompt-injection", "scan-read-injection", "block-secret-reads"]
+  },
   "security": {
     "description": "Security and compliance: every security and compliance item, the essentials, and the four safety hooks.",
     "extends": [

@@ -83,6 +83,7 @@ Or pick a profile instead of installing everything:
 | `strict` | `developer` plus the opt-in guardrails: read before edit, protected lint configs, background dev servers, staying in the worktree, no secret reads or planted instructions, warnings about injected text in what it reads, no accidental file truncation, a warning before the context fills up, valid commit messages, and no unfinished stubs or failing lint and type-check at the end |
 | `method` | A full development method: design before code, granular plans, a fresh subagent per task with spec and quality review, systematic debugging, responding to review, worktrees and a clean finish |
 | `project` | `method` plus project planning: a roadmap with phases in `.planning/`, requirement clarification, plan checks before code, acceptance testing with you, an idea backlog, feasibility spikes and recovery commands |
+| `factory` | `project` plus the [software factory](docs/FACTORY.md): from a brief to a release candidate, with its reviewers, trackers and hooks |
 | `security` | Every security and compliance item, plus the safety hooks |
 | `reverse-engineering` | Evidence-first analysis of binaries and packages, clean-room rebuilds checked against the original, an audit of what your own release gives away, traffic analysis and fuzzing |
 | `ai`, `data` | `core` plus every AI or data item |
@@ -166,7 +167,7 @@ A list of what you ship, an SBOM, is only useful if it is complete and someone l
 To check every pull request on GitHub before anyone installs anything, no agent needed, add this to a workflow after `actions/checkout` with `fetch-depth: 0`:
 
 ```yaml
-- uses: kete-org/kete-loom/actions/check-dependencies@<commit> # pin it, like any action
+- uses: kete-org/kete-loom/actions/check-dependencies@b42664ae6d8462717d816f90047807103298d85b # v0.11.1
 ```
 
 It also stops packages already reported as malicious, and GitHub Actions that aren't pinned to the version they claim. This repository uses it on itself. If you have private packages, set `private` first so their names stay private; the [setup guide](skills/sbom-supply-chain/references/sign-and-automate.md) lists the options. It can't catch everything: a patient attack inside a package you already trust can still pass.
@@ -246,29 +247,22 @@ For work bigger than one feature, `--profile project` adds the planning around i
 
 ### Building a whole product, story by story (preview)
 
-The `software-factory` skill keeps a long build on track across many agent sessions. A small engine, not the agent, decides which story is next, checks every gate and counts the budget:
+The software factory takes a product brief to a release candidate. A small engine, not the agent, decides which story is next, checks every gate and counts the budget:
 
 - **You sign once.** A run contract lists the scope, budget, checks and limits. If the brief, the settings or a must-have story changes, work stops until you sign again.
-- **Gates are run, not claimed.** The engine runs your project's own checks and the story's acceptance tests itself. The tests are locked before the code is written, and editing one fails the gate.
-- **Your main branch is left alone.** Each story gets its own branch and worktree. Finished stories are merged and tested in a scratch copy, then land on the run's integration branch. Only you merge that to `main`.
-- **Runs survive interruptions.** The state is kept in the repository's git folder, so a killed session can pick up where it stopped.
-- **You can steer from the backlog.** Stories are Markdown files in `.planning/backlog/`. Cancel or edit one mid-run and the engine notices before the next claim.
+- **Gates are run, not claimed.** The engine runs your project's own checks and the story's acceptance tests itself. The tests are written by an agent that doesn't build, locked before the code exists, and editing one fails the gate.
+- **The product is judged by using it.** After each epic, an agent that built none of it tries every criterion in the running product. What fails becomes a new story.
+- **Your main branch is left alone.** Finished stories are merged and tested in a scratch copy, then land on the run's own branch. Only you merge that to `main`.
+- **It works where your stories are.** Markdown files in the repository, Jira Cloud or Azure Boards. Cancel or edit a story mid-run and the engine notices.
+- **It can run without you.** `factory run` starts a fresh agent for every step, up to three stories at a time, and goes on where it stopped if it is killed.
 
 ```bash
-npx @ketecode/loom install --skill software-factory,work-item-tracking,verification-loop
+npx @ketecode/loom install --profile factory
 ```
 
-Then, with a product brief in the repository and stories in the backlog, ask your agent to start a factory run. To drive the engine yourself, use `scripts/factory.js` in the installed skill:
+Then, in your agent, `/factory plan docs/brief.md`. For one story, `/work-on ST-012`.
 
-```bash
-node <skill folder>/scripts/factory.js init docs/brief.md --run my-app
-node <skill folder>/scripts/factory.js import      # stories from .planning/backlog/
-node <skill folder>/scripts/factory.js preflight   # what would stop the run
-node <skill folder>/scripts/factory.js sign        # shows the contract and asks you to confirm
-node <skill folder>/scripts/factory.js status
-```
-
-**This is a preview**, available from the first release after 0.8.0. The engine and the Markdown backlog work today on macOS and Linux; Windows is still being tested. Still to come: turning a brief into a backlog, a `/factory` command, unattended runs, Jira and Azure Boards as the tracker, and stories in parallel. The gates guide an agent that follows the skill, but an agent with shell access could get around them, so keep branch protection on. Settings are described in [`config.md`](skills/software-factory/references/config.md), and the full plan is in [`docs/plans`](docs/plans/2026-12-25-software-factory.md).
+**This is a preview.** It is tested with a scripted agent and imitations of the Jira and Azure APIs. No full run with a real model has been measured yet, so start small, set a budget and keep branch protection on. Read [the guide](docs/FACTORY.md) first: a good brief, the gates, recovery, costs and limits.
 
 ### Jira, Confluence, Trello, Bitbucket and Azure DevOps
 
