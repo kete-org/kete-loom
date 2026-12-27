@@ -12,6 +12,7 @@ Covers who may do what, to which record. Also covers SSRF, CSRF, open redirects 
 3. Compare siblings. If five of six order routes filter by owner, read the sixth twice.
 4. For every address the server fetches that a user can influence, run the SSRF bypass list in `security-review`'s `references/checklist.md`. Do the same for redirects.
 5. For cookie logins, check that requests which change something need a CSRF token or a strict `SameSite` cookie.
+6. GraphQL and WebSockets have one address and many doors. Check each resolver and each message type, including nested fields.
 
 **Ask:** Is a role, user id, tenant or price read from the request instead of the session? Can a list, export or search return other people's rows? Are admin routes protected on the server, or only hidden in the menu?
 
@@ -94,7 +95,8 @@ Untrusted text that ends up being run or interpreted: SQL, NoSQL, shell, templat
 **Do**
 1. Trace from the entry point to the place it is interpreted, naming each `file:line`. Check raw queries, ORM escape hatches, query objects built from the request body, shell calls, template strings and unescaped HTML.
 2. Include stored input: a name saved today and printed in an admin page tomorrow.
-3. Read the filters, then look for a path that avoids them.
+3. Templates: is user text ever part of the template itself, not just a value in it?
+4. Read the filters, then look for a path that avoids them.
 
 **Ask:** Where does the code build a query, command or page out of strings? Which table, column or sort order comes from the user? Those can't be bound as parameters and need a fixed list.
 
@@ -104,7 +106,7 @@ Untrusted text that ends up being run or interpreted: SQL, NoSQL, shell, templat
 
 **Fix:** parameters, argument arrays without a shell, automatic escaping, and a fixed list for names.
 
-**Not in OWASP's CWE list, but belongs here:** NoSQL injection (CWE-943). Place it yourself, with the reason.
+**Not in OWASP's CWE list, but belongs here:** NoSQL injection (CWE-943) and template injection (CWE-1336). Place them yourself, with the reason.
 
 **Code can't show:** filters in front of the app. They lower the likelihood; they don't fix the hole.
 

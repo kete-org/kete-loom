@@ -11,7 +11,10 @@ The code does what was planned, and the plan is the problem. No scanner finds th
 2. For each, try to break the order: skip a step, repeat one, run two at once, go back, use an expired link, send a negative or huge number.
 3. Look for limits: attempts, amounts, uploads, invitations, expensive searches.
 4. Look for trust in the client: prices, totals, roles or "verified" flags sent by the browser or app.
-5. Follow one tenant's data and ask what keeps it apart from the next one.
+5. File uploads: type checked by content, size limited, stored where they can't run or be served as pages.
+6. Check then use: two requests at once must not both pass the check. Look for a read followed by a write without a lock, a transaction or a unique rule in the database.
+7. Private pages must not end up in a shared cache, secrets must not travel in addresses, and other sites must not be able to frame pages that change something.
+8. Follow one tenant's data and ask what keeps it apart from the next one.
 
 **Ask the user:** What must never happen here? Who could profit from abusing this? The status stays at best `partly checked` until they answer.
 
@@ -30,7 +33,8 @@ The code does what was planned, and the plan is the problem. No scanner finds th
 2. Check limits on guessing passwords and codes, per account and per address.
 3. Sessions: a new id after login, ended on the server at logout and password change, with a sensible lifetime.
 4. Tokens: signature, algorithm, issuer, audience and expiry are all checked. Certificate checks are never switched off.
-5. Triage the hits from secret scanners here. A real credential must be rotated by the user.
+5. WebSockets that rely on cookies check the `Origin` header (CWE-1385).
+6. Triage the hits from secret scanners here. A real credential must be rotated by the user.
 
 **Ask:** Do login and reset answer differently for accounts that exist? Can a reset link be used twice? Is there a second door, such as an old API or a support login, without the same rules?
 
@@ -52,7 +56,7 @@ Trusting code or data without checking that it is what it claims to be. A03 is a
 1. Unsafe deserialisation of anything a user can reach: `pickle`, native Java serialization, unsafe YAML loaders.
 2. Webhooks: the signature is checked on the raw body, with a constant-time comparison, before anything happens. Replays are refused.
 3. Scripts from another host have an integrity hash. Updates and plugins are signed and checked.
-4. Fields a user should not set (`isAdmin`, `balance`) can't be filled from the request body.
+4. Fields a user should not set (`isAdmin`, `balance`) can't be filled from the request body. In JavaScript, merging user objects must refuse `__proto__` (CWE-1321).
 
 **Ask:** What data comes back to the server from the client (cookies, hidden fields, tokens) and is believed?
 
@@ -104,7 +108,7 @@ New in 2025. The question is what happens when something goes wrong: does the co
 
 **Fix:** start from "refused" and grant only on proven success; use a transaction for steps that belong together.
 
-**Not in OWASP's CWE list, but often raised here:** unlimited use of memory, time or requests (CWE-400, CWE-770). Place it by its cause: a missing business limit in A06, a crash on bad input here.
+**Not in OWASP's CWE list, but often raised here:** unlimited use of memory, time or requests (CWE-400, CWE-770) and slow regular expressions (CWE-1333). Place it by its cause: a missing business limit in A06, a crash on bad input here.
 
 **Code can't show:** behaviour under real load.
 

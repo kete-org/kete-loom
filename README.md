@@ -180,9 +180,10 @@ It also stops packages already reported as malicious, and GitHub Actions that ar
 | `/owasp` | All ten categories for this repository. |
 | `/owasp --diff main` | Only the categories your branch touches. |
 | `/owasp A01 A07` | Only the categories you name. |
+| `/owasp --fail-on high` | The report, plus pass, fail or "could not decide". |
 
 - **All ten rows, every time.** Each says what was checked, how, and what wasn't. A quiet scanner is never counted as a pass.
-- **Findings are proven:** who the attacker is, their steps, and what they get. Dismissed ones say why.
+- **Findings are proven:** who the attacker is, their steps, and what they get. Dismissed ones say why, and the report lists the files and lines that were read.
 - **Placed for 2025.** Most scanner rules still carry 2021 labels, where the same number can mean another risk, so findings are sorted by weakness type instead.
 - **It asks what code can't show,** such as who gets the alerts.
 

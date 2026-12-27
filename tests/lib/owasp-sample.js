@@ -385,7 +385,7 @@ function make(dir) {
 // Only confirmed findings count. One outside every marked place may still be real, so a person judges it.
 function score(report) {
   const { places } = build(), confirmed = report.findings.filter((f) => f.verdict === 'TRUE_POSITIVE');
-  const at = (id) => confirmed.filter((f) => f.file === places[id].file && f.line >= places[id].from && f.line <= places[id].to);
+  const at = (id) => confirmed.filter((f) => [f, ...(f.alsoAt || [])].some((p) => p.file === places[id].file && p.line >= places[id].from && p.line <= places[id].to));
   const found = Object.keys(PLANTED).filter((id) => at(id).length), falseAlarms = Object.keys(HARMLESS).filter((id) => at(id).length);
   const placed = found.filter((id) => at(id).some((f) => f.category === PLANTED[id][0]));
   const known = new Set(Object.keys(places).flatMap(at));

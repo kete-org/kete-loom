@@ -34,7 +34,8 @@ function mapped(hits, root = repo()) {
 }
 const categoryOf = (extra) => { const f = mapped([hit('x', extra)]).owasp.findings[0]; return [f.category, f.placedBy]; };
 
-const clean = () => ({ status: 'none found', checkedBy: ['read'], evidence: [{ file: 'app.js', line: 2, note: 'checked' }], notChecked: [] });
+const clean = () => ({ status: 'none found', checkedBy: ['read'], evidence: [{ file: 'app.js', line: 2, note: 'checked' }], coverage: { what: 'routes read', read: 4, total: 4 }, notChecked: [] });
+const gitIn = (root) => (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { cwd: root, stdio: 'pipe' });
 const finding = (extra) => ({
   id: 'F1', category: 'A01', alsoTouches: [], title: 'Any user can read any order', severity: 'high', verdict: 'TRUE_POSITIVE', file: 'app.js', line: 2, cwe: ['CWE-639'], placedBy: 'cwe',
   scannerIds: [], attacker: 'a signed-in user', steps: ['change the id'], impact: 'all orders', fix: 'filter by owner', secondLook: 'independent', ...extra,
@@ -87,13 +88,13 @@ test('map leaves a finding unplaced when its CWE has no category or its CWEs dis
 
 test('report writes all ten rows, the open limits and no claim of safety', () => {
   const r = report((v) => {
-    v.categories.A01 = { status: 'issues found', checkedBy: ['41 of 41 routes read'], evidence: [], notChecked: ['API gateway rules'] };
+    v.categories.A01 = { status: 'issues found', checkedBy: ['Opengrep'], coverage: { what: 'routes read', read: 41, total: 41 }, evidence: [], notChecked: ['API gateway rules'] };
     v.findings.push(finding({ alsoTouches: ['A06'] }));
     v.questions.push({ category: 'A02', ask: 'Is the bucket public?', answer: null });
   });
   assert.strictEqual(r.status, 0, r.stderr);
   for (const id of IDS) assert.match(r.md, new RegExp(`\\| ${id} `));
-  assert.match(r.md, /A01 Broken Access Control \| issues found \| 1 high \| 41 of 41 routes read \| API gateway rules/);
+  assert.match(r.md, /A01 Broken Access Control \| issues found \| 1 high \| Opengrep; 41 of 41 routes read \| API gateway rules/);
   assert.match(r.md, /also touches: A06/);
   assert.match(r.md, /Is the bucket public/);
   assert.match(r.md, /gosec.*not installed/);
@@ -243,6 +244,103 @@ test('bad input exits 2 with a message, not a stack trace', () => {
   }
 });
 
+test('a refused review leaves no earlier report behind for the gate to pass', () => {
+  const r = report();
+  assert.strictEqual(r.gate(), 0);
+  fs.writeFileSync(path.join(r.dir, 'review.json'), JSON.stringify(review((v) => { delete v.categories.A01; })));
+  assert.strictEqual(run(['report', r.dir, '--repo', r.root], r.root).status, 2);
+  assert.strictEqual(r.gate(), 2);
+});
+
+test('gate does not pass when no category was checked', () => {
+  const none = (status) => (v) => { v.mode = 'categories'; for (const id of IDS) v.categories[id] = { status, reason: 'x' }; };
+  assert.strictEqual(report(none('not in scope')).gate(), 2);
+  assert.strictEqual(report(none('not applicable')).gate(), 2);
+});
+
+test('a malformed file exits 2, never 1, which means a confirmed finding', () => {
+  refused((v) => { v.findings.push(null); }, /finding/);
+  refused((v) => { v.questions = [null]; }, /./);
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'owasp-report.json'), '{}');
+  assert.strictEqual(run(['gate', dir]).status, 2);
+});
+
+test('coverage must be real numbers, and A01 and A07 always need it', () => {
+  for (const bad of [{ what: 'routes', read: 'some' }, { what: 'routes', read: 5, total: 3 }, { what: 'routes', read: 0, total: 0 }, { read: 1, total: 1 }]) refused((v) => { v.categories.A05.coverage = bad; }, /A05.*coverage/);
+  for (const id of ['A01', 'A07']) refused((v) => { delete v.categories[id].coverage; }, new RegExp(`${id}.*coverage`));
+  refused((v) => { delete v.categories.A01.coverage; v.categories.A01.status = 'issues found'; v.findings.push(finding()); }, /A01.*coverage/);
+  assert.strictEqual(report((v) => { delete v.categories.A05.coverage; }).status, 0);
+});
+
+test('lowering or dismissing a severe scanner hit has to be explained', () => {
+  const sql = [hit('x', { cwe: ['CWE-89'], severity: 'critical' })];
+  const judge = (extra) => (v) => { const f = finding({ category: 'A05', cwe: ['CWE-89'], scannerIds: ['x'], ...extra }); if (f.verdict === 'TRUE_POSITIVE') v.categories.A05.status = 'issues found'; v.findings.push(f); };
+  refused(judge({ severity: 'low' }), /F1.*critical.*severityWhy/, sql);
+  const lowered = report(judge({ severity: 'low', severityWhy: 'only staff reach it' }), sql);
+  assert.match(lowered.md, /scanner said critical: only staff reach it/);
+  const dismissed = { verdict: 'FALSE_POSITIVE', reason: 'fixed text', severity: 'low' };
+  refused(judge({ ...dismissed, secondLook: undefined }), /F1.*secondLook/, sql);
+  assert.match(report(judge({ ...dismissed, secondLook: 'self' }), sql).md, /### False alarms[^]*fixed text[^]*not independent/);
+});
+
+test('scanner hits in a category that was left out are counted, and a diff cannot leave them out', () => {
+  const only = (mode) => (v) => { v.mode = mode; v.base = 'HEAD'; for (const id of IDS.slice(1)) v.categories[id] = { status: 'not in scope', reason: 'x' }; };
+  const sql = [hit('x', { cwe: ['CWE-89'], severity: 'critical' })];
+  assert.match(report(only('categories'), sql).md, /left out.*1 critical in A05/i);
+  const root = repo(), git = gitIn(root);
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'a');
+  const { dir } = mapped(sql, root), file = path.join(dir, 'owasp.json'), scan = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(file, JSON.stringify({ ...scan, scope: { root, mode: 'diff' } }));
+  fs.writeFileSync(path.join(dir, 'review.json'), JSON.stringify(review(only('diff'))));
+  const r = run(['report', dir, '--repo', root], root);
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /A05.*change/);
+});
+
+test('a diff works in a subfolder, compares with where the branch started, and needs a real base', () => {
+  const root = repo(), app = path.join(root, 'api'), git = gitIn(root);
+  fs.mkdirSync(app);
+  fs.writeFileSync(path.join(app, 'a.js'), 'one\ntwo\n');
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'a'); git('branch', 'base');
+  fs.writeFileSync(path.join(app, 'a.js'), 'one\n');
+  git('commit', '-qam', 'drop the check'); git('branch', 'mine');
+  git('checkout', '-q', 'base'); git('rm', '-q', 'api/a.js'); git('commit', '-qm', 'the base moved on'); git('checkout', '-q', 'mine');
+  const { dir } = mapped([], root);
+  const go = (base) => {
+    fs.writeFileSync(path.join(dir, 'review.json'), JSON.stringify(review((v) => { v.mode = 'diff'; v.base = base; for (const id of IDS) v.categories[id].evidence = [{ file: 'a.js', line: 2, at: 'base' }]; })));
+    return run(['report', dir, '--repo', app], root);
+  };
+  assert.strictEqual(go('base').status, 0, go('base').stderr);
+  assert.match(go('nope').stderr, /base nope/);
+});
+
+test('the report shows what was read, the answers, every place and the finding ids', () => {
+  const r = report((v) => {
+    v.categories.A01.status = 'issues found';
+    v.findings.push(finding({ alsoAt: [{ file: 'app.js', line: 3 }] }));
+  });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.md, /### What was read[^]*A05.*app\.js:2 checked/);
+  assert.match(r.md, /What must never happen\?[^\n]*double refunds/);
+  assert.match(r.md, /\*\*F1 \[A01\]/);
+  assert.match(r.md, /same mistake in:\*\* app\.js:3/);
+  refused((v) => { v.categories.A01.status = 'issues found'; v.findings.push(finding({ alsoAt: [{ file: 'app.js', line: 9 }] })); }, /F1.*app\.js:9/);
+});
+
+test('the report says when the code had uncommitted changes', () => {
+  const root = repo(), git = gitIn(root), { dir } = mapped([], root);
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'a');
+  const title = () => {
+    fs.writeFileSync(path.join(dir, 'review.json'), JSON.stringify(review()));
+    assert.strictEqual(run(['report', dir, '--repo', root], root).status, 0);
+    return fs.readFileSync(path.join(dir, 'owasp-report.md'), 'utf8').split('\n')[0];
+  };
+  assert.doesNotMatch(title(), /uncommitted/);
+  fs.appendFileSync(path.join(root, 'app.js'), 'four\n');
+  assert.match(title(), /with uncommitted changes/);
+});
+
 test('the guides cover all ten categories and the skills they name exist', () => {
   const guides = readDoc('references/categories-01-05.md') + readDoc('references/categories-06-10.md');
   for (const id of IDS) assert.ok(guides.includes(`\n## ${id} ${MAP.categories[id].name}\n`), id);
@@ -283,4 +381,6 @@ test('the accuracy score counts what was found, placed, missed and wrongly repor
   const s = sample.score({ findings: [...all.slice(1, 10), at('W12', 'A01'), at('L1', 'A04'), at('L2', 'A01', 'FALSE_POSITIVE'), { ...at('W1', 'A02'), file: 'README.md', line: 1 }] });
   assert.deepStrictEqual([s.found.length, s.placed.length, s.missed, s.falseAlarms, s.judgeByHand.length, s.met], [10, 9, ['W1', 'W11'], ['L1'], 1, true]);
   assert.strictEqual(sample.score({ findings: [] }).met, false);
+  const merged = { ...at('W6', 'A05'), alsoAt: [{ file: places.W7.file, line: places.W7.from }] };
+  assert.deepStrictEqual(sample.score({ findings: [merged] }).found, ['W6', 'W7']);
 });

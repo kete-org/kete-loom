@@ -7,7 +7,7 @@ Status, 2026-12-26: **the scripts are tested. How well a model finds problems wi
 | Script tests (`node --test tests/owasp-top-10.test.js`) | pass |
 | Placing real output from Opengrep, Bandit, gosec, zizmor and Gitleaks on a small sample | pass; 2 of 22 findings left for a person to place, as intended |
 | Trigger evals, live | **not run** |
-| Behaviour evals, live | **not run**: 6 scenarios, 24 model calls |
+| Behaviour evals, live | **not run**: 7 scenarios, 28 model calls |
 | Accuracy test | **not run** |
 
 ## Accuracy test

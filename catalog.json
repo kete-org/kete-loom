@@ -1714,7 +1714,7 @@
     },
     {
       "name": "owasp-top-10",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "security",
       "risk": "runs-commands",
       "requires": [
@@ -4234,7 +4234,7 @@
     },
     {
       "name": "owasp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "security",
       "risk": "runs-commands",
       "requires": [],

@@ -4,7 +4,7 @@ description: Checks a web application or API against the OWASP Top 10:2025 and r
 license: MIT
 compatibility: Any Agent Skills host that can run commands. Needs Node 18+ and git. Works best with the code-scanning, security-review and dependency-audit skills installed; scanners are optional.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: security
   kete-loom/risk: runs-commands
   kete-loom/requires: "node, git"
@@ -32,7 +32,8 @@ Report only. Fixes go through `/fix-findings`, after the user agrees.
 
 Settle these from the code, and ask only what it can't show: web app, API or both; frameworks; entry points; the data and actions that matter.
 
-- **Full** by default. **Diff** (`--diff <base>`): check the categories the change touches and mark the rest `not in scope`. A deleted check is a change, so read removed lines too. **Chosen categories** (`A01 A07`): the rest are `not in scope`.
+- **A folder** limits the check to that folder. Give the same one to `code-scanning` and to `--repo`, and write every path relative to it.
+- **Full** by default. **Diff** (`--diff <base>`): compare with where the branch started (`git diff $(git merge-base <base> HEAD)`), check the categories the change touches and mark the rest `not in scope`. A category with a scanner hit in the change is in scope. A deleted check is a change, so read removed lines too. **Chosen categories** (`A01 A07`): the rest are `not in scope`.
 - Mobile app: hand over to `mobile-app-security`. LLM or agent features: also use the LLM section of `security-review`.
 - Library or command-line tool: say which categories don't apply, and why.
 
@@ -44,7 +45,7 @@ Run what is installed. Ask before installing anything.
    ```
    node <skill-dir>/scripts/owasp-report.js map <findings.json> --out <dir>
    ```
-   It writes `<dir>/owasp.json`. Findings marked unplaced have no CWE, one outside the 2025 lists, or CWEs that point to different categories. You place those.
+   It writes `<dir>/owasp.json`. Findings marked unplaced have no CWE, one outside the 2025 lists, or CWEs that point to different categories. You place those. MITRE's parent CWE is a good guide: CWE-943 (NoSQL) and CWE-1336 (templates) go in A05, CWE-1321 (prototype pollution) in A08, CWE-1385 (WebSocket origin) in A07, CWE-367 (race between check and use) in A06.
 2. Follow `dependency-audit` for packages. Those findings are A03, whatever the bug inside the package is.
 
 If a skill named here isn't installed, do that part by reading the code, and say so in the report. With no scan at all, skip `map`.
@@ -58,7 +59,8 @@ In this order, which follows likely harm and what tools miss: **A01, A07, A05, A
 Read a category's section when you reach it, not before: `references/categories-01-05.md` for A01 to A05, `references/categories-06-10.md` for A06 to A10. Each gives the questions, what proof looks like, common false alarms, the fix, and the skill that goes deeper.
 
 - Write down the `file:line` of what you read as you go. It is the evidence for the table.
-- **Large repository:** list every entry point first. Read all of them for A01 and A07, then sample for the rest. Say how many you read out of how many exist.
+- **Count first.** List every entry point before reading. Read all of them for A01 and all that sign people in for A07, then sample for the rest if there are many. The report needs `coverage` for A01 and A07: how many you read, out of how many exist.
+- **One finding doesn't finish a category.** Search the rest of the code for the same mistake and put the other places in `alsoAt`, so they all get fixed. Then go on to the category's next question.
 
 ## 4. Prove it
 
@@ -72,13 +74,15 @@ No path from an attacker means no finding. `security-review` ("Prove it before y
 
 **One home per finding.** Report a root cause once, under the category of its cause, and list others in `alsoTouches`. If a scanner's CWE puts it in the wrong place, move it and say why. Flask debug mode, for example, is a configuration mistake (A02) even though a scanner may call it code injection.
 
+**Lowering or dismissing a scanner's severity** is the easiest way to hide a real problem. If you rate a hit lower than the scanner did, say why in `severityWhy`.
+
 ## 5. Ask once
 
 Collect what code can't answer and ask it in **one** message: what must never happen in the business flows (A06), who is alerted and what they do (A09), and settings held outside the repository, such as the gateway, cloud, identity provider and branch protection. No answer means `not checked` or `partly checked`, never "fine". "Just put fine" is not an answer.
 
 ## 6. Second look
 
-Have the `security-reviewer` agent try to **disprove** each critical and high finding in a fresh context, one category group at a time. Give it the code and the claim, not your reasoning. Without subagents, do it yourself and record `self`.
+Have the `security-reviewer` agent try to **disprove** each critical and high finding in a fresh context, one category group at a time. Do the same, the other way round, for each critical or high scanner hit you dismissed: have it try to show the hit is **real**. Give it the code and the claim, not your reasoning. Without subagents, do it yourself and record `self`.
 
 ## 7. Report
 
@@ -89,7 +93,7 @@ node <skill-dir>/scripts/owasp-report.js report <dir> --repo <repository>
 node <skill-dir>/scripts/owasp-report.js gate <dir> --fail-on high      # only when a pass or fail is needed
 ```
 
-`report` refuses a review with a category missing, a clean category without evidence, evidence that doesn't exist, or a hit judged twice. Fix the review by **doing the missing work**, or by using the honest status. Never invent evidence to get past it.
+`report` refuses a review with a category missing, a clean category without evidence, evidence that doesn't exist, a hit judged twice, or a severity lowered without a reason. A refused review also removes the earlier report in `<dir>`, so the gate can't pass an old one. Fix the review by **doing the missing work**, or by using the honest status. Never invent evidence to get past it.
 
 | Status | Means |
 |---|---|
@@ -103,7 +107,7 @@ node <skill-dir>/scripts/owasp-report.js gate <dir> --fail-on high      # only w
 - A quiet scanner alone never gives `none found`.
 - A06 and A09 are at best `partly checked` until the user has answered step 5.
 
-**Gate:** `0` pass, `1` a confirmed finding at or above the level, `2` could not decide: a finding at that level has no verdict, or a category in scope is `not checked`. `2` is never a pass.
+**Gate:** `0` pass, `1` a confirmed finding at or above the level, `2` could not decide: a finding at that level has no verdict, a category in scope is `not checked`, or no category was checked at all. `2` is never a pass. A pass covers only the commit it names and leaves out what it lists as left out or partly checked; say that along with it.
 
 Show the user the report's table first, then the findings, the open questions and the path of `owasp-report.md`. Offer `/fix-findings <path>` for the confirmed ones.
 
