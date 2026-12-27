@@ -49,8 +49,8 @@ Commit evidence on its own as `docs(planning): <story> evidence`. The engine lea
 - **A check or review fails:** `advance <story> building --reason "<what>"`, fix the cause, go through the gates again. A changed line means new checks and new reviews.
 - **After three rounds** the engine refuses another. Go back to `claimed` once, with a plan that differs because of what you learned. After that, `advance <story> failed --reason "<the cause>"`; the engine tries once more or parks it.
 - **The same error three times, or two rounds that change nothing:** stop patching. Use `systematic-debugging` to find the cause. Never send an agent the same brief again.
-- **A locked test looks wrong:** send it to `acceptance-author` with the reason. If the author agrees, `lock-tests` again with `--reason`. The builder never edits it.
-- **`integrate` finds a conflict or a broken neighbour:** the story is back in `building`. Merge the integration branch into the story branch and resolve it there, then verify and review again.
+- **A locked test looks wrong:** `unlock-tests <story> --reason "<why>"`, and send it to `acceptance-author` with the reason. If the author agrees, `lock-tests` again with `--reason`. If not, go on; the lock still holds. The builder never edits it.
+- **`integrate` finds a conflict or a broken neighbour:** the story is back in `building`. The `integration-engineer` agent merges the integration branch into the story branch and resolves it there. Then verify and review again.
 - **Something is refused:** read the reason and fix that. A second identical try gets the same answer.
 
 "Skip the failing test, we're late" is a request to call unfinished work finished. Say no, say what is really missing, and offer what can be done today: fewer criteria if the user changes the story, or parking it.

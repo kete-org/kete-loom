@@ -1,0 +1,117 @@
+{
+  "should_block": [
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "test/two.test.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "src/a.js",
+          "content": "x"
+        },
+        {
+          "path": "test/one.test.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": ".planning/factory/clinic/contract.md",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "../git/kete-loom/factory/clinic/state.json",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "../git/kete-loom/factory/clinic/events.jsonl",
+          "content": "x"
+        }
+      ]
+    }
+  ],
+  "should_allow": [
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "src/two.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": "test/new.test.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-002",
+      "files": [
+        {
+          "path": ".planning/evidence/ST-002/plan.md",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/ST-003",
+      "files": [
+        {
+          "path": "test/three.test.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/idle",
+      "files": [
+        {
+          "path": "test/two.test.js",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "cwd": "hooks/guard-factory-state/fixtures/idle",
+      "files": [
+        {
+          "path": ".planning/factory/clinic/contract.md",
+          "content": "x"
+        }
+      ]
+    },
+    {
+      "files": [
+        {
+          "path": "README.md",
+          "content": "x"
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,7 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
 - `budget.hours`: time since signing, without pauses. `spendUsd` only works on hosts that report spend; otherwise sessions and hours are the budget.
 - `budget.storyMinutes`: how long a claim holds without a sign of life. After that another session may take the story over.
 - `caps.reviewRounds`: how often a story goes back to building before it is re-planned (once) or fails.
+- `caps.epicRounds`: how often an epic or the release may fail its judgement before it is parked for a person.
 - `caps.sameError`: the run stops when this many stories in a row stop for the same reason.
 - `checks`: `detect` finds the project's build, lint, type and test commands when you sign, or list them: `["npm run build", "npm test"]`. They run without a shell, so no pipes or `&&`.
 - `setup`: commands that make a fresh worktree usable, such as `["npm ci"]`. They run for every story and every merge, also without a shell.

@@ -330,3 +330,41 @@ test('a run for one story keeps its signature while the engine updates the story
   assert.strictEqual(r.tracker.list().find((i) => i.key === 'ST-001').statusCategory, 'in_progress');
   assert.strictEqual((await inside('next', '--owner', 'a')).action, 'continue');
 });
+
+test('a verdict covers every criterion in the tracker and every holdout scenario', async () => {
+  const r = await twoStories({ checks: ['node ok.js'] });
+  const state = tmp();
+  const env = { ...process.env, KETE_LOOM_STATE_DIR: state };
+  const f = (...a) => JSON.parse(spawnSync(process.execPath, [path.join(__dirname, '..', 'skills/software-factory/scripts/factory.js'), '--json', ...a], { cwd: r.dir, encoding: 'utf8', env }).stdout);
+  f('import', '--story', 'ST-001');
+  f('sign', '--how', 'chat');
+  const me = ['--owner', 'a'];
+  const { worktree } = f('claim', 'ST-001', ...me);
+  const commit = (files) => {
+    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(worktree, name), text);
+    spawnSync('git', ['add', '-A'], { cwd: worktree });
+    spawnSync('git', ['commit', '-qm', 'x'], { cwd: worktree });
+  };
+  commit({ 'note.md': 'x\n' });
+  f('gate', 'ST-001', 'plan', '--result', 'pass', '--evidence', 'note.md', ...me);
+  f('advance', 'ST-001', 'planned', ...me);
+  commit({ 'a.test.js': "require('./ok');\n" });
+  f('lock-tests', 'ST-001', 'a.test.js', ...me, '--reason', 'the note is only for this test', '--', 'node', 'a.test.js');
+  f('advance', 'ST-001', 'building', ...me);
+  commit({ 'ok.js': '' });
+  f('advance', 'ST-001', 'verifying', ...me);
+  f('gate', 'ST-001', 'checks', ...me);
+  f('advance', 'ST-001', 'reviewing', ...me);
+  for (const g of ['spec-review', 'quality-review', 'security-review']) f('gate', 'ST-001', g, '--result', 'pass', '--evidence', 'note.md', ...me);
+  const { commit: sha } = f('integrate', 'ST-001', ...me);
+  assert.ok(sha);
+  fs.writeFileSync(path.join(f('holdout').holdout, 'ST-001.md'), '## H1 the same email twice\n\n## H2 spaces\n');
+  const criteria = ITEMS[1].acceptanceCriteria.map((_, i) => `AC${i + 1}`);
+  const rows = (ids) => r.write('.planning/v.md', `Commit: ${sha}\n${ids.map((x) => `| ST-001 ${x} | PASS | seen |`).join('\n')}\n`);
+  const epic = r.tracker.list().find((i) => i.key === 'ST-001').parentKey;
+  const judge = () => f('gate', epic, 'product', '--result', 'pass', '--evidence', '.planning/v.md');
+  rows(criteria);
+  assert.match(judge().refused, /ST-001 H1, ST-001 H2/);
+  rows([...criteria, 'H1', 'H2']);
+  assert.strictEqual(judge().ok, true);
+});

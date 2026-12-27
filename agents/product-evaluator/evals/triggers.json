@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "All stories in EPIC-02 are integrated. Have someone who didn't build it start the app from a clean checkout and give a pass or fail with evidence per acceptance criterion",
+    "Run the product gate for the release candidate: follow only the README, use the real CLI, and judge every story's criteria plus the holdouts",
+    "The tests are green but I don't trust them. Actually use the booking app as a user would and tell me which of the 14 criteria really hold",
+    "Independent verdict please on the checkout epic, criterion by criterion against the running product, no code changes"
+  ],
+  "should_not_trigger": [
+    "Click around staging before the demo and write up any bugs you run into",
+    "Walk me through the acceptance checks one by one so I can confirm each myself",
+    "Compare this branch with ticket SHOP-88 and tell me with file and line what's missing",
+    "Our Playwright suite fails on CI about once a day, find out which tests are flaky"
+  ]
+}

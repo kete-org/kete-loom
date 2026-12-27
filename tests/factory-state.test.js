@@ -16,7 +16,7 @@ const T0 = Date.parse('2026-01-01T00:00:00Z');
 const CONFIG = {
   mode: 'auto', parallel: 1,
   budget: { sessions: 60, hours: 8, storyMinutes: 60 },
-  caps: { reviewRounds: 3, storyAttempts: 2, sameError: 3 },
+  caps: { reviewRounds: 3, storyAttempts: 2, epicRounds: 3, sameError: 3 },
 };
 const story = (id, extra = {}) => ({ id, title: id, epic: 'EPIC-01', priority: 'must', size: 'S', requirements: [], dependsOn: [], spec: 'x', state: 'ready', ...extra });
 const ev = (type, data = {}, at = T0) => ({ type, at, by: 'engine', ...data });
@@ -30,6 +30,10 @@ const move = (id, to, extra = {}) => ev('moved', { story: id, to, owner: 'a', ..
 const gate = (id, name, tree, result = 'pass') => ev('gate', { story: id, gate: name, tree, result, owner: 'a' });
 const LOCK = ev('locked', { story: 'ST-001', owner: 'a', files: { 't.js': 'b1' }, command: ['t'], exit: 1, commit: 'c0' });
 const REVIEWS = ['spec-review', 'quality-review', 'security-review'];
+
+const judge = (target, g, result = 'pass', extra = {}) => ev('judged', { target, gate: g, result, tree: 't1', contract: 'h1', by: 'agent', ...(result === 'fail' ? { reason: 'AC1 failed' } : {}), ...extra });
+const RELEASE_PASS = ['clean-clone', 'product', 'security', 'docs'].map((g) => judge('release', g));
+const ask = (s) => next(s, { now: T0, owner: 'a' });
 
 // The events that take ST-001 from ready to integrated.
 const HAPPY = [
@@ -170,10 +174,55 @@ test('next stops for an unsigned contract, a spent budget, parked work, repeated
   assert.throws(() => apply(started(), claim('ST-001', 'a', T0 + 9 * 3600000)), /budget/);
   const parked = apply(started([story('ST-001'), story('ST-002', { dependsOn: ['ST-001'] })]), move('ST-001', 'parked', { reason: 'needs a key' }));
   assert.strictEqual(why(parked), 'parked_only');
-  assert.strictEqual(why(run(HAPPY, started())), 'done');
+  // Integrated is not finished: the epic and the release still have to be judged.
+  assert.deepStrictEqual(next(run(HAPPY, started()), { now: T0, owner: 'a' }), { action: 'evaluate', target: 'EPIC-01', gates: ['product'] });
+  assert.strictEqual(why(run([...HAPPY, judge('EPIC-01', 'product'), ...RELEASE_PASS], started())), 'done');
   const four = started(['1', '2', '3', '4'].map((n) => story(`ST-00${n}`)));
   const same = run(['1', '2', '3'].map((n) => move(`ST-00${n}`, 'parked', { reason: `npm ERR! code ${n}` })), four);
   assert.strictEqual(why(same), 'same_failure');
+});
+
+test('the release waits for every epic, and all its gates have to pass on the same code', () => {
+  const s = run(HAPPY, started());
+  assert.throws(() => apply(s, judge('release', 'docs')), /every epic has passed/);
+  const epic = apply(s, judge('EPIC-01', 'product'));
+  assert.deepStrictEqual(ask(epic), { action: 'evaluate', target: 'release', gates: ['clean-clone', 'product', 'security', 'docs'] });
+  const mixed = run([...RELEASE_PASS.slice(0, 3), judge('release', 'docs', 'pass', { tree: 't2' })], epic);
+  assert.deepStrictEqual(ask(mixed).gates, ['clean-clone', 'product', 'security']);
+});
+
+test('a failed epic asks for fix stories, which need no new signature but stay in that epic', () => {
+  const failed = run([...HAPPY, judge('EPIC-01', 'product', 'fail')], started());
+  assert.deepStrictEqual(ask(failed), { action: 'fix', target: 'EPIC-01', gates: ['product'] });
+  assert.throws(() => apply(failed, judge('EPIC-01', 'product')), /asking again/);
+  const fix = (x, target = 'EPIC-01') => ev('fixed', { target, stories: [x] });
+  assert.throws(() => apply(failed, fix(story('ST-009', { epic: 'EPIC-02' }))), /stays in that epic/);
+  assert.throws(() => apply(failed, fix(story('ST-001'))), /already in the run/);
+  assert.throws(() => apply(run(HAPPY, started()), fix(story('ST-009'))), /no failed check/);
+  const fixed = apply(failed, fix(story('ST-009')));
+  assert.strictEqual(fixed.contract.signed, true);
+  assert.deepStrictEqual(ask(fixed), { action: 'claim', story: 'ST-009' });
+});
+
+test('an epic that keeps failing is parked, and only a person puts it back', () => {
+  const s = run([...HAPPY, ...['t1', 't2', 't3'].map((tree) => judge('EPIC-01', 'product', 'fail', { tree }))], started());
+  assert.match(s.judged['EPIC-01'].parked, /3 rounds/);
+  assert.strictEqual(ask(s).reason, 'parked_only');
+  assert.throws(() => apply(s, ev('reopened', { target: 'EPIC-01' })), /person/);
+  assert.strictEqual(ask(apply(s, ev('reopened', { target: 'EPIC-01', by: 'person' }))).action, 'evaluate');
+});
+
+test('a story added after an epic passed makes it be judged again', () => {
+  const s = run([...HAPPY, judge('EPIC-01', 'product')], started([story('ST-001'), story('ST-002', { priority: 'should', state: 'needs_info' })]));
+  assert.strictEqual(ask(s).target, 'release', 'an unclear should does not hold the epic up');
+  const more = run([ev('moved', { story: 'ST-002', to: 'ready', by: 'person' }), ...HAPPY.map((e) => (e.story ? { ...e, story: 'ST-002' } : e))], s);
+  assert.deepStrictEqual(ask(more), { action: 'evaluate', target: 'EPIC-01', gates: ['product'] });
+});
+
+test('a must that is parked, also through what it depends on, keeps its epic from being judged', () => {
+  const s = run([...HAPPY, move('ST-002', 'parked', { reason: 'needs a key' })], started([story('ST-001'), story('ST-002', { priority: 'should' }), story('ST-003', { dependsOn: ['ST-002'] })]));
+  assert.strictEqual(ask(s).reason, 'parked_only');
+  assert.throws(() => apply(s, judge('EPIC-01', 'product')), /judged when/);
 });
 
 test('paused time does not use the budget', () => {

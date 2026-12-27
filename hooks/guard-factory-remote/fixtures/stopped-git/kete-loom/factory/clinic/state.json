@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "run": "clinic",
+  "base": "main",
+  "brief": "docs/brief.md",
+  "status": "stopped",
+  "config": {
+    "git": {
+      "push": false
+    }
+  },
+  "contract": {
+    "signed": true
+  },
+  "stories": {
+    "ST-001": {
+      "id": "ST-001",
+      "attempt": 1,
+      "state": "integrated",
+      "locks": {
+        "files": {
+          "test/one.test.js": "b1"
+        }
+      }
+    },
+    "ST-002": {
+      "id": "ST-002",
+      "attempt": 1,
+      "state": "building",
+      "locks": {
+        "files": {
+          "test/two.test.js": "b2"
+        }
+      }
+    },
+    "ST-003": {
+      "id": "ST-003",
+      "attempt": 1,
+      "state": "building",
+      "locks": {
+        "files": {
+          "test/three.test.js": "b3"
+        },
+        "open": "the spec allows spaces"
+      }
+    }
+  }
+}

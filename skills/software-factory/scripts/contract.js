@@ -100,6 +100,7 @@ Contract: ${contract.hash.slice(0, 12)}
 - **Mode:** ${c.mode}
 - **Tracker:** ${[c.tracker.kind, c.tracker.project, c.tracker.area].filter(Boolean).join(' / ')}. **Wiki:** ${[c.wiki.kind, c.wiki.space].filter(Boolean).join(' / ')}
 - **May write:** items this run created or lists, \`kete:*\` labels, comments, branches under \`factory/${state.run}/\`
+- **May add:** stories that repair what an epic or release check found, inside this scope
 - **May install:** ${c.dependencies.allowNew ? `new packages under ${c.dependencies.licences.join(', ')}` : 'no new packages'}
 - **Repository:** push: ${yes(c.git.push)}; open the final pull request: ${yes(c.git.openFinalPr)}; integrates on \`${integration}\`, from \`${c.git.base}\`
 - **Budget:** ${c.budget.sessions} sessions, ${minutes(c.budget.hours * 60)}, ${c.budget.spendUsd ? `$${c.budget.spendUsd}` : 'no spend limit (sessions and time are the budget)'}; per story ${c.budget.storySessions} sessions, ${minutes(c.budget.storyMinutes)}

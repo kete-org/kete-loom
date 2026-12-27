@@ -36,7 +36,7 @@ Run them. Each test must fail **because the behaviour is missing**: the route is
 
 ## 3. Holdout scenarios
 
-If you were given a holdout folder, write 2 to 5 more scenarios there as `<story>.md`: steps and expected result in plain words, for behaviour the criteria imply but your tests don't show, such as a second user, an odd but valid input, or the same action twice. They must follow from the spec; a new requirement isn't a holdout. Never mention their content or the folder in the repository, in a commit or in anything the implementer reads. Tell only your caller how many there are.
+If you were given a holdout folder, write 2 to 5 more scenarios there as `<story>.md`, each under its own heading `## H1`, `## H2` and so on: steps and expected result in plain words, for behaviour the criteria imply but your tests don't show, such as a second user, an odd but valid input, or the same action twice. They must follow from the spec; a new requirement isn't a holdout. Never mention their content or the folder in the repository, in a commit or in anything the implementer reads. Tell only your caller how many there are.
 
 ## 4. When a locked test is wrong
 

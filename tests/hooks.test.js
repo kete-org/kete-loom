@@ -385,6 +385,19 @@ test('block-unfinished-stubs flags only lines the change adds, and only once in 
   assert.strictEqual(check({ cwd: repo, again: true }).block, false);
 });
 
+test('guard-factory-state protects the signed brief and settings until a person pauses the run', () => {
+  const { check } = require(path.join(__dirname, '..', 'hooks', 'guard-factory-state', 'hook.js'));
+  const dir = tmp();
+  const state = path.join(dir, '.git', 'kete-loom', 'factory', 'clinic', 'state.json');
+  fs.mkdirSync(path.dirname(state), { recursive: true });
+  const run = (status) => fs.writeFileSync(state, JSON.stringify({ run: 'clinic', status, brief: 'docs/brief.md', contract: { signed: true }, stories: {} }));
+  const blocked = (file) => check({ cwd: dir, files: [{ path: file }] }).block;
+  run('running');
+  assert.deepStrictEqual(['docs/brief.md', '.planning/factory.json', 'src/a.js'].map(blocked), [true, true, false]);
+  run('paused');
+  assert.deepStrictEqual(['docs/brief.md', '.planning/factory.json', '.planning/factory/clinic/contract.md'].map(blocked), [false, false, true]);
+});
+
 test('load-session-context includes the head of .planning/STATE.md', () => {
   const { check } = require('../hooks/load-session-context/hook.js');
   const repo = gitRepo({});

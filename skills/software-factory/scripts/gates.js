@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { Refused, REVIEWS, FINISHED, apply, passed, settle } = require('./state');
+const { Refused, REVIEWS, FINISHED, RELEASE, apply, finishedIn, passed, settle } = require('./state');
 const { git, hasRef, detectChecks } = require('./repo');
 
 const short = (state) => `factory/${state.run}/`;
@@ -91,10 +91,10 @@ function blobAt(dir, file) {
 }
 
 // Locked tests that are not what they were when locked, for this story and every story already integrated.
-function lockProblems(state, story, dir) {
+function lockProblems(state, dir, story) {
   const want = {};
   const done = Object.values(state.stories).filter((s) => FINISHED.includes(s.state)).sort((a, b) => a.gates.integration.at - b.gates.integration.at);
-  for (const s of [...done, story]) for (const [file, blob] of Object.entries(s.locks.files)) want[file] = { blob, by: s.id };
+  for (const s of [...done, ...(story ? [story] : [])]) for (const [file, blob] of Object.entries(s.locks.files)) want[file] = { blob, by: s.id };
   return Object.entries(want)
     .filter(([file, w]) => blobAt(dir, file) !== w.blob)
     .map(([file, w]) => `${file} changed since ${w.by} locked it`);
@@ -161,7 +161,7 @@ function lockTests({ store, state, story, dir, files, command, owner, reason }) 
 
 // Locked tests, the project's checks and the story's own tests, on the code in dir.
 function judge(state, story, dir, log) {
-  const failures = lockProblems(state, story, dir);
+  const failures = lockProblems(state, dir, story);
   failures.push(...runAll([...state.checks, story.locks.command], dir, log, state.config.budget.storyMinutes));
   return failures;
 }
@@ -258,6 +258,79 @@ function integrate({ store, where, state, story, dir, owner, contractNow }) {
   return { ok: true, story: story.id, state: 'integrated', commit, note };
 }
 
+// What is integrated now: the commit, and the id of its code.
+function head(where, state) {
+  requireIntegrated(where, state);
+  const commit = git(['rev-parse', `refs/heads/${integrationBranch(state)}`], where.main);
+  return { commit, tree: codeTree(where.main, commit) };
+}
+
+// A fresh clone of the integrated work, as someone else would get it. It has no remote, so nothing can be pushed from it.
+function candidate({ where, state }) {
+  const { commit } = head(where, state);
+  const trees = treesDir(where, state);
+  fs.mkdirSync(trees, { recursive: true });
+  for (const old of fs.readdirSync(trees).filter((d) => d.startsWith('candidate-'))) fs.rmSync(path.join(trees, old), { recursive: true, force: true });
+  const dir = path.join(trees, `candidate-${commit.slice(0, 12)}`);
+  git(['clone', '-q', '--no-hardlinks', '--single-branch', '--branch', integrationBranch(state), where.main, dir], where.main);
+  git(['remote', 'remove', 'origin'], dir);
+  return { candidate: dir, commit };
+}
+
+const MARKER = /(?:\/\/|#|\*|<!--|--)\s*(?:TODO|FIXME|XXX|HACK)\b|\b(?:TODO|FIXME|XXX|HACK)[:(]/;
+// Unfinished work the run itself added. In Markdown a # is a heading, so only TODO: and TODO( count there.
+function markers(dir, base, commit) {
+  const found = [];
+  let file = '';
+  for (const l of git(['diff', '-U0', '--no-color', '--no-ext-diff', `${base}...${commit}`, '--', '.', ...NOTES.map((n) => `:!${n}`)], dir).split('\n')) {
+    if (l.startsWith('+++ ')) file = l.slice(4).replace(/^b\//, '');
+    else if (l.startsWith('+') && (/\.mdx?$/i.test(file) ? /\b(?:TODO|FIXME|XXX|HACK)[:(]/ : MARKER).test(l)) found.push(`unfinished work in ${file}: ${l.slice(1).trim().slice(0, 80)}`);
+  }
+  return found;
+}
+
+// Setup, checks and every locked test, on a fresh clone. Whether the README is enough to get there is the evaluator's part.
+function cleanClone({ store, where, state, contract }) {
+  const { tree } = head(where, state);
+  const { candidate: dir, commit } = candidate({ where, state });
+  const log = logFile(store, 'release-clean-clone');
+  let failures;
+  try {
+    failures = [...lockProblems(state, dir), ...markers(where.main, state.base, commit)];
+    const setup = runAll(state.config.setup, dir, log, state.config.budget.storyMinutes);
+    const locked = finishedIn(state, RELEASE).map((id) => state.stories[id].locks.command);
+    failures.push(...(setup.length ? setup : runAll([...state.checks, ...locked], dir, log, state.config.budget.storyMinutes)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return record(store, { by: 'engine', target: RELEASE, gate: 'clean-clone', result: failures.length ? 'fail' : 'pass', tree, commit, evidence: log, contract, reason: failures.join('; ') || undefined }, failures);
+}
+
+// The verdict of someone who used the product or read the whole result. `expected` lists the rows a pass has to show.
+function judgeWhole({ store, where, state, target, gate, result, evidence, reason, expected, contract }) {
+  const file = evidence && path.resolve(where.main, evidence);
+  if (!file || !fs.existsSync(file)) throw new Refused(`the ${gate} gate needs --evidence, a file in ${where.main} with what was checked`);
+  const text = fs.readFileSync(file, 'utf8');
+  const { commit, tree } = head(where, state);
+  if (!text.includes(commit.slice(0, 12))) throw new Refused(`${evidence} does not name the commit it judged (${commit.slice(0, 12)}); a verdict on other code does not count`);
+  if (gate === 'product') {
+    const rows = new Map([...text.matchAll(/^\|\s*([\w-]+)\s+((?:AC|H)\d+)\s*\|\s*(PASS|FAIL)\s*\|\s*([^|\s][^|]*)\|/gm)].map((m) => [`${m[1]} ${m[2]}`, m[3]]));
+    const failed = [...rows].filter(([, v]) => v === 'FAIL').map(([k]) => k);
+    if (result === 'fail' && !failed.length) throw new Refused(`${evidence} has no row that says FAIL`);
+    if (result === 'pass' && failed.length) throw new Refused(`${evidence} says FAIL for ${failed.join(', ')}; that is not a pass`);
+    const missing = expected.filter((k) => !rows.has(k));
+    if (result === 'pass' && missing.length) throw new Refused(`${evidence} has no row with a verdict and evidence for ${missing.join(', ')}`);
+    if (result === 'fail') reason ||= `${failed.join(', ')} failed`;
+  }
+  return record(store, { by: 'agent', target, gate, result, tree, commit, evidence, contract, reason }, result === 'pass' ? [] : [reason || `see ${evidence}`]);
+}
+
+function record(store, event, failures) {
+  const { state } = store.transact(() => [{ type: 'judged', ...event }]);
+  const { rounds, parked } = state.judged[event.target];
+  return { ok: event.result === 'pass', target: event.target, gate: event.gate, failures, rounds, parked, evidence: event.evidence };
+}
+
 // Back to building, or a failed attempt when the review rounds are used up.
 function reopen(s, gate, reason) {
   const base = { type: 'moved', by: 'engine', at: gate.at, story: gate.story, owner: gate.owner, reason };
@@ -272,4 +345,4 @@ function reopen(s, gate, reason) {
   }
 }
 
-module.exports = { runCommand, windowsProgram, requireIntegrated, openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate };
+module.exports = { runCommand, windowsProgram, requireIntegrated, openWorktree, worktreeOf, branchOf, integrationBranch, codeTree, requireClean, lockTests, checksGate, reviewGate, integrate, candidate, cleanClone, judgeWhole };

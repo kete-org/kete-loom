@@ -25,6 +25,9 @@ const FINISHED = ['integrated', 'released'];
 const REVIEWS = ['spec-review', 'quality-review', 'security-review'];
 // The state in which each gate is judged.
 const GATES = { plan: 'claimed', checks: 'verifying', integration: 'reviewing', ...Object.fromEntries(REVIEWS.map((g) => [g, 'reviewing'])) };
+// Judged as a whole on the integrated code, once their stories are in: each epic by using the product, then the release.
+const RELEASE = 'release';
+const RELEASE_GATES = ['clean-clone', 'product', 'security', 'docs'];
 const PRIORITIES = ['must', 'should', 'could'];
 const RUN_MOVES = { draft: ['stopped'], running: ['paused', 'stopped'], paused: ['running', 'stopped'], stopped: [] };
 const ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
@@ -56,6 +59,35 @@ const passed = (story, gate, tree) => {
   return Boolean(g && g.result === 'pass' && (tree === undefined || (tree && g.tree === tree)));
 };
 
+const epicOf = (story) => story.epic || 'NO-EPIC';
+const epicsOf = (s) => [...new Set(Object.values(s.stories).map(epicOf))];
+const isTarget = (s, id) => id === RELEASE || epicsOf(s).includes(id);
+const storiesOf = (s, target) => Object.values(s.stories).filter((x) => target === RELEASE || epicOf(x) === target);
+const finishedIn = (s, target) => storiesOf(s, target).filter((x) => FINISHED.includes(x.state)).map((x) => x.id);
+const gatesOf = (target) => (target === RELEASE ? RELEASE_GATES : ['product']);
+
+// A story that cannot go on without a person, by itself or because of what it depends on.
+const stuck = (s, x) => ['parked', 'needs_info'].includes(x.state) || (['backlog', 'ready'].includes(x.state) && x.dependsOn.some((d) => stuck(s, s.stories[d])));
+// Everything that can still be built is built. Only stories that are not a must may be missing.
+const settled = (s, target) => finishedIn(s, target).length > 0 && storiesOf(s, target).every((x) => FINISHED.includes(x.state) || (x.priority !== 'must' && stuck(s, x)));
+// A verdict counts for the stories that were in when it was given. A story added later needs a new one.
+const covers = (s, target, gate) => Boolean(gate) && gate.stories.join() === finishedIn(s, target).join();
+const wholePassed = (s, target) => {
+  const w = s.judged[target];
+  return Boolean(w && !w.parked && gatesOf(target).every((g) => covers(s, target, w.gates[g]) && w.gates[g].result === 'pass'));
+};
+const judgeable = (s, target) => settled(s, target) && (target !== RELEASE || epicsOf(s).every((id) => !finishedIn(s, id).length || wholePassed(s, id)));
+
+// The epic or release that has to be judged now, or whose failures need fix stories.
+function nextWhole(s) {
+  const target = [...epicsOf(s), RELEASE].find((t) => judgeable(s, t) && !wholePassed(s, t) && !(s.judged[t] && s.judged[t].parked));
+  if (!target) return null;
+  const { gates } = s.judged[target] || { gates: {} };
+  const failed = gatesOf(target).filter((g) => covers(s, target, gates[g]) && gates[g].result === 'fail');
+  if (failed.length) return { action: 'fix', target, gates: failed };
+  return { action: 'evaluate', target, gates: gatesOf(target).filter((g) => !covers(s, target, gates[g])) };
+}
+
 function needSigned(s, e) {
   need(s.contract.signed, 'the run contract is not signed');
   need(e.contract === s.contract.hash, 'the brief or config changed since it was signed; a person must sign again');
@@ -79,7 +111,8 @@ function checkGraph(stories) {
 const HANDLERS = {
   imported(s, e) {
     for (const x of e.stories) {
-      need(ID.test(x.id) && x.id !== 'integration', `"${x.id}" is not a valid story id`);
+      need(ID.test(x.id) && !['integration', RELEASE].includes(x.id), `"${x.id}" is not a valid story id`);
+      need(x.epic !== RELEASE, `an epic cannot be called ${RELEASE}`);
       need(PRIORITIES.includes(x.priority), `${x.id}: priority must be one of ${PRIORITIES.join(', ')}`);
       need(['S', 'M'].includes(x.size), `${x.id}: size must be S or M; split anything larger`);
       need(['backlog', 'ready', 'needs_info'].includes(x.state), `${x.id}: a story cannot be imported as ${x.state}`);
@@ -98,6 +131,54 @@ const HANDLERS = {
       }
     }
     checkGraph(s.stories);
+  },
+
+  // Stories that repair what an epic or release check found. They stay inside the signed scope, so no new signature.
+  fixed(s, e) {
+    const w = s.judged[e.target];
+    need(w && Object.values(w.gates).some((g) => g.result === 'fail'), `${e.target} has no failed check to fix`);
+    need(s.contract.signed, 'the run contract is not signed');
+    need(e.stories.length, 'name the stories that fix it');
+    for (const x of e.stories) {
+      need(!Object.hasOwn(s.stories, x.id), `${x.id} is already in the run`);
+      need(e.target === RELEASE ? epicsOf(s).includes(epicOf(x)) : epicOf(x) === e.target, `${x.id} belongs to ${epicOf(x)}; a fix for ${e.target} stays in ${e.target === RELEASE ? 'an epic of this run' : 'that epic'}`);
+    }
+    HANDLERS.imported(s, e);
+    s.contract.signed = true;
+    for (const x of e.stories) s.stories[x.id].fixes = e.target;
+  },
+
+  judged(s, e) {
+    const { target, gate, result, tree, commit, evidence, by, at, reason = null } = e;
+    need(isTarget(s, target), `no epic ${target}`);
+    need(gatesOf(target).includes(gate), `the gates of ${target} are ${gatesOf(target).join(', ')}`);
+    need(['pass', 'fail'].includes(result), 'a gate result is pass or fail');
+    need(s.status === 'running', `the run is ${s.status}`);
+    needSigned(s, e);
+    need(judgeable(s, target), target === RELEASE ? 'the release is judged when every must story is integrated and every epic has passed' : `${target} is judged when its stories are integrated`);
+    need(tree, 'a verdict needs the id of the code it judged');
+    need(result === 'pass' || reason, 'say what failed');
+    const w = (s.judged[target] ||= { rounds: 0, parked: null, gates: {} });
+    need(!w.parked, `${target} is parked: ${w.parked}`);
+    // Verdicts on other code are history.
+    w.gates = Object.fromEntries(Object.entries(w.gates).filter(([, g]) => g.tree === tree));
+    const before = w.gates[gate];
+    need(by === 'engine' || result === 'fail' || !before || before.result === 'pass', `${target} failed on this code; asking again does not change it. Fix it, or let a person answer`);
+    if (result === 'fail' && !Object.values(w.gates).some((g) => g.result === 'fail')) w.rounds += 1;
+    w.gates[gate] = { result, tree, commit, evidence, by, at, reason, stories: finishedIn(s, target) };
+    if (result === 'fail' && w.rounds >= s.config.caps.epicRounds) w.parked = `still failing after ${w.rounds} rounds: ${reason}`;
+  },
+
+  shelved(s, e) {
+    need(isTarget(s, e.target), `no epic ${e.target}`);
+    need(e.reason, `say why ${e.target} is parked`);
+    (s.judged[e.target] ||= { rounds: 0, parked: null, gates: {} }).parked = e.reason;
+  },
+
+  reopened(s, e) {
+    need(e.by === 'person', 'a person has to answer first');
+    need(s.judged[e.target] && s.judged[e.target].parked, `${e.target} is not parked`);
+    s.judged[e.target] = { rounds: 0, parked: null, gates: {} };
   },
 
   signed(s, e) {
@@ -183,6 +264,13 @@ const HANDLERS = {
     story.state = 'tests_locked';
   },
 
+  // Lets the author of the tests correct them. The hashes still hold until the tests are locked again.
+  unlocked(s, e, story) {
+    need(story.locks && ACTIVE.includes(story.state), `${story.id} has no locked tests`);
+    need(e.reason, 'say why the locked tests are wrong');
+    story.locks.open = e.reason;
+  },
+
   moved(s, e, story) {
     const from = story.state;
     const { to } = e;
@@ -199,6 +287,7 @@ const HANDLERS = {
       s.streak = { key: null, stories: [] };
     }
     if (to === 'building' && from !== 'tests_locked') rework(s, story);
+    if (to === 'verifying') delete story.locks.open;
     if (to === 'claimed') {
       need(ACTIVE.includes(from), `claim ${story.id} instead`);
       need(story.replans < 1, `${story.id} was already re-planned once`);
@@ -227,14 +316,14 @@ function rework(s, story) {
   story.rounds += 1;
 }
 
-const STORY_EVENTS = ['claimed', 'heartbeat', 'gate', 'locked', 'moved'];
+const STORY_EVENTS = ['claimed', 'heartbeat', 'gate', 'locked', 'unlocked', 'moved'];
 
 function apply(state, e) {
   if (e.type === 'init') {
     need(!state, 'the run already exists');
     return {
       v: 1, run: e.run, base: e.base, brief: e.brief, status: 'draft', config: e.config, contract: { hash: e.contract, signed: false },
-      startedAt: null, pausedAt: null, pausedMs: 0, sessions: 0, usd: 0, streak: { key: null, stories: [] }, checks: [], decisions: [], stories: {},
+      startedAt: null, pausedAt: null, pausedMs: 0, sessions: 0, usd: 0, streak: { key: null, stories: [] }, checks: [], decisions: [], stories: {}, judged: {},
     };
   }
   need(state, 'there is no run yet');
@@ -271,7 +360,7 @@ function next(s, { now, owner }) {
   if (!s.contract.signed) return stop('unsigned');
   if (s.status !== 'running') return stop(s.status);
   if (!stories.length) return stop('empty');
-  if (stories.every((x) => FINISHED.includes(x.state))) return stop('done');
+  if (wholePassed(s, RELEASE) && settled(s, RELEASE)) return stop('done');
   if (spent(s, now)) return stop('budget');
   if (s.streak.stories.length >= s.config.caps.sameError) return stop('same_failure');
   const active = activeStories(s);
@@ -279,9 +368,12 @@ function next(s, { now, owner }) {
   if (mine) return { action: 'continue', story: mine.id, state: mine.state };
   const abandoned = active.find((x) => x.lease.until <= now);
   if (abandoned) return { action: 'claim', story: abandoned.id, takeover: true };
+  // Before the next epic starts, so it is not built on something broken.
+  const whole = nextWhole(s);
+  if (whole) return whole;
   const [best] = stories.filter((x) => x.state === 'ready' && depsMet(s, x)).sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority));
   if (best && active.length < s.config.parallel) return { action: 'claim', story: best.id };
   return active.length ? { action: 'wait' } : stop('parked_only');
 }
 
-module.exports = { STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, passed, next, settle, spent };
+module.exports = { RELEASE, isTarget, finishedIn, epicsOf, wholePassed, STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, passed, next, settle, spent };

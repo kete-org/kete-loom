@@ -4,7 +4,7 @@ Part of [Kete Loom](https://ketecode.ai): curated, tested skills, subagents and 
 
 **Skills:** acceptance-testing, benchmark-methodology, browser-qa, cpp-testing, csharp-testing, dart-testing, desktop-app-testing, e2e-testing-playwright, fsharp-testing, fuzz-testing, go-testing, http-traffic-analysis, java-testing, kotlin-testing, perl-testing, php-testing, python-testing, react-testing, ruby-testing, rust-testing, swift-testing, tdd-workflow, test-case-design, test-coverage-improvement, typescript-testing
 
-**Agents:** acceptance-author, e2e-runner, parity-checker, pr-test-analyzer, ui-auditor
+**Agents:** acceptance-author, e2e-runner, parity-checker, pr-test-analyzer, product-evaluator, ui-auditor
 
 **Commands:** /fix-findings, /forensics, /tdd, /test-coverage, /uat, /verify
 

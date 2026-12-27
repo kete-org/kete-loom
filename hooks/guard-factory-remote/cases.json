@@ -1,0 +1,119 @@
+{
+  "should_block": [
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push origin main"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push origin HEAD:main"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push origin +factory/clinic/integration:refs/heads/main"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push --all origin"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/base",
+      "command": "git push"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "git push origin factory/clinic/ST-002"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/base",
+      "command": "git merge --no-ff factory/clinic/integration"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "git -C ../base merge factory/clinic/integration"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "cd ../base && git merge factory/clinic/integration"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "gh pr merge 12 --squash"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "gh api -X PUT repos/o/r/pulls/12/merge"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "npx vercel deploy --prod"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "npm test && terraform apply -auto-approve"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "bash -c \"npm test && npm publish\""
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "kubectl apply -f k8s/"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "echo y | fly deploy"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "npm run deploy"
+    }
+  ],
+  "should_allow": [
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push -u origin factory/clinic/integration"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/pushing",
+      "command": "git push origin factory/clinic/main-menu"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "git push --dry-run origin main"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "git merge factory/clinic/integration"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "git commit -m \"never git push to main\""
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "npm test"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "terraform plan"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "kubectl get pods"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/story",
+      "command": "gh pr view 12"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/idle",
+      "command": "git push origin main"
+    },
+    {
+      "cwd": "hooks/guard-factory-remote/fixtures/idle",
+      "command": "npm publish"
+    },
+    "git status"
+  ]
+}

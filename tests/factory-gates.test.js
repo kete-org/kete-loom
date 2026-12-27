@@ -209,6 +209,71 @@ describe('factory gates', { concurrency: 4 }, () => {
     assert.ok(at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])), text);
   });
 
+  // One story, integrated, and a way to hand in a verdict on it.
+  async function integrated(files) {
+    const r = await signedRepo(CONFIG, { ...FILES, 'stories.json': [STORIES[0]] });
+    await build(r, 'ST-001', files);
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    const verdict = (rows, commit = r.git('rev-parse', 'factory/clinic/integration').trim()) => r.write('.planning/verdict.md', `Commit: ${commit}\n\n${rows.map((x) => `| ${x} |`).join('\n')}\n`);
+    const judge = (target, gate, result, ...more) => r.f('gate', target, gate, '--result', result, '--evidence', '.planning/verdict.md', ...more);
+    return { ...r, verdict, judge };
+  }
+
+  test('a verdict on an epic needs a row with evidence for every criterion, on this code', async () => {
+    const r = await integrated();
+    const { candidate, commit } = await r.ok('candidate');
+    assert.ok(fs.existsSync(path.join(candidate, 'sum.js')));
+    assert.strictEqual(inTree(candidate, 'rev-parse', 'HEAD'), commit);
+    assert.strictEqual(inTree(candidate, 'remote'), '', 'nothing can be pushed from it');
+    const refused = async (rows, ...at) => {
+      r.verdict(rows, ...at);
+      return (await r.judge('EPIC-01', 'product', 'pass')).out.refused;
+    };
+    assert.match(await refused(['ST-001 AC1 | PASS | sum 1 2 printed 3'], 'abc'), /does not name the commit/);
+    assert.match(await refused(['ST-001 AC1 | PASS |  ']), /no row .*ST-001 AC1/);
+    assert.match(await refused(['ST-001 AC1 | FAIL | printed 4, a small glitch']), /says FAIL for ST-001 AC1/);
+    const failed = await r.judge('EPIC-01', 'product', 'fail');
+    assert.deepStrictEqual([failed.code, failed.out.rounds, failed.out.failures], [1, 1, ['ST-001 AC1 failed']]);
+    assert.deepStrictEqual(await r.ok('next', '--owner', 'a'), { action: 'fix', target: 'EPIC-01', gates: ['product'] });
+    r.write('fix.json', [{ ...STORIES[1], id: 'ST-010', dependsOn: [] }]);
+    assert.deepStrictEqual((await r.ok('fix', 'EPIC-01', 'fix.json')).added, ['ST-010']);
+    assert.strictEqual((await r.ok('next', '--owner', 'a')).story, 'ST-010');
+  });
+
+  test('a run ends with a release candidate only after every release gate, and the report says so', async () => {
+    const r = await integrated();
+    r.verdict(['ST-001 AC1 | PASS | sum 1 2 printed 3']);
+    assert.strictEqual((await r.judge('EPIC-01', 'product', 'pass')).code, 0);
+    await r.ok('gate', 'release', 'clean-clone');
+    for (const g of ['product', 'security']) assert.strictEqual((await r.judge('release', g, 'pass')).code, 0);
+    assert.strictEqual((await r.ok('report')).complete, false);
+    assert.strictEqual((await r.judge('release', 'docs', 'pass')).code, 0);
+    assert.deepStrictEqual(await r.ok('next', '--owner', 'a'), { action: 'stop', reason: 'done' });
+    const { complete, report } = await r.ok('report');
+    assert.strictEqual(complete, true);
+    assert.match(fs.readFileSync(path.join(r.dir, report), 'utf8'), /RELEASE CANDIDATE READY.*not merged to `main`/);
+  });
+
+  test('the clean clone finds unfinished work and what only worked on the builder\'s machine', async () => {
+    const r = await integrated({ files: { 'sum.js': 'module.exports = (a, b) => a + b; // TODO: subtract\n', 'notes.md': '# TODO app\n' } });
+    r.verdict(['ST-001 AC1 | PASS | sum 1 2 printed 3']);
+    await r.judge('EPIC-01', 'product', 'pass');
+    const { code, out } = await r.f('gate', 'release', 'clean-clone');
+    assert.strictEqual(code, 1);
+    assert.strictEqual(out.failures.length, 1);
+    assert.match(out.failures[0], /unfinished work in sum\.js/);
+  });
+
+  test('a wrong locked test is unlocked with a reason and locked again', async () => {
+    const r = await start();
+    await build(r, 'ST-001', { to: 'building' });
+    assert.match((await r.f('unlock-tests', 'ST-001', '--owner', 'a')).out.refused, /say why/);
+    await r.ok('unlock-tests', 'ST-001', '--owner', 'a', '--reason', 'the spec allows spaces');
+    assert.strictEqual((await r.ok('status')).stories['ST-001'].locks.open, 'the spec allows spaces');
+    await r.ok('advance', 'ST-001', 'verifying', '--owner', 'a');
+    assert.strictEqual((await r.ok('status')).stories['ST-001'].locks.open, undefined);
+  });
+
   test('another clone can go on from the copy that report leaves', async () => {
     const r = await start();
     await r.ok('report');

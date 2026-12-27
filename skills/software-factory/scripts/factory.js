@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline/promises');
-const { ACTIVE, Refused, apply, next, settle, spent } = require('./state');
+const { ACTIVE, RELEASE, Refused, apply, finishedIn, isTarget, next, settle, spent, wholePassed } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
 const { locate, hasRef, detectChecks } = require('./repo');
@@ -36,9 +36,18 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
                                        record the acceptance tests; the command must fail for now
   gate <story> checks --owner <id>     the engine runs the project's checks and the locked tests
   gate <story> plan|spec-review|quality-review|security-review --result pass|fail --evidence <file> --owner <id>
+  unlock-tests <story> --reason <why> --owner <id>
+                                       let their author correct them; lock-tests again afterwards
   integrate <story> --owner <id>       merge, check the result, and move the integration branch if it is green
-  park <story> --reason <what is needed> [--owner <id>]
-  answer <story> [--reason <answer>]   a person puts a parked or unclear story back
+  candidate                            a fresh clone of the integrated work, to judge it as a user would get it
+  gate <epic> product --result pass|fail --evidence <file> [--reason <what failed>]
+  gate release clean-clone             the engine sets up a fresh clone and runs every check and locked test
+  gate release product|security|docs --result pass|fail --evidence <file> [--reason <what failed>]
+  fix <epic|release> [stories.json] [--story <id,id>]
+                                       add stories that repair a failed epic or release check
+  park <story|epic|release> --reason <what is needed> [--owner <id>]
+  answer <story|epic|release> [--reason <answer>]
+                                       a person puts parked or unclear work back
   decide <what was chosen, how to undo> [--story <id>]
   session [--usd <spend>]              count one agent session against the budget
   report                               write the report and a copy of the run to .planning/factory/<run>/
@@ -50,7 +59,7 @@ contract records that, and unattended runs do not accept it.`;
 
 class Usage extends Error {}
 // Commands whose result the tracker shows.
-const SHOWN = ['import', 'reconcile', 'claim', 'advance', 'lock-tests', 'integrate', 'park', 'answer'];
+const SHOWN = ['import', 'fix', 'reconcile', 'claim', 'advance', 'lock-tests', 'integrate', 'park', 'answer'];
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
 const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence'];
 
@@ -174,16 +183,28 @@ const COMMANDS = {
   },
 
   async import({ store, where, args: [file], opts }) {
-    const before = store.load().state;
-    const stories = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : Tracking.wanted(await Tracking.openTracker(where, before.config).list(), before);
-    if (!Array.isArray(stories)) throw new Usage('the file must hold a list of stories');
-    if (!stories.length) throw new Refused('the backlog is empty');
-    const only = opts.story ? opts.story.split(',').map((x) => x.trim()) : null;
-    const missing = (only || []).filter((id) => !stories.some((s) => s.id === id));
-    if (missing.length) throw new Refused(`not an open story in the backlog: ${missing.join(', ')}`);
-    const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories: only ? stories.filter((s) => only.includes(s.id)) : stories }]);
+    const stories = await backlogStories(store, where, file, opts.story);
+    const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories }]);
     saveContract(where, state, current(where.main, state.brief).text);
     return { stories: Object.keys(state.stories).length, signed: state.contract.signed };
+  },
+
+  // Fix stories need no new signature, so the report and the decisions name them.
+  async fix({ store, where, args: [target, file], opts }) {
+    if (!target || (!file && !opts.story)) throw new Usage('fix needs an epic or "release", and the stories: a file, or --story with ids from the tracker');
+    const stories = await backlogStories(store, where, file, opts.story);
+    const { state } = store.transact(() => [
+      { type: 'fixed', by: 'agent', target, stories },
+      { type: 'decided', by: 'engine', text: `Added ${stories.map((s) => `${s.id} ${s.title}`).join(', ')} to repair what the ${target} check found` },
+    ]);
+    saveContract(where, state, current(where.main, state.brief).text);
+    return { target, added: stories.map((s) => s.id) };
+  },
+
+  candidate: ({ store, where }) => Gates.candidate({ where, state: store.load().state }),
+
+  'unlock-tests'({ store, args: [story], opts }) {
+    return view(store.transact(() => [{ type: 'unlocked', by: 'agent', story, owner: opts.owner, reason: opts.reason }]).state, story);
   },
 
   reconcile: ({ store, where }) => reconcile(store, where),
@@ -212,8 +233,10 @@ const COMMANDS = {
     return view(Gates.lockTests({ store: ctx.store, ...active(ctx), files, command: opts.command, owner: opts.owner, reason: opts.reason }), story);
   },
 
-  gate(ctx) {
-    const { args: [, gate], opts } = ctx;
+  async gate(ctx) {
+    const { args: [id, gate], opts } = ctx;
+    const { state } = ctx.store.load();
+    if (id && !Object.hasOwn(state.stories, id) && isTarget(state, id)) return gateWhole(ctx, state, id, gate);
     const engine = ['checks', 'integration'].includes(gate);
     if (engine && opts.result) throw new Usage(`the engine runs this gate itself; leave out --result`);
     if (gate === 'integration') throw new Usage('the integration gate is part of "integrate"');
@@ -252,9 +275,7 @@ const COMMANDS = {
 
   // Outside the repository, so it is never in the builder's folder. An agent that looks for it can still read it.
   holdout({ store, where }) {
-    const { run } = store.load().state;
-    const id = `${run}-${crypto.createHash('sha256').update(where.runs).digest('hex').slice(0, 8)}`;
-    const dir = path.join(process.env.KETE_LOOM_STATE_DIR || path.join(os.homedir(), '.kete-loom'), 'factory', id, 'holdout');
+    const dir = holdoutDir(where, store.load().state);
     fs.mkdirSync(dir, { recursive: true });
     return { holdout: dir };
   },
@@ -277,6 +298,7 @@ const COMMANDS = {
   },
 
   async park({ store, args: [story], opts }) {
+    if (isWhole(store, story)) return whole(store, { type: 'shelved', by: 'agent', target: story, reason: opts.reason });
     // Without the claim's owner this is a person stopping a story someone else holds.
     const how = opts.owner ? undefined : await person(opts, store.load().state.run, `park ${story}`);
     return view(move(store, { by: how ? 'person' : 'agent', how, story, to: 'parked', owner: opts.owner, reason: opts.reason }), story);
@@ -284,6 +306,7 @@ const COMMANDS = {
 
   async answer({ store, args: [story], opts }) {
     const how = await person(opts, store.load().state.run, `put ${story} back to ready`);
+    if (isWhole(store, story)) return whole(store, { type: 'reopened', by: 'person', how, target: story, reason: opts.reason });
     return view(move(store, { by: 'person', how, story, to: 'ready', reason: opts.reason }), story);
   },
 
@@ -302,7 +325,7 @@ const COMMANDS = {
     const count = {};
     for (const s of Object.values(state.stories)) count[s.state] = (count[s.state] || 0) + 1;
     const { sessions, usd, startedAt } = state;
-    return { run: state.run, status: state.status, signed: state.contract.signed, count, sessions, usd, startedAt, spent: startedAt === null ? null : spent(state, now), stories: state.stories, decisions: state.decisions };
+    return { run: state.run, status: state.status, signed: state.contract.signed, count, sessions, usd, startedAt, spent: startedAt === null ? null : spent(state, now), stories: state.stories, judged: state.judged, decisions: state.decisions };
   },
 
   pause: ({ store }) => runTo(store, 'paused'),
@@ -320,7 +343,7 @@ const COMMANDS = {
     writeAtomic(path.join(dir, 'decisions.md'), `# Decided without you\n\n${decisions(state).join('\n') || '- nothing'}\n`);
     writeAtomic(path.join(dir, 'state.json'), `${JSON.stringify(state, null, 2)}\n`);
     fs.copyFileSync(path.join(store.dir, 'events.jsonl'), path.join(dir, 'events.jsonl'));
-    return { complete: false, report: path.relative(where.main, path.join(dir, 'report.md')) };
+    return { complete: wholePassed(state, RELEASE), report: path.relative(where.main, path.join(dir, 'report.md')) };
   },
 
   rebuild({ store }) {
@@ -328,6 +351,58 @@ const COMMANDS = {
     return { events: events.length, cutBytes: cut };
   },
 };
+
+function holdoutDir(where, { run }) {
+  const id = `${run}-${crypto.createHash('sha256').update(where.runs).digest('hex').slice(0, 8)}`;
+  return path.join(process.env.KETE_LOOM_STATE_DIR || path.join(os.homedir(), '.kete-loom'), 'factory', id, 'holdout');
+}
+
+// Stories from a file, or the open ones in the tracker; `ids` picks some of them.
+async function backlogStories(store, where, file, ids) {
+  const before = store.load().state;
+  const stories = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : Tracking.wanted(await Tracking.openTracker(where, before.config).list(), before);
+  if (!Array.isArray(stories)) throw new Usage('the file must hold a list of stories');
+  if (!stories.length) throw new Refused('the backlog is empty');
+  if (!ids) return stories;
+  const only = ids.split(',').map((x) => x.trim());
+  const missing = only.filter((id) => !stories.some((s) => s.id === id));
+  if (missing.length) throw new Refused(`not an open story in the backlog: ${missing.join(', ')}`);
+  return stories.filter((s) => only.includes(s.id));
+}
+
+// An epic or the release, not a story.
+const isWhole = (store, id) => {
+  const { state } = store.load();
+  return Boolean(id) && !Object.hasOwn(state.stories, id) && isTarget(state, id);
+};
+function whole(store, event) {
+  const { rounds, parked } = store.transact(() => [event]).state.judged[event.target];
+  return { target: event.target, rounds, parked };
+}
+
+async function gateWhole({ store, where, opts }, state, target, gate) {
+  const contract = current(where.main, state.brief).hash;
+  if (gate === 'clean-clone') {
+    if (opts.result) throw new Usage('the engine runs this gate itself; leave out --result');
+    if (target !== RELEASE) throw new Usage('clean-clone is a gate of the release');
+    return Gates.cleanClone({ store, where, state, contract });
+  }
+  if (!['pass', 'fail'].includes(opts.result)) throw new Usage('--result is pass or fail');
+  const expected = gate === 'product' ? await expectedRows(where, state, target) : [];
+  return Gates.judgeWhole({ store, where, state, target, gate, expected, contract, result: opts.result, evidence: opts.evidence, reason: opts.reason });
+}
+
+// Every criterion and every holdout scenario of the stories that are in.
+async function expectedRows(where, state, target) {
+  const items = tracked(state) ? await Tracking.openTracker(where, state.config).list() : [];
+  return finishedIn(state, target).flatMap((id) => {
+    const item = items.find((i) => i.key === state.stories[id].key);
+    const criteria = item ? item.acceptanceCriteria.length : 1;
+    const file = path.join(holdoutDir(where, state), `${id}.md`);
+    const hidden = fs.existsSync(file) ? [...fs.readFileSync(file, 'utf8').matchAll(/^## (H\d+)\b/gm)].map((m) => m[1]) : [];
+    return [...Array.from({ length: criteria }, (_, i) => `AC${i + 1}`), ...hidden].map((x) => `${id} ${x}`);
+  });
+}
 
 const tracked = (state) => Object.values(state.stories).some((s) => s.key);
 

@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "ST-012 got reopened: integrate says merge conflict in src/routes.js and db/migrations/007. Bring it together with what's on the integration branch",
+    "The coupon branch and the tax branch both pass on their own, but merged together 6 cart tests fail. Sort it out without losing either behaviour",
+    "integrate failed for ST-009, the full suite breaks after the merge because ST-006 renamed getUser. Fix the combination and rerun both stories' tests",
+    "Two parallel worktrees both added a migration number 14 and touched the lockfile, get them onto the integration branch cleanly"
+  ],
+  "should_not_trigger": [
+    "Rebase my feature branch on main and squash the fixup commits",
+    "npm test fails on main since this morning, find out why",
+    "Implement task 4 of the plan test-first",
+    "Review the merge commit for bugs before I push it"
+  ]
+}

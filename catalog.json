@@ -2363,14 +2363,14 @@
     },
     {
       "name": "software-factory",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
         "git",
         "node"
       ],
-      "description": "Keeps the durable state of a long product build in which many stories go from ready to integrated across many agent sessions - which story is next, who holds it, which quality gates passed on which code, what is parked and why, and how much budget is left - in an engine that refuses any step whose gate has not passed. Use when the user wants a whole product or backlog built story by story under one signed contract, asks to start, resume, pause or check a factory run, or wants gates that an agent cannot declare passed by itself.",
+      "description": "Takes a product brief or a whole backlog to a release candidate - one signed contract, then story after story built, reviewed and integrated, each epic judged in the running product by an agent that did not build it, and a release gate at the end - with an engine that keeps the state across sessions, counts the budget and refuses any step whose gate has not passed. Use when the user wants a whole product or backlog built with few or no further questions, asks to start, resume, pause or check a factory run, or wants gates that an agent cannot declare passed by itself.",
       "path": "skills/software-factory"
     },
     {
@@ -3280,6 +3280,23 @@
       "path": "agents/infra-reviewer"
     },
     {
+      "name": "integration-engineer",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "writes-files",
+      "requires": [
+        "git"
+      ],
+      "tools": [
+        "read",
+        "search",
+        "shell",
+        "edit"
+      ],
+      "description": "Resolves what goes wrong when separately built stories or branches come together - merge conflicts and breaks that only appear in the combined code, such as two migrations with one number, a renamed function another branch still calls, or two tests that disagree - with the smallest change that keeps what both sides promised, then reruns the tests of both. Use when a factory story is reopened because its merge into the integration branch conflicted or broke the suite, or when two finished branches each pass alone and fail together.",
+      "path": "agents/integration-engineer"
+    },
+    {
       "name": "java-build-resolver",
       "version": "0.1.0",
       "category": "coding",
@@ -3552,6 +3569,22 @@
       ],
       "description": "Audits the tests that accompany a pull request or branch against the behaviour it changes, mapping each changed branch to the test that covers it, flagging untested cases, assertions too weak to fail and mocks that replace the code under test, and returns a ranked list of specific tests to add, without editing files. Use when someone asks whether a PR is adequately tested, what tests a change still needs, or for a test-quality review before merge.",
       "path": "agents/pr-test-analyzer"
+    },
+    {
+      "name": "product-evaluator",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "runs-commands",
+      "requires": [
+        "git"
+      ],
+      "tools": [
+        "read",
+        "search",
+        "shell"
+      ],
+      "description": "Independent product tester that decides whether a built epic or a release candidate keeps its promises, by starting it from a clean checkout with only the README and using it as a user would through the browser, API or command line, then giving PASS or FAIL with evidence for every acceptance criterion and holdout scenario. Never edits code and never excuses a failure as minor. Use when the stories of an epic are integrated and someone who did not build them must judge the running product criterion by criterion, or for the product gate of a software-factory release.",
+      "path": "agents/product-evaluator"
     },
     {
       "name": "product-owner",
@@ -4089,6 +4122,18 @@
       "requires": [],
       "description": "Check a packaged build for source maps, credentials, key files, debug symbols, developer paths and open Electron fuses before you ship it.",
       "path": "commands/exposure-audit.md"
+    },
+    {
+      "name": "factory",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "description": "Plan, run, check, pause, resume or stop a software factory run that takes a brief to a release candidate through signed scope, locked tests, independent reviews and epic and release gates.",
+      "path": "commands/factory.md"
     },
     {
       "name": "feature-dev",
@@ -4946,6 +4991,26 @@
       "event": "post-edit",
       "description": "After the agent edits a file, formats it with the formatter the project already uses (Biome or Prettier, Ruff or Black, gofmt, rustfmt), so agent changes match the project's style.",
       "path": "hooks/format-on-edit"
+    },
+    {
+      "name": "guard-factory-remote",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "read-only",
+      "requires": [],
+      "event": "pre-shell",
+      "description": "During a software-factory run, stops the shell commands a person has to do: pushing to or merging into the default branch, merging pull requests, deploying and publishing. Does nothing when no run is active.",
+      "path": "hooks/guard-factory-remote"
+    },
+    {
+      "name": "guard-factory-state",
+      "version": "0.1.0",
+      "category": "security",
+      "risk": "read-only",
+      "requires": [],
+      "event": "pre-edit",
+      "description": "During a software-factory run, stops hand edits to the run record, the contract a person signed and the locked acceptance tests. Does nothing when no run is active.",
+      "path": "hooks/guard-factory-state"
     },
     {
       "name": "guard-file-truncation",
