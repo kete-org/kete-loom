@@ -59,6 +59,21 @@ const passed = (story, gate, tree) => {
   return Boolean(g && g.result === 'pass' && (tree === undefined || (tree && g.tree === tree)));
 };
 
+// Files that only one story may change at a time although the paths differ: a package manifest and its lockfile, and
+// the migrations of one folder, which are numbered in order.
+const MANIFEST = /^(?:package(?:-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|composer\.(?:json|lock)|gemfile(?:\.lock)?|cargo\.(?:toml|lock)|go\.(?:mod|sum)|pyproject\.toml|poetry\.lock|uv\.lock|requirements[\w.-]*\.txt|pubspec\.(?:yaml|lock))$/;
+function resource(file) {
+  const path = file.toLowerCase();
+  const migrations = /^(?:.*\/)?migrations?\//.exec(path);
+  if (migrations) return migrations[0];
+  const at = path.lastIndexOf('/') + 1;
+  return MANIFEST.test(path.slice(at)) ? `${path.slice(0, at)}<dependencies>` : path;
+}
+// A path that ends in / stands for everything below it.
+const meet = (a, b) => a === b || (a.endsWith('/') && b.startsWith(a)) || (b.endsWith('/') && a.startsWith(b));
+// The story in progress that holds one of these files, if any.
+const holder = (s, id, files) => activeStories(s).find((x) => x.id !== id && (x.files || []).some((f) => (files || []).some((g) => meet(resource(f), resource(g)))));
+
 const epicOf = (story) => story.epic || 'NO-EPIC';
 const epicsOf = (s) => [...new Set(Object.values(s.stories).map(epicOf))];
 const isTarget = (s, id) => id === RELEASE || epicsOf(s).includes(id);
@@ -236,9 +251,18 @@ const HANDLERS = {
       need(story.tries < s.config.caps.storyAttempts, `${story.id} has used its ${s.config.caps.storyAttempts} attempts`);
       // An abandoned story keeps its slot until someone takes it over.
       need(activeStories(s).length < s.config.parallel, `${s.config.parallel} already in progress`);
+      const other = holder(s, story.id, story.files);
+      need(!other, `${story.id} changes the same files as ${other && other.id}, which is in progress`);
       Object.assign(story, { state: 'claimed', reason: null, attempt: story.attempt + 1, tries: story.tries + 1, rounds: 0, replans: 0, gates: {}, locks: null });
     }
     story.lease = { owner: e.owner, until: 0 };
+  },
+
+  // The plan needs files another story is changing. It goes back in the line, which costs it no attempt, and is planned
+  // again on the finished work.
+  waiting(s, e, story) {
+    need(story.state === 'claimed' && holder(s, story.id, e.files), `${story.id} has nothing to wait for`);
+    Object.assign(story, { state: 'ready', files: e.files, tries: story.tries - 1, reason: e.reason });
   },
 
   heartbeat(s, e, story) {
@@ -281,7 +305,13 @@ const HANDLERS = {
     need(STATES.includes(to) && MOVES[from].includes(to), `${story.id} is ${from}; it cannot become ${to}`);
     need(to !== 'tests_locked', 'locking the tests moves the story there');
     if (['parked', 'failed', 'needs_info'].includes(to)) need(e.reason, `say why ${story.id} is ${to}`);
-    if (to === 'planned') need(passed(story, 'plan'), `${story.id}: the plan gate has not passed`);
+    if (to === 'planned') {
+      need(passed(story, 'plan'), `${story.id}: the plan gate has not passed`);
+      need(s.config.parallel === 1 || (e.files || []).length, `stories run in parallel here: name the files ${story.id} will change, with --files`);
+      const other = holder(s, story.id, e.files);
+      need(!other, `${story.id} changes the same files as ${other && other.id}, which is in progress`);
+      if (e.files) story.files = e.files;
+    }
     if (to === 'reviewing') need(passed(story, 'checks', e.tree), `${story.id}: the checks gate has not passed on this code`);
     if (to === 'integrated') {
       need(s.status === 'running', `the run is ${s.status}`);
@@ -320,7 +350,7 @@ function rework(s, story) {
   story.rounds += 1;
 }
 
-const STORY_EVENTS = ['claimed', 'heartbeat', 'gate', 'locked', 'unlocked', 'moved'];
+const STORY_EVENTS = ['claimed', 'waiting', 'heartbeat', 'gate', 'locked', 'unlocked', 'moved'];
 
 function apply(state, e) {
   if (e.type === 'init') {
@@ -375,9 +405,9 @@ function next(s, { now, owner }) {
   // Before the next epic starts, so it is not built on something broken.
   const whole = nextWhole(s);
   if (whole) return whole;
-  const [best] = stories.filter((x) => x.state === 'ready' && depsMet(s, x)).sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority));
+  const [best] = stories.filter((x) => x.state === 'ready' && depsMet(s, x) && !holder(s, x.id, x.files)).sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority));
   if (best && active.length < s.config.parallel) return { action: 'claim', story: best.id };
   return active.length ? { action: 'wait' } : stop('parked_only');
 }
 
-module.exports = { RELEASE, isTarget, finishedIn, epicsOf, wholePassed, STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, passed, next, settle, spent };
+module.exports = { holder, RELEASE, isTarget, finishedIn, epicsOf, wholePassed, STATES, MOVES, ACTIVE, FINISHED, GATES, REVIEWS, PRIORITIES, Refused, apply, passed, next, settle, spent };

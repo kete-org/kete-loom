@@ -146,6 +146,51 @@ describe('unattended factory run', { concurrency: 4 }, () => {
     assert.strictEqual(r.git('show', 'factory/app/integration:shared.txt'), 'ST-001\nST-002\n');
   });
 
+  test('two independent stories are built at the same time', async () => {
+    const r = await ready(['One', 'Two'], { parallel: 2 });
+    let both;
+    const together = new Promise((resolve) => (both = resolve));
+    let building = 0;
+    const host = fakeHost({
+      overrides: {
+        // Each waits until the other is being built too, so this can only end if they overlap.
+        async build({ usual, ...o }) {
+          if (++building === 2) both('together');
+          assert.strictEqual(await Promise.race([together, new Promise((res) => setTimeout(res, 30000, 'alone').unref())]), 'together');
+          return usual(o);
+        },
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+  });
+
+  test('two stories that change the same file, or both add a migration, are built one after the other', async () => {
+    const r = await ready(['One', 'Two', 'Three'], { parallel: 3 });
+    const declared = { 'ST-001': ['src/routes.js'], 'ST-002': ['src/', 'db/migrations/002.sql'], 'ST-003': ['db/migrations/001.sql'] };
+    const busy = new Set();
+    const clashes = [];
+    const host = fakeHost({
+      overrides: {
+        plan: ({ usual, ...o }) => (usual(o), json({ status: 'ok', files: declared[o.story] })),
+        async build({ usual, ...o }) {
+          for (const other of busy) clashes.push(`${other}+${o.story}`);
+          busy.add(o.story);
+          await new Promise((res) => setTimeout(res, 300));
+          return usual(o);
+        },
+      },
+    });
+    const log = (l) => {
+      r.lines.push(l);
+      busy.delete((/^(\S+) integrated$/.exec(l) || [])[1]);
+    };
+    assert.strictEqual(await r.go(host, { log }), 0, r.lines.join('\n'));
+    assert.deepStrictEqual(clashes.filter((c) => c.includes('ST-002')), []);
+    assert.match(r.lines.join('\n'), /waits for ST-00/);
+    const { stories } = await r.ok('status');
+    assert.ok(Object.values(stories).every((s) => s.state === 'integrated'));
+  });
+
   test('rate limits are waited out, a spent budget exits 3, and a scan that could not run parks the release', async () => {
     const r = await ready(['One', 'Two'], { budget: { spendUsd: 0.65 } });
     const waits = [];

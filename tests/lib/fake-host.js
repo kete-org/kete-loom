@@ -19,7 +19,7 @@ function fakeHost({ overrides = {}, usd = 0.1 } = {}) {
     plan({ cwd, story, prompt }) {
       if (/Vague/.test(prompt)) return json({ status: 'needs_person', question: '1. Which report? I suggest the monthly one.' });
       put(cwd, `.planning/evidence/${story}/plan.md`, `SECRET-PLAN for ${story}\n`);
-      return json({ status: 'ok' });
+      return json({ status: 'ok', files: [`src/${story}.js`, `test/${story}.js`] });
     },
     'plan-check': () => json({ result: 'pass', findings: 'every criterion has a task' }),
     tests({ cwd, story }) {

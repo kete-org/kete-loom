@@ -325,3 +325,21 @@ test('a process killed while writing leaves a run that opens and goes on', async
   }
   store.transact(() => [claim('ST-001')]);
 });
+
+test('in parallel, stories that change the same files wait for each other without losing an attempt', () => {
+  const s = started([story('ST-001'), story('ST-002'), story('ST-003')], { ...CONFIG, parallel: 3 });
+  const plan = (id, owner, files) => [ev('claimed', { story: id, owner, contract: 'h1' }), ev('gate', { story: id, gate: 'plan', result: 'pass', owner }), ev('moved', { story: id, to: 'planned', owner, files })];
+  assert.throws(() => run(plan('ST-001', 'a'), s), /name the files/);
+  const one = run(plan('ST-001', 'a', ['package.json', 'src/a.js']), s);
+  // A lockfile belongs to its manifest, a folder holds what is in it, and letter case makes no difference.
+  for (const files of [['package-lock.json'], ['src/'], ['SRC/A.js']]) assert.throws(() => run(plan('ST-002', 'b', files), one), /same files as ST-001/);
+  for (const files of [['app/package.json'], ['src/a.jsx'], ['src/ab/']]) assert.strictEqual(run(plan('ST-002', 'b', files), one).stories['ST-002'].state, 'planned');
+  const [claimed, gated] = plan('ST-002', 'b', []);
+  const waiting = run([claimed, gated, ev('waiting', { story: 'ST-002', owner: 'b', files: ['src/'], reason: 'waits' })], one);
+  assert.deepStrictEqual([waiting.stories['ST-002'].state, waiting.stories['ST-002'].tries], ['ready', 0]);
+  assert.throws(() => run([claimed], waiting), /same files as ST-001/);
+  assert.strictEqual(next(waiting, { now: T0, owner: 'b' }).story, 'ST-003');
+  const free = run([ev('moved', { story: 'ST-001', to: 'parked', by: 'person', reason: 'x' })], waiting);
+  assert.strictEqual(next(free, { now: T0, owner: 'b' }).story, 'ST-002');
+  assert.throws(() => run([claimed, ev('waiting', { story: 'ST-002', owner: 'b', files: ['x'], reason: 'w' })], one), /nothing to wait for/);
+});

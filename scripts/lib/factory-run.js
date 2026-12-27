@@ -266,6 +266,7 @@ async function run(opts) {
         fs.rmSync(path.join(dir, ctx.planFile), { force: true });
         if (dirty(dir)) git(dir, 'stash', 'push', '-q', '-u', '-m', 'factory: more than a plan');
         if (!text.trim()) return again('plan', `there was no plan in ${ctx.planFile}`);
+        write(work(id, 'files'), (a.files || []).map(String).join(','));
         write(planFile, text);
         ctx.plan = text;
       }
@@ -278,7 +279,10 @@ async function run(opts) {
         return again('plan', `the plan was refused: ${a.findings}`);
       }
       fs.rmSync(feedbackFile, { force: true });
-      return must('advance', id, 'planned', ...me);
+      const files = read(work(id, 'files'));
+      const out = await must('advance', id, 'planned', ...me, ...(files ? ['--files', files] : []));
+      if (out.waitsFor) log(`${id} waits for ${out.waitsFor}, which changes the same files`);
+      return undefined;
     }
 
     if (s.state === 'planned' || s.locks?.open) {

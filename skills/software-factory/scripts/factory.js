@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline/promises');
-const { ACTIVE, RELEASE, REVIEWS, Refused, apply, finishedIn, isTarget, next, passed, settle, spent, wholePassed } = require('./state');
+const { ACTIVE, RELEASE, REVIEWS, Refused, apply, finishedIn, holder, isTarget, next, passed, settle, spent, wholePassed } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
 const { locate, hasRef, detectChecks } = require('./repo');
@@ -32,7 +32,8 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
   claim <story> --owner <id>           take a story, or take over an expired claim; opens its worktree
   worktree <story>                     open the worktree of a claimed story again
   heartbeat <story> --owner <id>       keep a claim during long work
-  advance <story> <state> --owner <id> [--reason <why>]
+  advance <story> <state> --owner <id> [--reason <why>] [--files <a,b/>]
+                                       --files: what a planned story will change; needed when stories run in parallel
   lock-tests <story> <file>... --owner <id> [--reason <why>] -- <command>
                                        record the acceptance tests; the command must fail for now
   gate <story> checks --owner <id>     the engine runs the project's checks and the locked tests
@@ -63,7 +64,7 @@ class Usage extends Error {}
 // Commands whose result the tracker shows.
 const SHOWN = ['import', 'fix', 'reconcile', 'claim', 'advance', 'lock-tests', 'integrate', 'park', 'answer'];
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
-const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence'];
+const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence', 'files'];
 
 function parse(argv) {
   const opts = { json: false };
@@ -327,7 +328,17 @@ const COMMANDS = {
       Gates.requireClean(dir);
       tree = Gates.codeTree(dir);
     }
-    return view(move(store, { by: 'agent', story, to, tree, owner: opts.owner, reason: opts.reason }), story);
+    if (to !== 'planned' || !opts.files) return view(move(store, { by: 'agent', story, to, tree, owner: opts.owner, reason: opts.reason }), story);
+    const files = opts.files.split(',').map((f) => f.trim().replace(/^\.\//, '')).filter(Boolean);
+    const wrong = files.find((f) => /[*?\\]|^\/|^[A-Za-z]:|(?:^|\/)\.\.(?:\/|$)/.test(f));
+    if (wrong) throw new Usage(`"${wrong}": name files from the root of the repository, or a folder with a / at the end`);
+    let other;
+    const { state } = store.transact((s) => {
+      const taken = holder(s, story, files);
+      other = Object.hasOwn(s.stories, story) && s.stories[story].state === 'claimed' && taken ? taken.id : null;
+      return [other ? { type: 'waiting', by: 'engine', story, owner: opts.owner, files, reason: `waits for ${other}, which changes the same files` } : { type: 'moved', by: 'agent', story, to, owner: opts.owner, reason: opts.reason, files }];
+    });
+    return { ...view(state, story), ...(other ? { waitsFor: other } : {}) };
   },
 
   async park({ store, args: [story], opts }) {
