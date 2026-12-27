@@ -8,7 +8,7 @@
 Tested skills, subagents, commands and hooks for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">273 skills · 67 agents · 72 commands · 19 rules · 20 hooks · 120 MCP servers</p>
+<p align="center">274 skills · 68 agents · 73 commands · 19 rules · 20 hooks · 120 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -602,6 +602,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`solidity-patterns`](skills/solidity-patterns/SKILL.md) | security | runs-commands | Writes Solidity contracts for Ethereum and other EVM chains the safe way, applying checks-effects-interactions ordering, Ownable2Step or AccessControl roles, OpenZeppelin Contracts instead of hand-rolled tokens, a deliberate choice between immutable and UUPS or transparent proxy deployments with ERC-7201 namespaced storage, events for every state change, custom errors and basic gas hygiene, inside a Foundry or Hardhat project with tests. |
 | [`spec-clarification`](skills/spec-clarification/SKILL.md) | coding | writes-files | Requirements interrogation for one already-scoped phase, feature or ticket before anyone plans it, scoring how ambiguous the goal, boundaries, constraints and acceptance checks still are, listing the gray areas, optionally switching to assumptions mode (stating what would be assumed, with file:line evidence from the codebase, for the user to correct), probing edge cases and "must never happen" prohibitions, and locking the answers into a SPEC.md with a short discussion log. |
 | [`spring-boot-patterns`](skills/spring-boot-patterns/SKILL.md) | coding | runs-commands | Spring Boot application structure and conventions, covering controller-service-repository layering, constructor injection, typed @ConfigurationProperties, @Transactional boundaries, Bean Validation, ProblemDetail error responses, SecurityFilterChain setup, Actuator exposure and focused test slices such as @WebMvcTest and @DataJpaTest. |
+| [`story-delivery`](skills/story-delivery/SKILL.md) | coding | runs-commands | Delivers one tracked story from ready to integrated under the software factory's gates - checks the story is clear enough, plans it, has a separate agent write and lock failing acceptance tests, builds it task by task, runs the project's checks, gets three independent reviews and merges it to the integration branch, or parks it with a question for a person. |
 | [`stripe-integration`](skills/stripe-integration/SKILL.md) | integrations | network | Builds and hardens Stripe payments and billing, from Checkout Sessions and Payment Intents with SCA and 3D Secure handling to Stripe-Signature webhook verification on the unparsed request body, Idempotency-Key headers on every POST, subscriptions driven by invoice events, the Billing customer portal, and test clocks for simulating renewals and trial ends. |
 | [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | coding | runs-commands | Carries out a written implementation plan one task at a time, handing each task to a fresh implementer subagent with the full task text and context pasted in, answering its questions before work begins, and requiring a self-review and report. |
 | [`subscription-billing-ops`](skills/subscription-billing-ops/SKILL.md) | business | writes-files | Runs the day-to-day mechanics of recurring revenue in any billing system, whether a provider's billing product or your own ledger, covering plan and price changes with grandfathering, proration on upgrades and downgrades, trials and trial conversion, failed-payment dunning and retry schedules, invoice and credit note lifecycles, cancellation and refund policy, and basic MRR, churn and deferred revenue reporting. |
@@ -649,6 +650,7 @@ Subagents your agent can delegate to. Each runs in its own context and returns a
 <!-- agents:start -->
 | Name | Category | Risk | What it does |
 |---|---|---|---|
+| [`acceptance-author`](agents/acceptance-author/AGENT.md) | testing | writes-files | Writes the acceptance tests for one story before any code exists, from the story's criteria alone and without seeing the implementation plan - one or more tests per Given/When/Then criterion through the product's real interface, run once to prove they fail for the right reason, plus holdout scenarios kept outside the repository for a later independent check. |
 | [`accessibility-reviewer`](agents/accessibility-reviewer/AGENT.md) | coding | runs-commands | Audits changed UI code and rendered pages for WCAG 2.2 Level AA failures in its own context, and returns element-level findings that each name the success criterion, the file and line, who is blocked, and the exact fix, without editing any files. |
 | [`agent-evaluator`](agents/agent-evaluator/AGENT.md) | ai | runs-commands | Grades the outputs or transcripts of an AI agent or LLM-powered feature against a set of tasks and a scoring rubric in its own context, then returns per-criterion scores and the recurring failure patterns, each backed by quoted examples, while leaving the code and prompts untouched. |
 | [`architect`](agents/architect/AGENT.md) | coding | runs-commands | Software architect subagent that designs a new system or module, or evaluates an existing one, by pinning down constraints and quality attributes, comparing two or three concrete options on their trade-offs, and returning one recommendation with risks and a migration path, all without editing code. |
@@ -797,6 +799,7 @@ Slash commands you type, for example `/verify`. Supported in Claude Code, OpenCo
 | [`/usage-report`](commands/usage-report.md) | ai | runs-commands | Summarise token usage and estimated cost per session, project and model from local agent session logs (Claude Code, Codex, Gemini CLI, OpenCode, Kete Code), read-only. |
 | [`/verify`](commands/verify.md) | testing | runs-commands | Verify the current changes by running the project's build, lint, type-check and tests, then report pass or fail. |
 | [`/wait-what`](commands/wait-what.md) | meta | read-only | Say the last answer again so it makes sense: plain words, the missing context first, and what is being asked of you. |
+| [`/work-on`](commands/work-on.md) | coding | runs-commands | Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, independent reviews and integration - and park what needs a person. |
 <!-- commands:end -->
 
 ## Rules

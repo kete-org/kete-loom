@@ -151,6 +151,11 @@ function lockTests({ store, state, story, dir, files, command, owner, reason }) 
   }
   const { exit } = runCommand(command, dir, logFile(store, `${story.id}-lock`), state.config.budget.storyMinutes);
   if ([126, 127].includes(exit)) throw new Refused(`${command[0]} could not run the tests (exit ${exit})`);
+  // Code written before its tests are locked was not driven by them. Setting up a new project may need some, so ask why.
+  if (exit !== 0 && story.state === 'planned' && !reason) {
+    const changed = git(['diff', '--name-only', `${integrationBranch(state)}...HEAD`, '--', '.', ...NOTES.map((n) => `:!${n}`)], dir).split('\n').filter((f) => f && !files.includes(f));
+    if (changed.length) throw new Refused(`other files changed before the tests were locked: ${changed.join(', ')}. Lock them too if they belong to the tests, take them out, or say why with --reason`);
+  }
   return store.transact(() => [{ type: 'locked', by: 'engine', story: story.id, owner, files: blobs, command, exit, commit: git(['rev-parse', 'HEAD'], dir), reason }]).state;
 }
 

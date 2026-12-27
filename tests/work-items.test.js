@@ -265,3 +265,68 @@ test('the fixture backlog covers its whole brief, and preflight says when one do
   assert.strictEqual(bad.code, 1);
   assert.match(bad.out.checks.find((c) => c.name === 'backlog').note, /NEW-01/);
 });
+
+const twoStories = async (config) => {
+  const r = repo(config, { '.planning/note.md': 'x\n' });
+  const run = (...a) => spawnSync(process.execPath, [path.join(SCRIPTS, 'tracker.js'), ...a], { cwd: r.dir, encoding: 'utf8' });
+  r.write('items.json', ITEMS);
+  assert.strictEqual(run('create', 'items.json').status, 0);
+  await r.ok('init', 'docs/brief.md', '--run', 'x');
+  return { ...r, tracker: openMarkdown(r.dir) };
+};
+
+test('one story can be imported alone, and work a person finished before counts as done', async () => {
+  const r = await twoStories();
+  assert.match((await r.f('import', '--story', 'ST-009')).out.refused, /ST-009/);
+  assert.match((await r.f('import', '--story', 'ST-002')).out.refused, /ST-002 depends on ST-001/);
+  const first = r.tracker.list().find((i) => i.key === 'ST-001');
+  r.tracker.update('ST-001', { statusCategory: 'done' }, first.rev);
+  assert.strictEqual((await r.ok('import', '--story', 'ST-002')).stories, 1);
+  await r.ok('sign', '--how', 'chat');
+  assert.strictEqual((await r.ok('claim', 'ST-002', '--owner', 'a')).state, 'claimed');
+});
+
+test('a person finishing a story of this run does not change the stories that depend on it', async () => {
+  const r = await twoStories();
+  await r.ok('import');
+  await r.ok('sign', '--how', 'chat');
+  const first = r.tracker.list().find((i) => i.key === 'ST-001');
+  r.tracker.update('ST-001', { statusCategory: 'done' }, first.rev);
+  const out = await r.ok('reconcile');
+  assert.deepStrictEqual([out.closed, out.changed, out.signed], [['ST-001'], [], true]);
+});
+
+test('story gives a new session everything it needs, with what stopped the last attempt', async () => {
+  const r = await twoStories();
+  await r.ok('import');
+  await r.ok('sign', '--how', 'chat');
+  await r.ok('claim', 'ST-001', '--owner', 'a');
+  await r.ok('park', 'ST-001', '--owner', 'a', '--reason', 'Which email provider?');
+  await r.ok('answer', 'ST-001', '--reason', 'Use the console one', '--how', 'chat');
+  const out = await r.ok('story', 'ST-001');
+  assert.deepStrictEqual(out.acceptanceCriteria, ITEMS[1].acceptanceCriteria);
+  assert.deepStrictEqual(out.history.map((h) => h.reason), ['Which email provider?', 'Use the console one']);
+  assert.match(out.comments.join(), /Which email provider/);
+  assert.strictEqual(out.worktree, null);
+  assert.match((await r.f('story', 'nope')).out.refused, /no story nope/);
+});
+
+test('holdout scenarios live outside the repository', async () => {
+  const r = await twoStories();
+  const state = tmp();
+  const at = spawnSync(process.execPath, [path.join(__dirname, '..', 'skills/software-factory/scripts/factory.js'), 'holdout', '--json'], { cwd: r.dir, encoding: 'utf8', env: { ...process.env, KETE_LOOM_STATE_DIR: state } });
+  const { holdout } = JSON.parse(at.stdout);
+  assert.ok(holdout.startsWith(state) && fs.existsSync(holdout));
+});
+
+test('a run for one story keeps its signature while the engine updates the story file', async () => {
+  const r = await twoStories();
+  const inside = (...a) => r.ok(...a, '--run', 'st-001');
+  r.write('.planning/briefs/ST-001.md', '# Sign up\n');
+  await inside('init', '.planning/briefs/ST-001.md');
+  await inside('import', '--story', 'ST-001');
+  await inside('sign', '--how', 'chat');
+  await inside('claim', 'ST-001', '--owner', 'a');
+  assert.strictEqual(r.tracker.list().find((i) => i.key === 'ST-001').statusCategory, 'in_progress');
+  assert.strictEqual((await inside('next', '--owner', 'a')).action, 'continue');
+});

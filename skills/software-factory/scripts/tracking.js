@@ -21,16 +21,18 @@ function openTracker(where, config) {
 }
 
 // A work item as the engine's story.
-function toStory(item) {
+function toStory(item, built = new Set()) {
   const { problems, specOf } = require(path.join(SIBLING, 'work-item.js'));
   const why = problems(item);
   return {
     id: item.key, key: item.key, title: item.title, epic: item.parentKey, priority: item.priority, size: item.size, requirements: item.requirementIds,
-    dependsOn: item.dependsOn, spec: specOf(item), state: why.length ? 'needs_info' : 'ready', reason: why.length ? why.join('; ') : null,
+    dependsOn: item.dependsOn.filter((d) => !built.has(d)), spec: specOf(item), state: why.length ? 'needs_info' : 'ready', reason: why.length ? why.join('; ') : null,
   };
 }
 
-const wanted = (items) => items.filter((i) => i.type === 'story' && !CLOSED.includes(i.statusCategory)).map(toStory);
+// Work a person finished outside this run. A story that depends on it has nothing to wait for.
+const builtBefore = (items, s) => new Set(items.filter((i) => i.statusCategory === 'done' && !(s && Object.hasOwn(s.stories, i.key))).map((i) => i.key));
+const wanted = (items, s) => items.filter((i) => i.type === 'story' && !CLOSED.includes(i.statusCategory)).map((i) => toStory(i, builtBefore(items, s)));
 
 // The events that bring a person's changes in the tracker into the run. Their change wins over work in progress.
 function pull(s, items) {
@@ -54,7 +56,7 @@ function pull(s, items) {
       report.closed.push(story.id);
       continue;
     }
-    const now = toStory(item);
+    const now = toStory(item, builtBefore(items, s));
     if (now.spec === story.spec && now.priority === story.priority && now.size === story.size && JSON.stringify(now.dependsOn) === JSON.stringify(story.dependsOn)) continue;
     if (FINISHED.includes(story.state)) {
       report.late.push(story.id);
@@ -65,7 +67,7 @@ function pull(s, items) {
     report.changed.push(story.id);
   }
   if (update.length) events.push({ type: 'imported', by: 'engine', stories: update });
-  report.added = wanted(items).filter((x) => !Object.hasOwn(s.stories, x.id)).map((x) => x.id);
+  report.added = wanted(items, s).filter((x) => !Object.hasOwn(s.stories, x.id)).map((x) => x.id);
   return { events, report };
 }
 

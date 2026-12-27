@@ -21,6 +21,7 @@
   ],
   "skills": "./skills/",
   "agents": [
+    "./agents/acceptance-author/AGENT.md",
     "./agents/accessibility-reviewer/AGENT.md",
     "./agents/agent-evaluator/AGENT.md",
     "./agents/architect/AGENT.md",

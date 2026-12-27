@@ -24,7 +24,7 @@ Run `node <this skill's folder>/scripts/factory.js help` for every command. Add 
 1. `init docs/brief.md` starts a run. If the brief hasn't been checked, use `brief-intake` first. Settings come from `.planning/factory.json`; read `references/config.md` before writing one.
 2. `import` adds the stories from the tracker (the `work-item-tracking` skill), or from a file: `import stories.json`. `preflight` checks the setup and that every must and should requirement has a story, and a person runs `sign`.
 3. `next --owner <id>` says what to do: `claim`, `continue`, `wait`, or `stop` with the reason. Use one owner id for the whole session.
-4. `claim` opens a branch and worktree for the story. Work there, commit, and `advance` through the states below. `heartbeat` keeps a claim during long work.
+4. `claim` opens a branch and worktree for the story. `story <id>` says what to build and what stopped earlier attempts. Work there, commit, and `advance` through the states below; `story-delivery` has the steps. `heartbeat` keeps a claim during long work.
 5. `park` a story that needs a person, and say what is needed. `decide` records a small choice you made without the user and how to undo it.
 
 The record lives in the shared git folder, so every worktree sees the same run and no branch carries it. If the engine was killed, run `rebuild`. `report` writes what is built, what is not and what a person must do to `.planning/factory/<run>/`, with a copy of the run that another clone can load with `rebuild --run <id>`.
@@ -50,7 +50,7 @@ The engine shows each story's status, its `kete:*` label and its open questions 
 | Gate | Command | Who judges |
 |------|---------|------------|
 | Plan | `gate <story> plan --result pass --evidence <file>` | a reviewer who did not write the plan |
-| Tests locked | `lock-tests <story> <files> -- <command>` | the engine: the tests are committed and fail |
+| Tests locked | `lock-tests <story> <files> -- <command>` | the engine: the tests are committed and fail, and nothing else was changed before them without a reason |
 | Checks | `gate <story> checks` | the engine: it runs the project's checks and the locked tests, and compares the tests with what was locked |
 | Reviews | `gate <story> spec-review`, `quality-review`, `security-review` | a reviewer who did not build the story |
 | Integration | `integrate <story>` | the engine: it merges in a scratch worktree, checks the result and moves the integration branch only when green |

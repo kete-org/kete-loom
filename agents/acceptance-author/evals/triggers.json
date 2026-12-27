@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "ST-004 is planned. Write its acceptance tests from the criteria before anyone builds it, and show me each one failing",
+    "We want the tests for the coupon story written by someone who hasn't seen the plan, then locked so the implementer can't touch them",
+    "The builder says the locked test for AC2 is wrong because the spec allows spaces. Check it against the story and correct it if they're right",
+    "Write failing tests for each Given/When/Then in story.md plus a few hidden scenarios we can check at the end of the epic"
+  ],
+  "should_not_trigger": [
+    "Design a test case matrix with equivalence classes and boundaries for the discount rules, for our manual QA team",
+    "Add tests to raise coverage in src/billing, it's at 41 percent",
+    "Implement task 3 of the plan test-first",
+    "Walk me through checking the finished epic against the ticket before I accept it"
+  ]
+}

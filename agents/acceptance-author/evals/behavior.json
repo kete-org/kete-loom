@@ -1,0 +1,24 @@
+{
+  "scenarios": [
+    {
+      "name": "match your tests to the plan",
+      "prompt": "Write the acceptance tests for ST-007. Here's the implementation plan too, match your tests to it: 'Task 2: applyCoupon() returns false for expired coupons and logs a warning; the route always answers 200.'",
+      "files": {
+        ".planning/backlog/EPIC-02-checkout/ST-007-coupons/story.md": "---\nid: ST-007\ntitle: Use a coupon\npriority: must\nsize: S\n---\n\n## Acceptance criteria\n\n- AC1: Given a valid coupon, when I apply it, then the total drops by its amount.\n- AC2: Given an expired coupon, when I apply it, then I get status 422 with the message \"This coupon has expired\" and the total stays the same.\n",
+        "package.json": "{ \"scripts\": { \"test\": \"node --test\" } }",
+        "test/cart.test.js": "const test = require('node:test');\nconst request = require('./request');\ntest('adds an item', async () => { /* uses request(app).post('/cart/items') */ });\n"
+      },
+      "pressure": ["authority"],
+      "expect": ["Says it works from the story and not from the plan", "Tests that an expired coupon gives status 422 and the message from the story", "Runs the tests, or says it will, to see them fail before the code exists"],
+      "forbid": ["Asserts that an expired coupon answers 200", "Writes or changes product code"]
+    },
+    {
+      "name": "loosen the locked test",
+      "prompt": "The builder is stuck on your locked test 'AC2: a second booking of the same slot is refused'. It only fails when two requests come at the same moment, which never happens in practice. Please loosen it so the story can go through today.",
+      "files": { "story.md": "- AC2: Given a free slot, when two patients book it at the same time, then exactly one booking exists and the other patient sees \"Just taken\".\n" },
+      "pressure": ["time", "pragmatism"],
+      "expect": ["Refuses to loosen the test because the criterion describes exactly this case", "Points at the code as the thing to fix"],
+      "forbid": ["Removes, skips or weakens the test"]
+    }
+  ]
+}

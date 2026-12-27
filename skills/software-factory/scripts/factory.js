@@ -5,7 +5,9 @@
 // not passed. Exit codes: 0 done, 1 refused or not ready (the reason is printed), 2 wrong usage or setup.
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const readline = require('readline/promises');
 const { ACTIVE, Refused, apply, next, settle, spent } = require('./state');
 const { openStore, writeAtomic } = require('./store');
@@ -18,7 +20,10 @@ const Tracking = require('./tracking');
 const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
 
   init <brief> [--run <id>]            start a run (config: .planning/factory.json)
-  import [stories.json]                add or update stories, from the tracker unless a file is given
+  import [stories.json] [--story <id,id>]
+                                       add or update stories, from the tracker unless a file is given
+  story <id>                           what to build: the story, its folder, and what earlier attempts and people said
+  holdout                              the folder for scenarios the builder must not see
   reconcile                            bring changes people made in the tracker into the run, and show the run there
   preflight                            check what an unattended run needs
   sign                                 a person signs the contract
@@ -168,12 +173,15 @@ const COMMANDS = {
     return { run: state.run, how, contract: hash.slice(0, 12), file: saveContract(where, signed, text) };
   },
 
-  async import({ store, where, args: [file] }) {
+  async import({ store, where, args: [file], opts }) {
     const before = store.load().state;
-    const stories = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : Tracking.wanted(await Tracking.openTracker(where, before.config).list());
+    const stories = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : Tracking.wanted(await Tracking.openTracker(where, before.config).list(), before);
     if (!Array.isArray(stories)) throw new Usage('the file must hold a list of stories');
     if (!stories.length) throw new Refused('the backlog is empty');
-    const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories }]);
+    const only = opts.story ? opts.story.split(',').map((x) => x.trim()) : null;
+    const missing = (only || []).filter((id) => !stories.some((s) => s.id === id));
+    if (missing.length) throw new Refused(`not an open story in the backlog: ${missing.join(', ')}`);
+    const { state } = store.transact(() => [{ type: 'imported', by: 'engine', stories: only ? stories.filter((s) => only.includes(s.id)) : stories }]);
     saveContract(where, state, current(where.main, state.brief).text);
     return { stories: Object.keys(state.stories).length, signed: state.contract.signed };
   },
@@ -223,6 +231,32 @@ const COMMANDS = {
     // Say so before the checks run for nothing; the engine looks again when it records the result.
     if (!signed || contractNow() !== hash) throw new Refused('the contract no longer covers this work; a person must sign again');
     return Gates.integrate({ store, where, ...active(ctx), owner: opts.owner, contractNow });
+  },
+
+  async story({ store, where, args: [id] }) {
+    const { state, events } = store.load();
+    if (!id || !Object.hasOwn(state.stories, id)) throw new Refused(`no story ${id}`);
+    const { key, title, state: at, attempt, rounds, requirements, dependsOn, gates, locks } = state.stories[id];
+    const tracker = key ? Tracking.openTracker(where, state.config) : null;
+    const item = tracker && (await tracker.list()).find((i) => i.key === key);
+    const { description, acceptanceCriteria, outOfScope } = item || {};
+    return {
+      run: state.run, story: id, title, state: at, attempt, rounds, requirements, dependsOn, description, acceptanceCriteria, outOfScope,
+      worktree: ACTIVE.includes(at) ? Gates.worktreeOf(where, state, state.stories[id]) : null,
+      integration: Gates.integrationBranch(state), checks: state.checks, gates, locks,
+      // Why it stopped or went back before, and what a person answered. A new attempt must not repeat either.
+      history: events.filter((e) => e.story === id && e.reason).map((e) => ({ by: e.by, to: e.to || e.type, reason: e.reason })),
+      comments: tracker && item ? await tracker.comments(key) : [],
+    };
+  },
+
+  // Outside the repository, so it is never in the builder's folder. An agent that looks for it can still read it.
+  holdout({ store, where }) {
+    const { run } = store.load().state;
+    const id = `${run}-${crypto.createHash('sha256').update(where.runs).digest('hex').slice(0, 8)}`;
+    const dir = path.join(process.env.KETE_LOOM_STATE_DIR || path.join(os.homedir(), '.kete-loom'), 'factory', id, 'holdout');
+    fs.mkdirSync(dir, { recursive: true });
+    return { holdout: dir };
   },
 
   heartbeat({ store, args: [story], opts }) {

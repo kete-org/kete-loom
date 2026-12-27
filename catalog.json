@@ -2405,6 +2405,18 @@
       "path": "skills/spring-boot-patterns"
     },
     {
+      "name": "story-delivery",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "description": "Delivers one tracked story from ready to integrated under the software factory's gates - checks the story is clear enough, plans it, has a separate agent write and lock failing acceptance tests, builds it task by task, runs the project's checks, gets three independent reviews and merges it to the integration branch, or parks it with a question for a person. Use when asked to work on, build or finish a specific story or ticket by its ID from the backlog or tracker, to resume one that a stopped session left half done, or for the next story in a factory run.",
+      "path": "skills/story-delivery"
+    },
+    {
       "name": "stripe-integration",
       "version": "0.1.1",
       "category": "integrations",
@@ -2794,6 +2806,23 @@
     }
   ],
   "agents": [
+    {
+      "name": "acceptance-author",
+      "version": "0.1.0",
+      "category": "testing",
+      "risk": "writes-files",
+      "requires": [
+        "git"
+      ],
+      "tools": [
+        "read",
+        "search",
+        "shell",
+        "edit"
+      ],
+      "description": "Writes the acceptance tests for one story before any code exists, from the story's criteria alone and without seeing the implementation plan - one or more tests per Given/When/Then criterion through the product's real interface, run once to prove they fail for the right reason, plus holdout scenarios kept outside the repository for a later independent check. Use when a story needs its acceptance tests locked before building, or when a locked test turned out to be wrong and has to be corrected from the spec by someone other than the implementer.",
+      "path": "agents/acceptance-author"
+    },
     {
       "name": "accessibility-reviewer",
       "version": "0.1.1",
@@ -4574,6 +4603,18 @@
       "requires": [],
       "description": "Say the last answer again so it makes sense: plain words, the missing context first, and what is being asked of you.",
       "path": "commands/wait-what.md"
+    },
+    {
+      "name": "work-on",
+      "version": "0.1.0",
+      "category": "coding",
+      "risk": "runs-commands",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "description": "Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, independent reviews and integration - and park what needs a person.",
+      "path": "commands/work-on.md"
     }
   ],
   "rules": [

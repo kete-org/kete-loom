@@ -81,6 +81,16 @@ describe('factory gates', { concurrency: 4 }, () => {
     assert.match(await lock('gone.test.js', '--owner', 'a', ...LOCK), /gone\.test\.js/);
   });
 
+  test('code written before the tests are locked needs a reason', async () => {
+    const r = await start();
+    const worktree = await build(r, 'ST-001', { to: 'planned' });
+    commit(worktree, { 'sum.test.js': TEST, 'sum.js': 'module.exports = () => 0;\n', '.planning/plan.md': 'x\n' });
+    const lock = ['lock-tests', 'ST-001', 'sum.test.js', '--owner', 'a'];
+    assert.match((await r.f(...lock, ...LOCK)).out.refused, /before the tests were locked: sum\.js\./);
+    await r.ok(...lock, '--reason', 'the stub gives the test something to load', ...LOCK);
+    assert.match((await r.ok('status')).stories['ST-001'].locks.reason, /stub/);
+  });
+
   test('the checks gate fails when a locked test was edited, even if everything passes', async () => {
     const r = await start();
     const worktree = await build(r, 'ST-001', { to: 'building' });
