@@ -189,7 +189,7 @@
     },
     {
       "name": "azure-devops-integration",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "integrations",
       "risk": "network",
       "requires": [
@@ -2794,14 +2794,14 @@
     },
     {
       "name": "work-item-tracking",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "coding",
-      "risk": "writes-files",
+      "risk": "network",
       "requires": [
         "git",
         "node"
       ],
-      "description": "Keeps a backlog of epics and stories as Markdown files in the repository, with a generated board, stable IDs, dependencies, a definition-of-ready check and a neutral work item format that other tools can read and write - so a project can be tracked offline without Jira or Azure DevOps. Use when the user wants stories or epics kept as files in the repo, asks for a board or backlog without an external tracker, wants a local backlog checked for vague or unready stories, or when the software-factory skill needs stories to import.",
+      "description": "Keeps a backlog of epics and stories in one neutral format, as Markdown files in the repository with a generated board, or synced to Jira Cloud or Azure Boards with a script - with stable IDs, dependencies and a definition-of-ready check. Use when the user wants stories or epics kept as files in the repo, asks for a board or backlog without an external tracker, wants a backlog checked for vague or unready stories, wants a whole list of prepared epics and stories loaded into Jira or Azure Boards without duplicates, or when the software-factory skill needs stories to import.",
       "path": "skills/work-item-tracking"
     }
   ],
@@ -4228,7 +4228,7 @@
     },
     {
       "name": "issue-sync",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "devops",
       "risk": "network",
       "requires": [
@@ -5221,6 +5221,17 @@
       "description": "Axiom's remote MCP server: query logs, traces and events in your datasets, signed in with Axiom OAuth.",
       "homepage": "https://axiom.co/docs",
       "path": "mcp/axiom.json"
+    },
+    {
+      "name": "azure-devops",
+      "version": "0.1.0",
+      "category": "integrations",
+      "risk": "network",
+      "transport": "stdio",
+      "auth": "none",
+      "description": "Microsoft's local Azure DevOps MCP server: work items, repositories, pull requests, pipelines and wikis of one organisation. Install with --mcp-set AZURE_DEVOPS_ORG=<organisation>. It asks you to sign in to Microsoft the first time. Version pinned.",
+      "homepage": "https://github.com/microsoft/azure-devops-mcp",
+      "path": "mcp/azure-devops.json"
     },
     {
       "name": "azure",

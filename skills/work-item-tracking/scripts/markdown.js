@@ -6,11 +6,10 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { STATUSES } = require('./work-item');
+const { STATUSES, oneLine, bodyOf, readBody } = require('./work-item');
 
 const COLUMNS = [['todo', 'To do'], ['in_progress', 'In progress'], ['in_review', 'In review'], ['done', 'Done'], ['cancelled', 'Cancelled']];
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'item';
-const oneLine = (s) => String(s || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
 const plain = /^[A-Za-z0-9][\w .,()/-]*$/;
 const scalar = (s) => (s === '' || plain.test(s) ? s : JSON.stringify(s));
 const list = (v) => `[${v.map((x) => (x.includes(',') ? JSON.stringify(oneLine(x)) : scalar(oneLine(x)))).join(', ')}]`;
@@ -63,15 +62,8 @@ function openMarkdown(root) {
     if (!field('id')) throw bad('no id in the frontmatter');
     const status = field('status') || 'todo';
     if (!STATUSES.includes(status)) throw bad(`status "${status}" must be one of ${STATUSES.join(', ')}`);
-    const [intro, ...sections] = (m[2] || '').split(/^## +/m);
-    const section = (name) => {
-      const hit = sections.find((s) => s.toLowerCase().startsWith(name));
-      return hit ? hit.slice(hit.indexOf('\n') + 1).trim() : '';
-    };
     return {
-      key: field('id'), url: url(file), type, title: field('title'), description: intro.trim(),
-      acceptanceCriteria: section('acceptance criteria').split(/^[-*] +/m).map((c) => oneLine(c).replace(/^AC\d+: */, '')).filter(Boolean),
-      outOfScope: section('out of scope'), statusCategory: status, labels: many('labels'), parentKey: field('epic') || null,
+      key: field('id'), url: url(file), type, title: field('title'), ...readBody(m[2] || ''), statusCategory: status, labels: many('labels'), parentKey: field('epic') || null,
       dependsOn: many('depends_on'), requirementIds: many('requirements'), priority: field('priority'), size: field('size'),
       externalKey: field('external_key'), rev: crypto.createHash('sha256').update(text).digest('hex').slice(0, 12), file,
     };
@@ -146,10 +138,7 @@ function openMarkdown(root) {
         `id: ${id}`, epic && `epic: ${epic}`, `title: ${scalar(title)}`, 'status: todo', 'labels: []', `priority: ${scalar(oneLine(w.priority))}`, w.type === 'story' && `size: ${scalar(oneLine(w.size))}`,
         `requirements: ${list(w.requirementIds || [])}`, `depends_on: ${list((w.dependsOn || []).map((d) => resolve(d, title)))}`, `external_key: ${JSON.stringify(oneLine(w.externalKey))}`,
       ].filter(Boolean);
-      const body = [(w.description || '').trim()];
-      if (w.type === 'story') body.push(`## Acceptance criteria\n\n${(w.acceptanceCriteria || []).map((c, i) => `- AC${i + 1}: ${oneLine(c)}`).join('\n')}`);
-      if (w.outOfScope) body.push(`## Out of scope\n\n${w.outOfScope.trim()}`);
-      files.push([w.type === 'epic' ? path.join(epicDirs[id], 'epic.md') : path.join(epicDirs[epic], `${id}-${slug(title)}`, 'story.md'), `---\n${head.join('\n')}\n---\n\n${body.join('\n\n').trim()}\n`]);
+      files.push([w.type === 'epic' ? path.join(epicDirs[id], 'epic.md') : path.join(epicDirs[epic], `${id}-${slug(title)}`, 'story.md'), `---\n${head.join('\n')}\n---\n\n${bodyOf(w)}\n`]);
     }
     for (const [file, text] of files) writeAtomic(file, text);
     refresh();

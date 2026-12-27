@@ -122,6 +122,7 @@ async function run(opts) {
   }
   const must = async (...args) => {
     const out = await engine(...args);
+    if (out.warning) log(`  ${out.warning}`);
     if (out.refused) throw new StepFailed(out.refused);
     return out;
   };
@@ -485,7 +486,7 @@ async function run(opts) {
     const { report } = await must('report');
     log(read(path.join(where.main, report)).split('\n').slice(0, 3).join('\n'));
     log(`stopped: ${reason}. Report: ${report}`);
-    if (reason === 'done') deliver(report);
+    if (reason === 'done') await deliver(report);
     if (stopped) return 130;
     return CODES[reason] ?? 4;
   } finally {
@@ -493,7 +494,12 @@ async function run(opts) {
   }
 
   // Only what the contract allows. A person merges.
-  function deliver(report) {
+  async function deliver(report) {
+    if (config.wiki.kind !== 'none') {
+      const docs = [state().brief, '.planning/REQUIREMENTS.md', report].filter((f) => /\.md$/i.test(f) && fs.existsSync(path.join(where.main, f)));
+      const out = await engine('publish', ...docs).catch((e) => ({ refused: e.message }));
+      log(out.refused ? `not published: ${out.refused}` : `published: ${out.pages.join(', ')}`);
+    }
     if (!config.git.push) return;
     git(where.main, 'push', '-u', 'origin', integration);
     log(`pushed ${integration}`);

@@ -40,6 +40,11 @@ function parseArgs(argv) {
     else if (a === '--hook') opts.hookNames = csv(next());
     else if (a === '--rule' || a === '-r') opts.rules = csv(next());
     else if (a === '--mcp') opts.mcp = csv(next());
+    else if (a === '--mcp-set') {
+      const [, name, value] = /^([A-Z][A-Z0-9_]*)=(.+)$/.exec(next()) || [];
+      if (!name) throw new Error('--mcp-set needs NAME=value');
+      (opts.mcpValues ||= {})[name] = value;
+    }
     else if (a === '--hooks') opts.withHooks = true;
     else if (a === '--profile' || a === '-P') opts.profiles = csv(next());
     else if (a === '--category' || a === '-c') opts.categories = csv(next());
@@ -99,6 +104,8 @@ Options
                        all skills, agents, commands and rules are installed)
       --mcp <a,b>      Also register these MCP servers (see "kete-loom list"). Remote
                        servers sign in with OAuth; none need a token in a config file.
+      --mcp-set <N=v>  Fill in a name a server needs, such as AZURE_DEVOPS_ORG=contoso
+                       (or set the variable of that name while you install)
       --hooks          Also install every hook not marked opt-in (name those with --hook, or
                        use --profile strict). Hooks run around the agent's tool calls and are
                        registered in each host's config, including Claude Code's and Gemini
@@ -367,7 +374,7 @@ function install(opts) {
   if (selected.rules.length && opts.rules) for (const host of linkedRuleHosts(opts)) results.push(...Rules.installRules(host, selected.rules, { home: opts.home || os.homedir(), dryRun: opts.dryRun }));
   if (selected.mcp.length && !opts.dir) {
     const all = Mcp.listMcp();
-    for (const host of mcpHosts(opts)) results.push(...Mcp.installMcp(host, selected.mcp, all, { scope: opts.scope, home: opts.home || os.homedir(), cwd: process.cwd(), dryRun: opts.dryRun }));
+    for (const host of mcpHosts(opts)) results.push(...Mcp.installMcp(host, selected.mcp, all, { scope: opts.scope, home: opts.home || os.homedir(), cwd: process.cwd(), dryRun: opts.dryRun, values: opts.mcpValues }));
   }
   results.push(...installHooks(selected.hooks, opts));
   report(results, opts);

@@ -14,10 +14,46 @@ const OURS = /^kete:(working|needs-info|blocked|integrated)$/;
 const CLOSED = ['done', 'cancelled'];
 
 function openTracker(where, config) {
-  const { kind } = config.tracker;
-  if (!['markdown', 'kete'].includes(kind)) throw new Refused(`the ${kind} tracker is not available yet; use markdown`);
   if (!fs.existsSync(SIBLING)) throw new Refused('the tracker needs the work-item-tracking skill (npx @ketecode/loom install --skill work-item-tracking)');
-  return require(path.join(SIBLING, 'markdown.js')).openMarkdown(where.main);
+  let tracker;
+  try {
+    tracker = require(path.join(SIBLING, 'open.js')).openTracker(config.tracker, where.main);
+  } catch (e) {
+    throw new Refused(`tracker: ${e.message}`);
+  }
+  return tracker.remote ? remembered(where, config, tracker) : tracker;
+}
+
+// A tracker in the cloud can be away for a while. The run goes on with the items as they were last read, and
+// `push` catches up later, because it compares instead of keeping a list of writes.
+function remembered(where, { tracker: { kind, project } }, tracker) {
+  const file = path.join(path.dirname(where.runs), 'tracker-cache', `${kind}-${crypto.createHash('sha256').update(project || '').digest('hex').slice(0, 8)}.json`);
+  const kept = {
+    ...tracker,
+    async list() {
+      try {
+        const items = await tracker.list();
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(`${file}.${process.pid}`, JSON.stringify(items));
+        fs.renameSync(`${file}.${process.pid}`, file);
+        kept.away = null;
+        return items;
+      } catch (e) {
+        if (e.code !== 'TRACKER_DOWN' || !fs.existsSync(file)) throw e;
+        kept.away = e.message;
+        return JSON.parse(fs.readFileSync(file, 'utf8'));
+      }
+    },
+    async comments(key) {
+      try {
+        return await tracker.comments(key);
+      } catch (e) {
+        if (e.code !== 'TRACKER_DOWN') throw e;
+        return [`(comments could not be read: ${e.message})`];
+      }
+    },
+  };
+  return kept;
 }
 
 // A work item as the engine's story.
@@ -82,8 +118,19 @@ function look(story, item) {
   return ['todo', null];
 }
 
-// Shows the run in the tracker. Only a person sets an item to done.
+// Shows the run in the tracker. Only a person sets an item to done. Answers with what went wrong in the cloud: the
+// command itself is done by then, and the next one tries again.
 async function push(tracker, load) {
+  try {
+    await compare(tracker, load);
+    return null;
+  } catch (e) {
+    if (!tracker.remote) throw e;
+    return `the tracker does not show this yet: ${e.message}`;
+  }
+}
+
+async function compare(tracker, load) {
   for (let tries = 0; ; tries++) {
     try {
       return await show(tracker, load());
@@ -96,12 +143,13 @@ async function push(tracker, load) {
 
 async function show(tracker, s) {
   const items = new Map((await tracker.list()).map((i) => [i.key, i]));
+  if (tracker.away) throw new Error(tracker.away);
   for (const story of Object.values(s.stories)) {
     const item = story.key && items.get(story.key);
     if (!item || CLOSED.includes(item.statusCategory) || story.state === 'released') continue;
     const [statusCategory, label] = look(story, item);
     const labels = [...item.labels.filter((l) => !OURS.test(l)), ...(label ? [label] : [])];
-    if (item.statusCategory !== statusCategory || item.labels.join() !== labels.join()) await tracker.update(item.key, { statusCategory, labels }, item.rev);
+    if (item.statusCategory !== statusCategory || [...item.labels].sort().join() !== [...labels].sort().join()) await tracker.update(item.key, { statusCategory, labels }, item.rev);
     if (['parked', 'needs_info'].includes(story.state) && story.reason) {
       const id = `${s.run}:${story.id}:${story.attempt}:${crypto.createHash('sha256').update(story.reason).digest('hex').slice(0, 8)}`;
       await tracker.comment(item.key, `This story needs a person:\n\n${story.reason}\n\n— Kete (agent)`, id);

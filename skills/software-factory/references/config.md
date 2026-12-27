@@ -21,7 +21,8 @@ Every key is optional; these are the defaults. Unknown keys and wrong types are 
 ```
 
 - `mode`: `guided` stops for approval at each stage; `auto` asks once, before the start.
-- `tracker.kind`: `markdown`, `kete`, `jira` or `azure-boards`. `wiki.kind`: `none`, `confluence` or `azure-wiki`.
+- `tracker.kind`: `markdown`, `kete` (the same files; Kete Code has no board for them yet), `jira` or `azure-boards`. The last two need `tracker.project` (the Jira key, the Azure DevOps project name) and read their sign-in from the environment; the `work-item-tracking` skill says which variables. `tracker.area` narrows it to one Jira component or Azure area path.
+- `wiki.kind`: `none`, `confluence` or `azure-wiki`, with `wiki.space`: the Confluence space key, or the name of the Azure wiki (`Project/Wiki name` when the tracker is not Azure Boards). Naming a wiki here lets the factory write to it: `publish <file.md>...` puts documents below one page for the run. It never changes a page a person wrote or edited.
 - `git.integration`: must contain `{run}`, so two runs never share a branch.
 - `parallel`: 1 to 3 stories at a time.
 - `budget.hours`: time since signing, without pauses. `spendUsd` only works on hosts that report spend; otherwise sessions and hours are the budget.

@@ -149,12 +149,12 @@ test('stories added to the backlog during a run are reported, not started', asyn
   assert.strictEqual(Object.keys((await r.ok('status')).stories).length, 3);
 });
 
-test('preflight says when the chosen tracker is not available', async () => {
+test('preflight says what the chosen tracker still needs', async () => {
   const r = repo({ tracker: { kind: 'jira', project: 'CLINIC' } });
   await r.ok('init', 'docs/brief.md', '--run', 'clinic');
   const { code, out } = await r.f('preflight');
   assert.strictEqual(code, 1);
-  assert.match(out.checks.find((c) => c.name === 'tracker').note, /jira tracker is not available/);
+  assert.match(out.checks.find((c) => c.name === 'tracker').note, /tracker: set JIRA_SITE/);
 });
 
 test('frontmatter the tracker does not understand is refused, not dropped', () => {

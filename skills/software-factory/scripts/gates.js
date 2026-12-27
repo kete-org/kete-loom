@@ -30,6 +30,9 @@ function windowsProgram(program, cwd, env) {
 
 // Runs one command without a shell and appends its output to the log.
 // shortcut: a timeout ends the command but not programs it left running, use process groups if that bites
+// The project's own commands have no business in the tracker.
+const withoutTracker = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:JIRA_API_TOKEN|AZURE_DEVOPS_TOKEN|AZURE_DEVOPS_EXT_PAT)$/i.test(k)));
+
 function runCommand(command, cwd, log, minutes) {
   const argv = Array.isArray(command) ? command : command.trim().split(/\s+/);
   const label = argv.join(' ');
@@ -42,7 +45,7 @@ function runCommand(command, cwd, log, minutes) {
   try {
     fs.writeSync(fd, `$ ${label}\n`);
     // CI=true keeps test runners from starting in watch mode.
-    const r = spawnSync(shell ? argv[0].replace(/\//g, '\\') : argv[0], argv.slice(1), { cwd, shell, stdio: ['ignore', fd, fd], env: { ...process.env, CI: 'true' }, timeout: minutes * 60000, killSignal: 'SIGKILL' });
+    const r = spawnSync(shell ? argv[0].replace(/\//g, '\\') : argv[0], argv.slice(1), { cwd, shell, stdio: ['ignore', fd, fd], env: { ...withoutTracker(process.env), CI: 'true' }, timeout: minutes * 60000, killSignal: 'SIGKILL' });
     const timedOut = Boolean(r.error) && r.error.code === 'ETIMEDOUT';
     if (r.error && !timedOut) throw new Refused(`could not start ${argv[0]} (${r.error.message})`);
     const exit = timedOut || r.status === null ? 124 : r.status;

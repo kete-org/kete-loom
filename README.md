@@ -8,7 +8,7 @@
 Tested skills, subagents, commands and hooks for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Kete Code and Kiro.</p>
 
 <!-- counts:start -->
-<p align="center">274 skills · 70 agents · 74 commands · 19 rules · 22 hooks · 120 MCP servers</p>
+<p align="center">274 skills · 70 agents · 74 commands · 19 rules · 22 hooks · 121 MCP servers</p>
 <!-- counts:end -->
 
 <!-- languages:start -->
@@ -640,7 +640,7 @@ The approach is adapted from [Task Observer](https://github.com/rebelytics/one-s
 | [`web-pentest`](skills/web-pentest/SKILL.md) | security | network | Runs authorised black-box discovery against a web application you own or are contracted in writing to test, requiring an explicit scope, target list and rate limit up front and refusing anything without them, then performing content and parameter discovery with ffuf - auto-calibration, status and size filters, recursion and raw authenticated requests - reading the hits in context, and confirming findings without mutating or destroying data. |
 | [`web-performance`](skills/web-performance/SKILL.md) | coding | runs-commands | Measures and improves page speed against Core Web Vitals (LCP, INP, CLS) using field data from CrUX or real-user monitoring and lab runs in Lighthouse and DevTools, then fixes the actual bottleneck, whether that is image and font delivery, render-blocking resources, HTTP caching, or too much JavaScript on the main thread. |
 | [`web-scraping`](skills/web-scraping/SKILL.md) | data | network | Responsible, reliable website scraping and crawling, checking robots.txt and the site's terms before fetching, looking for an official API or feed first, throttling requests with backoff and an identifying User-Agent, parsing static HTML with selectors versus driving a headless browser only when the page needs JavaScript, walking pagination, detecting layout changes, and storing raw responses separately from parsed records. |
-| [`work-item-tracking`](skills/work-item-tracking/SKILL.md) | coding | writes-files | Keeps a backlog of epics and stories as Markdown files in the repository, with a generated board, stable IDs, dependencies, a definition-of-ready check and a neutral work item format that other tools can read and write - so a project can be tracked offline without Jira or Azure DevOps. |
+| [`work-item-tracking`](skills/work-item-tracking/SKILL.md) | coding | network | Keeps a backlog of epics and stories in one neutral format, as Markdown files in the repository with a generated board, or synced to Jira Cloud or Azure Boards with a script - with stable IDs, dependencies and a definition-of-ready check. |
 <!-- catalog:end -->
 
 ## Agents
@@ -928,6 +928,7 @@ Every Monday a check asks each remote server for its MCP greeting and looks up e
 | [`atlassian`](mcp/atlassian.json) | remote | OAuth | Atlassian's remote MCP server for Jira, Jira Service Management, Confluence, Bitbucket and Loom: issues, requests, pages, pull requests and search, signed in with Atlassian OAuth. |
 | [`aws-knowledge`](mcp/aws-knowledge.json) | remote | none | AWS's official Knowledge MCP server: search and read AWS documentation and guidance, and check which services are available in which region. Read-only, rate-limited; no AWS account or sign-in needed. |
 | [`axiom`](mcp/axiom.json) | remote | OAuth | Axiom's remote MCP server: query logs, traces and events in your datasets, signed in with Axiom OAuth. |
+| [`azure-devops`](mcp/azure-devops.json) | local | none | Microsoft's local Azure DevOps MCP server: work items, repositories, pull requests, pipelines and wikis of one organisation. Install with --mcp-set AZURE_DEVOPS_ORG=<organisation>. It asks you to sign in to Microsoft the first time. Version pinned. |
 | [`azure`](mcp/azure.json) | local | none | Microsoft's Azure MCP Server in read-only mode: look at Azure resources, logs, costs and best practices, using your az login. Version pinned. |
 | [`betterstack`](mcp/betterstack.json) | remote | OAuth | Better Stack's remote MCP server at its read-only address: logs, uptime monitors and incidents, signed in with Better Stack OAuth. |
 | [`brightdata`](mcp/brightdata.json) | remote | OAuth | Bright Data's remote MCP server: search and read public web pages through its network, signed in with Bright Data OAuth. Uses your Bright Data credit. |

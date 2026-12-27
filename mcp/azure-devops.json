@@ -1,0 +1,19 @@
+{
+  "name": "azure-devops",
+  "description": "Microsoft's local Azure DevOps MCP server: work items, repositories, pull requests, pipelines and wikis of one organisation. Install with --mcp-set AZURE_DEVOPS_ORG=<organisation>. It asks you to sign in to Microsoft the first time. Version pinned.",
+  "version": "0.1.0",
+  "category": "integrations",
+  "risk": "network",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@azure-devops/mcp@2.11.1",
+    "{AZURE_DEVOPS_ORG}"
+  ],
+  "auth": "none",
+  "requires": [
+    "npx"
+  ],
+  "homepage": "https://github.com/microsoft/azure-devops-mcp"
+}

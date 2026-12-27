@@ -3,7 +3,8 @@
     "We don't have Jira for this side project. Keep the epics and stories as markdown files in the repo and give me a board I can open",
     "Which stories in .planning/backlog aren't ready to build yet, and what's missing from each?",
     "Add these 6 stories to our local backlog with IDs and dependencies, and regenerate BOARD.md",
-    "I want the backlog to live next to the code so it gets reviewed in PRs, no external tracker"
+    "I want the backlog to live next to the code so it gets reviewed in PRs, no external tracker",
+    "I've got items.json with 3 epics and 22 approved stories. Load the lot into our Jira project SHOP, and it must not make duplicates if I run it twice"
   ],
   "should_not_trigger": [
     "Move CLINIC-142 to In Review in Jira and add a comment with the PR link",

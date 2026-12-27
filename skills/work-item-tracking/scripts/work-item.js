@@ -26,4 +26,23 @@ function specOf(item) {
   return crypto.createHash('sha256').update(JSON.stringify([title, description, acceptanceCriteria, outOfScope, requirementIds])).digest('hex').slice(0, 16);
 }
 
-module.exports = { STATUSES, PRIORITIES, problems, specOf };
+const oneLine = (s) => String(s || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+const criteriaOf = (text) => text.split(/^[-*] +/m).map((c) => oneLine(c).replace(/^AC\d+: */, '')).filter(Boolean);
+
+// The words of an item as one text, the same in every tracker, and back.
+function bodyOf(w, { criteria = true } = {}) {
+  const body = [(w.description || '').trim()];
+  if (criteria && w.type === 'story') body.push(`## Acceptance criteria\n\n${(w.acceptanceCriteria || []).map((c, i) => `- AC${i + 1}: ${oneLine(c)}`).join('\n')}`);
+  if (w.outOfScope) body.push(`## Out of scope\n\n${w.outOfScope.trim()}`);
+  return body.join('\n\n').trim();
+}
+function readBody(text) {
+  const [intro, ...sections] = text.split(/^## +/m);
+  const section = (name) => {
+    const hit = sections.find((s) => s.toLowerCase().startsWith(name));
+    return hit ? hit.slice(hit.indexOf('\n') + 1).trim() : '';
+  };
+  return { description: intro.trim(), acceptanceCriteria: criteriaOf(section('acceptance criteria')), outOfScope: section('out of scope') };
+}
+
+module.exports = { STATUSES, PRIORITIES, problems, specOf, oneLine, criteriaOf, bodyOf, readBody };

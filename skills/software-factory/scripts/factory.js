@@ -24,6 +24,7 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
                                        add or update stories, from the tracker unless a file is given
   story <id>                           what to build: the story, its folder, and what earlier attempts and people said
   holdout                              the folder for scenarios the builder must not see
+  publish <file.md>...                 put documents on the wiki the contract names
   reconcile                            bring changes people made in the tracker into the run, and show the run there
   preflight                            check what an unattended run needs
   sign                                 a person signs the contract
@@ -156,7 +157,11 @@ async function preflight(where, state) {
   }
   try {
     // Stories from a file need no tracker, but one that was asked for has to work.
-    if (tracked(state) || state.config.tracker.kind !== 'markdown') Tracking.openTracker(where, state.config);
+    if (tracked(state) || state.config.tracker.kind !== 'markdown') {
+      const tracker = Tracking.openTracker(where, state.config);
+      await tracker.list();
+      if (tracker.away) throw new Error(tracker.away);
+    }
     add('tracker', true, state.config.tracker.kind === 'kete' ? 'kete is not available yet; using the markdown files' : state.config.tracker.kind);
   } catch (e) {
     add('tracker', false, e.message);
@@ -209,6 +214,30 @@ const COMMANDS = {
   },
 
   reconcile: ({ store, where }) => reconcile(store, where),
+  async publish({ store, where, args }) {
+    const { state } = store.load();
+    const { wiki, tracker } = state.config;
+    if (!args.length) throw new Usage('publish needs at least one Markdown file');
+    if (wiki.kind === 'none') throw new Refused('the contract names no wiki');
+    if (!state.contract.signed) throw new Refused('the contract is not signed');
+    const files = args.map((f) => {
+      const file = fs.realpathSync(path.resolve(where.main, f));
+      const rel = path.relative(where.main, file).split(path.sep).join('/');
+      if (rel.startsWith('..') || path.isAbsolute(rel) || !/\.md$/i.test(rel)) throw new Usage(`${f} is not a Markdown file in this repository`);
+      return { rel, text: fs.readFileSync(file, 'utf8') };
+    });
+    const slash = wiki.kind === 'azure-wiki' && wiki.space ? wiki.space.indexOf('/') : -1;
+    const pages = [];
+    try {
+      const target = require(path.join(Tracking.SIBLING, 'wiki.js')).openWiki({ kind: wiki.kind, space: wiki.space && wiki.space.slice(slash + 1), project: slash > 0 ? wiki.space.slice(0, slash) : tracker.project });
+      const top = await target.put(`Factory run ${state.run}`, `What the factory run "${state.run}" was asked to build, and what it built.`, state.brief);
+      pages.push(top.url);
+      for (const { rel, text } of files) pages.push((await target.put(`${state.run}: ${(/^# +(.+)$/m.exec(text) || [])[1] || rel}`, text, rel, top.id)).url);
+    } catch (e) {
+      throw new Refused(`wiki: ${e.message}${pages.length ? ` (written before that: ${pages.join(', ')})` : ''}`);
+    }
+    return { pages };
+  },
 
   preflight: ({ store, where }) => preflight(where, store.load().state),
 
@@ -430,7 +459,7 @@ async function reconcile(store, where) {
     return found.events;
   });
   if (found.report.changed.length) saveContract(where, after.state, current(where.main, state.brief).text);
-  return { tracker: tracker.name, signed: after.state.contract.signed, ...found.report };
+  return { tracker: tracker.name, ...(tracker.away ? { warning: `${tracker.away}; using the stories as they were last read` } : {}), signed: after.state.contract.signed, ...found.report };
 }
 
 // The story in the arguments, with the folder it is built in.
@@ -490,14 +519,19 @@ async function main(argv) {
     const where = locate(process.cwd());
     const store = command === 'init' ? null : openRun(where, opts, command);
     let out;
+    let warning;
     try {
       out = store ? await COMMANDS[command]({ store, where, args, opts }) : init({ where, args, opts });
     } finally {
       // Also after a refusal: a refused claim may have parked a story a person cancelled.
       if (SHOWN.includes(command)) {
         const { state } = store.load();
-        if (tracked(state)) await Tracking.push(Tracking.openTracker(where, state.config), () => store.load().state);
+        if (tracked(state)) warning = await Tracking.push(Tracking.openTracker(where, state.config), () => store.load().state);
       }
+    }
+    if (warning) {
+      if (opts.json) out.warning = warning;
+      else console.error(`warning: ${warning}`);
     }
     print(out, opts.json);
     if (out.ok === false) process.exitCode = 1;

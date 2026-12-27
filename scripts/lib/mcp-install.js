@@ -75,6 +75,36 @@ const MCP_HOSTS = ['claude', 'codex', 'gemini', 'cursor', 'copilot', 'opencode',
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// A server that differs per organisation has one {NAME} in its url or args. The value is a plain name, comes from
+// --mcp-set or the environment at install time, and is read back from the host's own file on an update.
+const holeOf = (s) => (/\{([A-Z][A-Z0-9_]*)\}/.exec(JSON.stringify([s.url, s.args])) || [])[1];
+const PLAIN_NAME = '[A-Za-z0-9][A-Za-z0-9-]{0,62}';
+const fill = (s, value) => ({ ...JSON.parse(JSON.stringify(s).replaceAll(`{${holeOf(s)}}`, value)), template: s });
+function valueIn(text, template, hole) {
+  const parts = template.split(`{${hole}}`).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return (new RegExp(parts.join(`(${PLAIN_NAME})`)).exec(text) || [])[1];
+}
+// Whether an entry is one we wrote, whatever name was filled in.
+function ours(host, have, s) {
+  const t = s.template || s;
+  const want = RENDER[host](t);
+  if (!have || !want) return false;
+  const hole = holeOf(t);
+  if (!hole) return same(have, want);
+  const value = valueIn(JSON.stringify(have), JSON.stringify(want), hole);
+  return Boolean(value) && same(have, RENDER[host](fill(t, value)));
+}
+function known(host, s, file) {
+  if (!file || !fs.existsSync(file)) return undefined;
+  if (host === 'codex') return valueIn(fs.readFileSync(file, 'utf8'), tomlTable(s), holeOf(s));
+  try {
+    const have = JSON_HOSTS[host].holder(readJson(file))[s.dir];
+    return have && valueIn(JSON.stringify(have), JSON.stringify(RENDER[host](s) || ''), holeOf(s));
+  } catch {
+    return undefined; // Unreadable: jsonRegister reports it.
+  }
+}
+
 function pruneJson(data) {
   const empty = (v) => v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length;
   if (data.mcp && empty(data.mcp.servers)) delete data.mcp.servers;
@@ -98,7 +128,7 @@ function jsonRegister(host, servers, { file, dryRun }) {
       return { name: s.dir, action: 'skipped', reason, dest: file };
     }
     const have = holder[s.dir];
-    if (have && !same(have, want)) return { name: s.dir, action: 'skipped', reason: `a server named ${s.dir} already exists there and wasn't installed by kete-loom`, dest: file };
+    if (have && !ours(host, have, s)) return { name: s.dir, action: 'skipped', reason: `a server named ${s.dir} already exists there and wasn't installed by kete-loom`, dest: file };
     holder[s.dir] = want;
     return { name: s.dir, action: have ? 'updated' : 'installed', dest: file };
   });
@@ -116,14 +146,14 @@ function jsonUnregister(host, servers, { file, dryRun }) {
     return [];
   }
   const holder = JSON_HOSTS[host].holder(data);
-  const gone = servers.filter((s) => holder[s.dir] && RENDER[host](s) && same(holder[s.dir], RENDER[host](s)));
+  const gone = servers.filter((s) => ours(host, holder[s.dir], s));
   if (!gone.length) return [];
   for (const s of gone) delete holder[s.dir];
   pruneJson(data);
   if (!dryRun) {
     if (JSON_HOSTS[host].standalone && !Object.keys(data).length) fs.rmSync(file);
     else writeAtomic(file, JSON.stringify(data, null, 2) + '\n');
-    const oursLeft = listMcp().some((s) => holder[s.dir] && RENDER[host](s) && same(holder[s.dir], RENDER[host](s)));
+    const oursLeft = listMcp().some((s) => ours(host, holder[s.dir], s));
     if (!oursLeft && !JSON.stringify(data).includes('kete-loom')) dropBackup(file);
   }
   return gone.map((s) => ({ name: s.dir, action: 'removed', dest: file }));
@@ -140,7 +170,10 @@ const blockNames = (text) => [...((TOML_BLOCK_RE.exec(text) || [''])[0].matchAll
 
 function codexWrite(file, text, names, all, dryRun) {
   const rest = text.replace(TOML_BLOCK_RE, '\n').trimEnd();
-  const tables = all.filter((s) => names.includes(s.dir)).map(tomlTable);
+  const tables = all.filter((s) => names.includes(s.dir)).map((s) => {
+    const value = holeOf(s) && valueIn(text, tomlTable(s), holeOf(s));
+    return tomlTable(value ? fill(s, value) : s);
+  });
   const next = tables.length ? `${rest ? `${rest}\n\n` : ''}${TOML_START}\n${tables.join('\n\n')}\n${TOML_END}\n` : rest ? `${rest}\n` : '';
   if (dryRun || next === text) return;
   if (next) writeAtomic(file, next);
@@ -160,7 +193,7 @@ function codexRegister(servers, all, { file, dryRun }) {
     return { name: s.dir, action: ours.includes(s.dir) ? 'updated' : 'installed', dest: file };
   });
   const names = [...new Set([...ours, ...rows.filter((r) => r.action !== 'skipped').map((r) => r.name)])];
-  codexWrite(file, text, names, all, dryRun);
+  codexWrite(file, text, names, all.map((s) => servers.find((x) => x.dir === s.dir) || s), dryRun);
   return rows;
 }
 
@@ -274,24 +307,34 @@ function fileFor(host, scope, home, cwd) {
 }
 
 // Registers servers with one host. Returns rows { target, kind, name, action, dest, reason?, note? }.
-function installMcp(host, servers, all, { scope = 'user', home, cwd = process.cwd(), dryRun = false }) {
+function installMcp(host, servers, all, { scope = 'user', home, cwd = process.cwd(), dryRun = false, values = {} }) {
+  const unfilled = [];
+  servers = servers.flatMap((s) => {
+    const hole = holeOf(s);
+    if (!hole) return [s];
+    const value = values[hole] || process.env[hole] || (host === 'claude' && scope === 'user' ? undefined : known(host, s, fileFor(host, scope, home, cwd)));
+    if (value && new RegExp(`^${PLAIN_NAME}$`).test(value)) return [fill(s, value)];
+    unfilled.push({ target: host, kind: 'mcp', name: s.dir, action: 'skipped', reason: `${value ? `"${value}" is not a plain name for ${hole}` : `it needs ${hole}`}; add --mcp-set ${hole}=<name>`, dest: '' });
+    return [];
+  });
+  if (!servers.length) return unfilled;
   let rows;
   if (host === 'claude' && scope === 'user') rows = claudeUserRegister(servers, { home, dryRun });
   else {
     const file = fileFor(host, scope, home, cwd);
     if (!file) {
       const reason = host === 'copilot' ? "Copilot CLI reads the project's .mcp.json, which kete-loom writes for Claude Code" : `${host} has no ${scope} MCP config`;
-      return servers.map((s) => ({ target: host, kind: 'mcp', name: s.dir, action: 'skipped', reason, dest: '' }));
+      return [...unfilled, ...servers.map((s) => ({ target: host, kind: 'mcp', name: s.dir, action: 'skipped', reason, dest: '' }))];
     }
     rows = host === 'codex' ? codexRegister(servers, all, { file, dryRun }) : jsonRegister(host, servers, { file, dryRun });
   }
-  return rows.map((r) => {
+  return unfilled.concat(rows.map((r) => {
     const s = servers.find((x) => x.dir === r.name);
     let note;
     if (r.action !== 'skipped' && s && http(s) && SIGN_IN[host]) note = `Remote MCP servers sign in with OAuth. ${host}: ${SIGN_IN[host]('<server>')}.`;
     else if (r.action !== 'skipped' && s && s.env) note = `Set ${s.env.join(', ')} in your environment before you start ${host}${host === 'kiro' ? ', and approve it under "Mcp Approved Env Vars" in Kiro' : ''}; kete-loom never stores its value.`;
     return { target: host, kind: 'mcp', ...r, ...(note ? { note } : {}) };
-  });
+  }));
 }
 
 function uninstallMcp(host, servers, all, { scope = 'user', home, cwd = process.cwd(), dryRun = false }) {
@@ -318,7 +361,7 @@ function registeredMcp(host, all, { scope = 'user', home, cwd = process.cwd() })
     return [];
   }
   const holder = JSON_HOSTS[host].holder(data);
-  return all.filter((s) => holder[s.dir] && RENDER[host](s) && same(holder[s.dir], RENDER[host](s))).map((s) => s.dir);
+  return all.filter((s) => ours(host, holder[s.dir], s)).map((s) => s.dir);
 }
 
 module.exports = { MCP_HOSTS, MCP_DIR, listMcp, RENDER, installMcp, uninstallMcp, registeredMcp, tomlTable };

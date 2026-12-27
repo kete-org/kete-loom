@@ -187,3 +187,29 @@ test('no pack signs you in to more than a handful of services', () => {
   const oauth = new Set(listMcp().filter((s) => s.auth === 'oauth').map((s) => s.dir));
   for (const [name, p] of Object.entries(profiles)) if (p.mcp) assert.ok(p.mcp.filter((n) => oauth.has(n)).length <= 5, name);
 });
+
+test('a server that differs per organisation needs its name, keeps it on an update, and uninstalls', () => {
+  const home = tmp();
+  for (const d of ['.codex', '.cursor']) fs.mkdirSync(path.join(home, d), { recursive: true });
+  const to = ['--home', home, '--target', 'cursor,codex', '--mcp', 'azure-devops'];
+  const env = { ...process.env };
+  delete env.AZURE_DEVOPS_ORG;
+  const go = (...args) => execFileSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env });
+  const cursor = () => fs.existsSync(path.join(home, '.cursor', 'mcp.json')) && readJson(home, '.cursor', 'mcp.json').mcpServers['azure-devops'].args.at(-1);
+  const codex = () => (/@azure-devops\/mcp@[\d.]+","([^"]+)"\]/.exec(fs.existsSync(path.join(home, '.codex', 'config.toml')) ? fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8') : '') || [])[1];
+
+  assert.match(go('install', ...to), /it needs AZURE_DEVOPS_ORG/);
+  assert.match(go('install', ...to, '--mcp-set', 'AZURE_DEVOPS_ORG=a b'), /not a plain name/);
+  assert.strictEqual(cursor(), false);
+  go('install', ...to, '--mcp-set', 'AZURE_DEVOPS_ORG=contoso');
+  assert.deepStrictEqual([cursor(), codex()], ['contoso', 'contoso']);
+  // Again without the name, and together with another server: the name stays.
+  go('install', '--home', home, '--target', 'cursor,codex', '--mcp', 'azure-devops,playwright');
+  go('install', '--home', home, '--target', 'codex', '--mcp', 'playwright');
+  assert.deepStrictEqual([cursor(), codex()], ['contoso', 'contoso']);
+  go('install', ...to, '--mcp-set', 'AZURE_DEVOPS_ORG=fabrikam');
+  assert.deepStrictEqual([cursor(), codex()], ['fabrikam', 'fabrikam']);
+  go('uninstall', '--home', home, '--target', 'cursor,codex');
+  assert.ok(!fs.existsSync(path.join(home, '.cursor', 'mcp.json')));
+  assert.strictEqual(codex(), undefined);
+});
