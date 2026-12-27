@@ -188,7 +188,7 @@ It also stops packages already reported as malicious, and GitHub Actions that ar
 - **Placed for 2025.** Most scanner rules still carry 2021 labels, where the same number can mean another risk, so findings are sorted by weakness type instead.
 - **It asks what code can't show,** such as who gets the alerts.
 
-It changes nothing in your code and won't call your app "compliant": the list is a starting point, not a certificate. Scanners are optional. It is part of `--profile security` and needs the full install (`npx @ketecode/loom install`), because it includes a script. How well it finds problems [hasn't been measured yet](docs/testing/owasp-top-10-validation.md).
+It changes nothing in your code and won't call your app "compliant": the list is a starting point, not a certificate. Scanners are optional. It is part of `--profile security` and needs the full install (`npx @ketecode/loom install`), because it includes a script. On our small sample app it found 10 to 12 of 12 planted weaknesses in three runs, but the same model [did as well without it](docs/testing/owasp-top-10-validation.md). What it adds is the record of what was checked, not proven extra findings.
 
 ## Checking a mobile app's security
 
