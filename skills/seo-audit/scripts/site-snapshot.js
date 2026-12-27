@@ -316,7 +316,10 @@ async function readSitemaps(origin, rules, pause) {
     if (res.truncated) out.cut = true;
     const index = /<(?:\w+:)?sitemapindex\b/i.test(xml);
     // image:loc and video:loc are files on the page, not pages.
+    const texts = new Set(); // Reading an address is slow, so read a repeated one once.
     for (const m of xml.matchAll(isText ? /^\ufeff?[ \t]*(https?:\/\/\S+)/gim : /<(?:(?!image:|video:)\w+:)?loc>\s*(?:<!\[CDATA\[)?([^<]*)/gi)) {
+      if (texts.has(m[1])) continue;
+      texts.add(m[1]);
       const u = resolve(entities(m[1].replace(/\]\]>\s*$/, '').trim()), url);
       if (!u) continue;
       if (index) {

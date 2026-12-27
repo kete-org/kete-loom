@@ -4,7 +4,7 @@ description: Technical, on-page and AI-search audit of a website or its source c
 license: MIT
 compatibility: Any Agent Skills host. Works on a codebase offline; live checks need network access and Node 18+ for the bundled scripts. Search Console and analytics data come from the user.
 metadata:
-  kete-loom/version: "0.2.1"
+  kete-loom/version: "0.2.2"
   kete-loom/category: business
   kete-loom/risk: network
   kete-loom/requires: "node, curl"

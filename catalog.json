@@ -2281,7 +2281,7 @@
     },
     {
       "name": "seo-audit",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "business",
       "risk": "network",
       "requires": [
