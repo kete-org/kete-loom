@@ -37,6 +37,10 @@ Social sign-in
 
 `epic.md` has the same fields without `epic` and `size`, and a short goal as its text.
 
+## REQUIREMENTS.md
+
+`tracker.js coverage` reads every table with an `ID` and a `Priority` column in `.planning/REQUIREMENTS.md`. Rows whose `Status` is `dropped` or `deferred` don't count. If there is a `Source` column, it must say `from brief`, `from answer` or `assumed`.
+
 ## Items file for `tracker.js create`
 
 ```json

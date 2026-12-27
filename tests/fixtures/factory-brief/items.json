@@ -1,0 +1,15 @@
+[
+  { "type": "epic", "externalKey": "shelf:loans", "title": "Tools and loans", "description": "Always know who has which tool.", "priority": "must" },
+  { "type": "story", "externalKey": "shelf:skeleton", "parentKey": "shelf:loans", "title": "Walking skeleton: add and list a tool", "description": "As a volunteer, I want to add a tool and see it, so that the shelf is no longer on paper.",
+    "acceptanceCriteria": ["Given an empty shelf, when I add \"Drill\" and list the tools, then I see \"Drill\".", "Given a shelf with \"Drill\", when I add \"Drill\" again, then I am told it exists and the exit code is 1.", "Given a clean clone, when I run the setup and test commands from the README, then the tests pass.", "Given a command that is killed while saving, when I list the tools, then I see the shelf as it was before."],
+    "outOfScope": "Lending", "priority": "must", "size": "M", "requirementIds": ["TOOL-01", "DATA-01"], "dependsOn": [] },
+  { "type": "story", "externalKey": "shelf:lend", "parentKey": "shelf:loans", "title": "Lend a tool", "description": "As a volunteer, I want to record who takes a tool, so that I know where it is.",
+    "acceptanceCriteria": ["Given \"Drill\" is in, when I lend it to Ama for 7 days, then the list shows Ama and the date in 7 days.", "Given Ama has \"Drill\", when I lend it to Kofi, then I am told Ama has it and nothing changes."],
+    "priority": "must", "size": "S", "requirementIds": ["LOAN-01", "LOAN-02"], "dependsOn": ["shelf:skeleton"] },
+  { "type": "story", "externalKey": "shelf:return", "parentKey": "shelf:loans", "title": "Take a tool back", "description": "As a volunteer, I want to take a tool back, so that it can be lent again.",
+    "acceptanceCriteria": ["Given Ama has \"Drill\", when I take it back, then it is in and Ama's name is not in the file.", "Given \"Drill\" is in, when I take it back, then I am told it was not out and the exit code is 1."],
+    "priority": "must", "size": "S", "requirementIds": ["LOAN-03"], "dependsOn": ["shelf:lend"] },
+  { "type": "story", "externalKey": "shelf:overdue", "parentKey": "shelf:loans", "title": "List overdue tools", "description": "As a volunteer, I want to see what is late, so that I can call people.",
+    "acceptanceCriteria": ["Given one tool due yesterday and one due tomorrow, when I list overdue tools, then I see only the first.", "Given several overdue tools, when I list them, then the oldest is first.", "Given 5,000 tools, when I list overdue tools, then it takes under a second.", "Given a command that does not exist, when I run it, then I see the commands and the exit code is 2."],
+    "priority": "must", "size": "S", "requirementIds": ["LOAN-04", "PERF-01", "CLI-01"], "dependsOn": ["shelf:lend"] }
+]

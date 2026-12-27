@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "The brief in docs/brief.md is agreed. Write the requirements with their source and a backlog that covers every one of them",
+    "Turn this finished product brief into epics and small stories, walking skeleton first, and show me which requirements you assumed",
+    "Two epics are done and we learned the import is harder than we thought. Split and reorder the remaining factory stories without changing what we promised",
+    "Make sure every must have in REQUIREMENTS.md has a story that builds it, and write the ones that are missing"
+  ],
+  "should_not_trigger": [
+    "Is my brief good enough to start building, or what do you still need to know?",
+    "Write the implementation plan for ST-004 with the files and tests",
+    "Check that the plan for ST-004 has a task for each acceptance criterion",
+    "Write one user story for letting admins reset a password"
+  ]
+}

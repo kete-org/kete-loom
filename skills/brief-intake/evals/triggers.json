@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Here's docs/brief.md for a tool lending app for our street. Is there enough in it to start building the whole thing, or what do you still need from me?",
+    "I want an app where parents book swimming lessons for their kids, start to finish, you build it. What do you need to know before you start?",
+    "Before we kick off the factory run, check the brief for holes and ask me everything in one go",
+    "my boss gave me this one pager for a stock tracker, can you turn it into requirements and a backlog the agents can build from without coming back to me every hour"
+  ],
+  "should_not_trigger": [
+    "Write a PRD for the new export feature so I can discuss it with sales and support on Thursday",
+    "The ticket says 'users can archive projects'. What's unclear in it before I plan the change in our Rails app?",
+    "I have a vague idea about something with recipes and AI, help me think through what it could be",
+    "Break epic SHOP-120 into Jira stories with acceptance criteria"
+  ]
+}

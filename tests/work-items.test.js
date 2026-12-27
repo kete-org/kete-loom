@@ -219,3 +219,49 @@ test('a story cancelled while it is being built is not integrated', async () => 
   assert.match((await r.f('integrate', 'ST-001', '--owner', 'a')).out.refused, /parked/);
   assert.strictEqual(await state('ST-001'), 'parked');
 });
+
+const REQS = (rows) => `# Requirements\n\n## Accounts\n| ID | Requirement | Acceptance | Priority | Source | Status |\n|----|----|----|----|----|----|\n${rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}\n\n## Deferred and dropped\n| ID | Reason | Decided |\n|----|----|----|\n| OLD-01 | not now | 2026-01-01 |\n`;
+const story = (key, extra) => ({ type: 'story', key, title: key, priority: 'must', requirementIds: [], dependsOn: [], statusCategory: 'todo', ...extra });
+const { coverage, cycles } = require(path.join(SCRIPTS, 'coverage.js'));
+
+test('coverage names each must and should requirement without a story that builds it', () => {
+  const text = REQS([['AUTH-01', 'Sign up', 'x', 'must', 'from brief', 'planned'], ['AUTH-02', 'Sign in', 'x', 'should', 'from answer', 'planned'], ['AUTH-03', 'Avatars', 'x', 'later', 'assumed', 'planned'], ['AUTH-04', 'Fax', 'x', 'must', 'from brief', 'dropped']]);
+  const all = [story('ST-001', { requirementIds: ['AUTH-01'] }), story('ST-002', { requirementIds: ['AUTH-02'], priority: 'should' })];
+  assert.deepStrictEqual(coverage(text, all), { requirements: 3, needed: 2, covered: 2, assumed: ['AUTH-03'], problems: [] });
+  assert.match(coverage(text, all.slice(0, 1)).problems.join(), /AUTH-02 \(should\) has no story/);
+  assert.match(coverage(text, [{ ...all[0], statusCategory: 'cancelled' }, all[1]]).problems.join(), /AUTH-01 \(must\) has no story/);
+  assert.match(coverage(text, [{ ...all[0], priority: 'could' }, all[1]]).problems.join(), /AUTH-01 is a must, but only stories of a lower priority/);
+});
+
+test('coverage names stories nobody asked for, ids that do not exist and a requirement without a source', () => {
+  const text = REQS([['AUTH-01', 'Sign up', 'x', 'must', 'from brief', 'planned'], ['AUTH-02', 'Sign in \\| out', 'x', 'later', '', 'planned']]);
+  const found = coverage(text, [story('ST-001', { requirementIds: ['AUTH-01', 'NOPE-9'] }), story('ST-002')]).problems.join('\n');
+  assert.match(found, /ST-001 names NOPE-9/);
+  assert.match(found, /ST-002 names no requirement/);
+  assert.match(found, /AUTH-02 has no source/);
+  assert.throws(() => coverage('# nothing here', []), /no requirements table/);
+  assert.match(coverage(REQS([['A-1', 'x', 'x', 'must', 'from brief', 'planned'], ['A-1', 'y', 'x', 'must', 'from brief', 'planned']]), []).problems.join(), /A-1 is used twice/);
+});
+
+test('stories that depend on each other in a circle are found', () => {
+  assert.deepStrictEqual(cycles([story('A', { dependsOn: ['B'] }), story('B', { dependsOn: ['C'] }), story('C', { dependsOn: ['A'] }), story('D', { dependsOn: ['A'] })]), ['A -> B -> C -> A']);
+  assert.deepStrictEqual(cycles([story('A', { dependsOn: ['B'] }), story('B')]), []);
+});
+
+test('the fixture backlog covers its whole brief, and preflight says when one does not', async () => {
+  const fixture = path.join(__dirname, 'fixtures', 'factory-brief');
+  const r = repo(null, { '.planning/REQUIREMENTS.md': fs.readFileSync(path.join(fixture, 'REQUIREMENTS.md'), 'utf8') });
+  const run = (...a) => spawnSync(process.execPath, [path.join(SCRIPTS, 'tracker.js'), ...a], { cwd: r.dir, encoding: 'utf8' });
+  assert.strictEqual(run('create', path.join(fixture, 'items.json')).status, 0);
+  const [check, cover] = [run('check'), run('coverage')];
+  assert.strictEqual(check.status, 0, check.stdout + check.stderr);
+  assert.strictEqual(cover.status, 0, cover.stdout + cover.stderr);
+  await r.ok('init', 'docs/brief.md', '--run', 'x');
+  await r.ok('import');
+  const good = await r.ok('preflight');
+  assert.match(good.checks.find((c) => c.name === 'backlog').note, /every must and should requirement/);
+  r.write('.planning/REQUIREMENTS.md', `${fs.readFileSync(path.join(fixture, 'REQUIREMENTS.md'), 'utf8')}\n## More\n| ID | Requirement | Acceptance | Priority | Source | Status |\n|--|--|--|--|--|--|\n| NEW-01 | x | y | must | from brief | planned |\n`);
+  const bad = await r.f('preflight');
+  assert.strictEqual(bad.code, 1);
+  assert.match(bad.out.checks.find((c) => c.name === 'backlog').note, /NEW-01/);
+});

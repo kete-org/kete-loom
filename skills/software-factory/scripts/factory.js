@@ -122,7 +122,7 @@ function saveContract(where, state, brief) {
   return path.relative(where.main, file);
 }
 
-function preflight(where, state) {
+async function preflight(where, state) {
   const checks = [];
   const add = (name, ok, note) => checks.push({ name, ok, note });
   let now;
@@ -145,6 +145,12 @@ function preflight(where, state) {
     add('tracker', true, state.config.tracker.kind === 'kete' ? 'kete is not available yet; using the markdown files' : state.config.tracker.kind);
   } catch (e) {
     add('tracker', false, e.message);
+  }
+  try {
+    const backlog = await backlogCheck(where, state);
+    if (backlog) add('backlog', backlog.ok, backlog.note);
+  } catch (e) {
+    add('backlog', false, e.message);
   }
   return { ok: checks.every((c) => c.ok), checks };
 }
@@ -290,6 +296,15 @@ const COMMANDS = {
 };
 
 const tracked = (state) => Object.values(state.stories).some((s) => s.key);
+
+// Every must and should requirement needs a story. Without a requirements file there is nothing to compare.
+async function backlogCheck(where, state) {
+  const file = path.join(where.main, '.planning', 'REQUIREMENTS.md');
+  if (!tracked(state) || !fs.existsSync(file)) return null;
+  const { coverage } = require(path.join(Tracking.SIBLING, 'coverage.js'));
+  const { problems, assumed } = coverage(fs.readFileSync(file, 'utf8'), await Tracking.openTracker(where, state.config).list());
+  return { ok: !problems.length, note: problems.join('; ') || `every must and should requirement has a story${assumed.length ? `; assumed: ${assumed.join(', ')}` : ''}` };
+}
 
 async function reconcile(store, where) {
   const { state } = store.load();

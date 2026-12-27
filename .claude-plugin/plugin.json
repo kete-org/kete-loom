@@ -68,6 +68,7 @@
     "./agents/plan-checker/AGENT.md",
     "./agents/planner/AGENT.md",
     "./agents/pr-test-analyzer/AGENT.md",
+    "./agents/product-owner/AGENT.md",
     "./agents/python-build-resolver/AGENT.md",
     "./agents/python-reviewer/AGENT.md",
     "./agents/rag-reviewer/AGENT.md",

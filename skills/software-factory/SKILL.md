@@ -4,7 +4,7 @@ description: Keeps the durable state of a long product build in which many stori
 license: MIT
 compatibility: Any Agent Skills host that can run shell commands. Needs git 2.31 or later and Node.js 18 or later.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "git, node"
@@ -21,8 +21,8 @@ Neighbours: `autonomous-loops` for one unattended task, `project-roadmap` for a 
 
 Run `node <this skill's folder>/scripts/factory.js help` for every command. Add `--json` to read the answer from code. It exits 0 when done, 1 when refused (the reason is printed) and 2 on wrong usage.
 
-1. `init docs/brief.md` starts a run. Settings come from `.planning/factory.json`; read `references/config.md` before writing one.
-2. `import` adds the stories from the tracker (the `work-item-tracking` skill), or from a file: `import stories.json`. `preflight` checks the setup, and a person runs `sign`.
+1. `init docs/brief.md` starts a run. If the brief hasn't been checked, use `brief-intake` first. Settings come from `.planning/factory.json`; read `references/config.md` before writing one.
+2. `import` adds the stories from the tracker (the `work-item-tracking` skill), or from a file: `import stories.json`. `preflight` checks the setup and that every must and should requirement has a story, and a person runs `sign`.
 3. `next --owner <id>` says what to do: `claim`, `continue`, `wait`, or `stop` with the reason. Use one owner id for the whole session.
 4. `claim` opens a branch and worktree for the story. Work there, commit, and `advance` through the states below. `heartbeat` keeps a claim during long work.
 5. `park` a story that needs a person, and say what is needed. `decide` records a small choice you made without the user and how to undo it.

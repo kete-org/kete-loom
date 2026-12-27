@@ -282,6 +282,18 @@
       "path": "skills/brand-voice"
     },
     {
+      "name": "brief-intake",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "writes-files",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "description": "Turns a person's product brief into something a software factory run can build from - checks it for users, main flows, data, integrations, constraints, non-goals and a testable definition of done, asks everything that is missing in one message with a suggested default for each question, then hands the answers to the product-owner agent for sourced requirements and a covered backlog. Use when someone gives a brief, one-pager or rough idea for a whole product and wants it built from start to finish, asks whether their brief is good enough to start building, or when a factory run needs its brief checked first.",
+      "path": "skills/brief-intake"
+    },
+    {
       "name": "browser-qa",
       "version": "0.2.0",
       "category": "testing",
@@ -2351,7 +2363,7 @@
     },
     {
       "name": "software-factory",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2770,7 +2782,7 @@
     },
     {
       "name": "work-item-tracking",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "writes-files",
       "requires": [
@@ -3513,6 +3525,24 @@
       "path": "agents/pr-test-analyzer"
     },
     {
+      "name": "product-owner",
+      "version": "0.1.0",
+      "category": "docs",
+      "risk": "writes-files",
+      "requires": [
+        "git",
+        "node"
+      ],
+      "tools": [
+        "read",
+        "search",
+        "shell",
+        "edit"
+      ],
+      "description": "Writes the requirements and the backlog for a whole product from an agreed brief - numbered requirements that each say whether they come from the brief, from an answer or from an assumption, epics, and stories of size S or M with Given/When/Then criteria and dependencies, starting with a walking skeleton, and proves that every must and should requirement has a story. Use when a completed brief has to become a backlog that agents can build from, or when a factory run needs its remaining stories split or reordered inside the approved scope.",
+      "path": "agents/product-owner"
+    },
+    {
       "name": "python-build-resolver",
       "version": "0.1.0",
       "category": "coding",
@@ -4006,11 +4036,11 @@
     },
     {
       "name": "epic-decompose",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "docs",
       "risk": "network",
       "requires": [],
-      "description": "Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps, Linear or Trello after approval.",
+      "description": "Break a feature or epic into small, independently shippable issues with acceptance criteria, and create them in GitHub, Jira, Azure DevOps, Linear, Trello or a Markdown backlog in the repository after approval.",
       "path": "commands/epic-decompose.md"
     },
     {

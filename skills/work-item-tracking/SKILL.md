@@ -4,7 +4,7 @@ description: Keeps a backlog of epics and stories as Markdown files in the repos
 license: MIT
 compatibility: Any Agent Skills host that can run shell commands. Needs git and Node.js 18 or later. No network.
 metadata:
-  kete-loom/version: "0.1.0"
+  kete-loom/version: "0.2.0"
   kete-loom/category: coding
   kete-loom/risk: writes-files
   kete-loom/requires: "git, node"
@@ -15,7 +15,7 @@ metadata:
 
 Epics and stories as Markdown files that people can read, edit and review like code. Only the Markdown tracker exists so far.
 
-Neighbours: `user-story-writing` for the words in a story, `/epic-decompose` for cutting an epic into stories, `jira-integration` and `azure-devops-integration` when the team already tracks its work there, `project-roadmap` for milestones and phases.
+Neighbours: `user-story-writing` for the words in a story, `/epic-decompose` for cutting an epic into stories, `brief-intake` for a whole product, `jira-integration` and `azure-devops-integration` when the team already tracks its work there, `project-roadmap` for milestones and phases.
 
 ## Where things are
 
@@ -31,6 +31,7 @@ Read `references/format.md` before writing or editing a story file by hand, or b
 2. Write them to a JSON file outside the repository, one `externalKey` each. The key makes a second run harmless: items that exist are left alone.
 3. Run `node <this skill's folder>/scripts/tracker.js create <items.json>`. It gives out the IDs, writes the files and updates the board.
 4. Run `tracker.js check`. It lists every story that is not ready and why. Fix what the source answers, and ask the user about the rest. Never invent a criterion to make the check pass.
+5. If the project has `.planning/REQUIREMENTS.md`, run `tracker.js coverage`. It names must and should requirements without a story, and stories that build nothing anyone asked for.
 
 ## Change and read items
 
