@@ -201,6 +201,15 @@ describe('factory commands', { concurrency: 4 }, () => {
     await r.ok('claim', 'ST-001', '--owner', 'a');
   });
 
+  test('the unsigned contract already lists the checks from factory.json', async () => {
+    const r = repo();
+    r.write('.planning/factory.json', { version: 1, checks: ['npm test'] });
+    await r.ok('init', 'docs/brief.md', '--run', 'clinic');
+    await r.ok('import', 'stories.json');
+    const text = fs.readFileSync(path.join(r.dir, '.planning/factory/clinic/contract.md'), 'utf8');
+    assert.match(text, /NOT SIGNED[^]*\*\*Checks:\*\* `npm test`/);
+  });
+
   test('a new project with no checks yet can be signed', async () => {
     const r = repo();
     r.write('package.json', {});

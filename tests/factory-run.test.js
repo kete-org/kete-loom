@@ -345,6 +345,8 @@ test('Claude Code: locked-down flags, and an error is seen although it says "suc
   assert.ok(!args.some((a) => /dangerously|bypass/i.test(a)));
   const { sandbox } = JSON.parse(after('--settings'));
   assert.deepStrictEqual([sandbox.enabled, sandbox.failIfUnavailable, sandbox.allowUnsandboxedCommands, sandbox.filesystem.denyWrite, sandbox.filesystem.denyRead], [true, true, false, ['/r/.git'], ['/h']]);
+  // Without this, a Node kept in the home folder cannot be found in the sandbox.
+  assert.ok(sandbox.filesystem.allowRead.includes(path.dirname(process.execPath)));
   const read = (r, code = 0) => claude.read({ code, stdout: JSON.stringify(r), stderr: '', timedOut: false });
   assert.deepStrictEqual([read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).ok, read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).usd], [true, 0.2]);
   assert.deepStrictEqual([read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).ok, read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).limited], [false, true]);

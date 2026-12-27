@@ -3,13 +3,18 @@
 // Claude Code: `claude -p`. Flags and settings from code.claude.com/docs (headless, permissions, sandboxing), read
 // 2026-12-27. The shell runs in Claude Code's sandbox, which has to start, and cannot write to the git folder.
 
+const path = require('path');
 const { runProcess, version, LIMITED } = require('./process');
+
+// The sandbox hides the home folder, and nvm and the like keep Node there. Not the whole prefix: that can be ~/.local.
+// shortcut: Node only; add a setting when a project needs another toolchain from the home folder.
+const NODE = [path.dirname(process.execPath), path.join(path.dirname(process.execPath), '..', 'lib', 'node_modules')];
 
 function args({ write, model, usd, allow, domains, gitDir, hide = [] }) {
   const settings = {
     sandbox: {
       enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false, autoAllowBashIfSandboxed: true,
-      filesystem: { denyWrite: [gitDir], denyRead: hide },
+      filesystem: { denyWrite: [gitDir], denyRead: hide, allowRead: NODE },
       network: { allowedDomains: domains, strictAllowlist: true, allowLocalBinding: true },
     },
     permissions: { blockWritesOutsideWorkingDirectories: true, blockReadsOutsideWorkingDirectories: true },
