@@ -287,8 +287,8 @@ const HANDLERS = {
     }
     // Tests that pass before the code exists prove nothing. After a re-plan some may pass, so say why.
     need(e.exit !== 0 || e.reason, 'the acceptance tests already pass; they must fail before the code is written');
-    const { files, command, exit, commit, reason = null, at } = e;
-    story.locks = { files, command, exit, commit, reason, at };
+    const { files, command, exit, commit, reason = null, setup, at } = e;
+    story.locks = { files, command, exit, commit, reason, ...(setup ? { setup } : {}), at };
     story.state = 'tests_locked';
   },
 

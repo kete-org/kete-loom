@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { runProcess, version, LIMITED } = require('./process');
 
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 function spec({ write, model, usd, minutes, allow }) {
   return {
@@ -32,20 +32,22 @@ function read({ code, stdout, stderr, timedOut }) {
 // Brings the job's work into the story's folder and clears the job's own folder and branch away.
 function collect({ job, ok }, { cwd, write }) {
   if (!job || !job.isolated || !job.worktree || !job.branch) return;
-  if (ok && write) {
+  try {
+    if (!ok || !write) return;
     git(job.worktree, 'add', '-A');
     if (git(job.worktree, 'status', '--porcelain')) git(job.worktree, 'commit', '-q', '-m', 'factory: work of one session');
     const before = git(cwd, 'rev-parse', 'HEAD');
     git(cwd, 'merge', '-q', '--ff-only', job.branch);
     // The driver writes the commit, so leave the work uncommitted like the other hosts do.
     git(cwd, 'reset', '-q', '--soft', before);
+  } finally {
+    git(cwd, 'worktree', 'remove', '--force', job.worktree);
+    git(cwd, 'branch', '-q', '-D', job.branch);
   }
-  git(cwd, 'worktree', 'remove', '--force', job.worktree);
-  git(cwd, 'branch', '-q', '-D', job.branch);
 }
 
 module.exports = {
-  name: 'kete', countsUsd: true, freshFolder: true, projectConfig: ['kete.json', 'kete.jsonc', '.kete'],
+  name: 'kete', countsUsd: true, ownEnv: /^KETE_/, freshFolder: true, projectConfig: ['kete.json', 'kete.jsonc', '.kete'],
   check: () => version('kete'),
   async run(o) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kete-loom-job-'));

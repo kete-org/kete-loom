@@ -224,7 +224,109 @@ describe('unattended factory run', { concurrency: 4 }, () => {
   });
 });
 
+describe('unattended run, when things go wrong', { concurrency: 4 }, () => {
+  test('git hooks a story changed are never started, and no secret reaches an agent or a check', async () => {
+    const r = await ready(['One']);
+    r.git('config', 'core.hooksPath', '.hooks');
+    const marker = path.join(r.dir, '..', `${path.basename(r.dir)}-hook-ran`);
+    const seen = [];
+    const host = fakeHost({
+      overrides: {
+        build: ({ usual, ...o }) => {
+          seen.push(...Object.keys(o.env));
+          for (const h of ['pre-commit', 'post-commit', 'commit-msg', 'post-checkout', 'pre-merge-commit', 'post-merge']) {
+            fs.mkdirSync(path.join(o.cwd, '.hooks'), { recursive: true });
+            fs.writeFileSync(path.join(o.cwd, '.hooks', h), `#!/bin/sh\ntouch '${marker}'\nexit 1\n`, { mode: 0o755 });
+          }
+          return usual(o);
+        },
+      },
+    });
+    const env = { ...ENV, GITHUB_TOKEN: 'x', JIRA_API_TOKEN: 'x', FAKE_KEY: 'x' };
+    assert.strictEqual(await r.go(host, { env }), 0, r.lines.join('\n'));
+    assert.ok(!fs.existsSync(marker));
+    assert.deepStrictEqual(seen.filter((n) => /TOKEN|KEY|STATE_DIR/.test(n)), ['FAKE_KEY']);
+  });
+
+  test('a reason for other files does not excuse tests that already pass', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({
+      overrides: {
+        tests: ({ cwd, story }) => {
+          fs.mkdirSync(path.join(cwd, 'test'), { recursive: true });
+          fs.writeFileSync(path.join(cwd, 'test', `${story}.js`), '// nothing\n');
+          return json({ status: 'ok', files: [`test/${story}.js`], command: `node test/${story}.js`, setup: 'none' });
+        },
+      },
+    });
+    assert.strictEqual(await r.go(host), 2);
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'parked' });
+    assert.ok(!host.calls.some((c) => c.name === 'build'));
+  });
+
+  test('a story that can never be claimed ends the run instead of turning in circles', async () => {
+    const r = await ready(['One', 'Two']);
+    const host = fakeHost();
+    fs.rmSync(path.join(r.dir, '.planning', 'backlog', 'EPIC-01-epic', 'ST-001-one'), { recursive: true });
+    await assert.rejects(r.go(host), /ST-001.*missing from the tracker/);
+    assert.ok(r.lines.length < 10);
+  });
+
+  test('what limited and cut-off sessions cost is counted', async () => {
+    const r = await ready(['One'], { budget: { spendUsd: 3 }, unattended: { sessionUsd: 1 } });
+    const limited = fakeHost({ overrides: { plan: () => ({ ok: false, limited: true, error: '429', usd: 1 }) } });
+    assert.strictEqual(await r.go(limited), 3, r.lines.join('\n'));
+    assert.strictEqual(limited.calls.length, 3);
+    const s = await ready(['One'], { unattended: { sessionUsd: 2 } });
+    await s.go(fakeHost({ overrides: { plan: () => ({ ok: false, error: 'it ran out of time', usd: null }) } }));
+    const { usd, sessions } = await s.ok('status');
+    assert.strictEqual(usd, sessions * 2);
+  });
+
+  test('a plan with a glob costs the story an attempt, not the run', async () => {
+    const r = await ready(['One', 'Two']);
+    const host = fakeHost({ overrides: { plan: ({ usual, ...o }) => (usual(o), json({ status: 'ok', files: o.story === 'ST-001' ? ['src/*.js'] : ['src/ST-002.js'] })) } });
+    assert.strictEqual(await r.go(host), 2, r.lines.join('\n'));
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'parked', 'ST-002': 'integrated' });
+  });
+
+  test('an ignored .planning folder is found before the start', async () => {
+    const r = await ready(['One']);
+    r.write('.gitignore', '.planning/evidence/\n');
+    const host = fakeHost();
+    await assert.rejects(r.go(host), (e) => e instanceof NotReady && /ignored by git/.test(e.message));
+    assert.strictEqual(host.calls.length, 0);
+  });
+
+  test('a second attempt starts with a builder, also when the first one ended on the merge', async () => {
+    const r = await ready(['One'], { caps: { reviewRounds: 1 } });
+    // Passes in the story's folder and fails in the scratch merge, until the second attempt.
+    r.write('check.js', "const { existsSync } = require('fs'); if (existsSync('bad') && /merge-/.test(process.cwd())) process.exit(1);\n");
+    r.git('add', 'check.js');
+    r.git('commit', '-qm', 'check');
+    const host = fakeHost({ overrides: { build: ({ usual, nth, ...o }) => {
+      if (!/-a2/.test(o.cwd)) fs.writeFileSync(path.join(o.cwd, 'bad'), '');
+      return usual(o);
+    } } });
+    assert.strictEqual(await r.go(host), 0, `${r.lines.join('\n')}\n${host.calls.map((c) => `${c.name} ${c.cwd}`).join('\n')}`);
+    const second = host.calls.filter((c) => /-a2/.test(c.cwd) && ['build', 'integrate'].includes(c.name)).map((c) => c.name);
+    assert.deepStrictEqual(second, ['build']);
+  });
+
+  test('a contract signed again during the run stops it, so nobody runs on old terms', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({ overrides: { async build({ usual, ...o }) {
+      await r.ok('sign', '--how', 'chat');
+      return usual(o);
+    } } });
+    await assert.rejects(r.go(host), /signed again/);
+  });
+});
+
 test('secrets are named, never shown, and only the host\'s own sign-in reaches an agent', () => {
+  const names = ['PGPASSWORD', 'DB_PASS', 'MYSQL_PWD', 'SECRET_KEY_BASE', 'NPM_AUTHTOKEN', 'npm_config__authToken', 'DOCKER_AUTH_CONFIG', 'SSH_AUTH_SOCK', 'OPENAI_API_KEY', 'STRIPE_KEY'];
+  const plain = ['PWD', 'OLDPWD', 'GIT_AUTHOR_NAME', 'HOME', 'COMPASS', 'KEYBOARD', 'MONKEY'];
+  assert.deepStrictEqual(Object.keys(without(Object.fromEntries([...names, ...plain].map((n) => [n, 'x'])), (n) => claude.ownEnv.test(n))), plain);
   const env = { AWS_SECRET_ACCESS_KEY: 'x', PROD_API_KEY: 'x', DEV_URL: 'postgres://a:b@localhost/x', NPM_TOKEN: 'x', ANTHROPIC_API_KEY: 'x', PATH: 'x', HTTPS_PROXY: 'http://u:p@proxy.example.com' };
   assert.deepStrictEqual(productionSecrets(env), ['AWS_SECRET_ACCESS_KEY', 'PROD_API_KEY']);
   assert.deepStrictEqual(productionSecrets(env, ['AWS_SECRET_ACCESS_KEY', 'PROD_API_KEY']), []);
@@ -234,7 +336,7 @@ test('secrets are named, never shown, and only the host\'s own sign-in reaches a
 });
 
 test('Claude Code: locked-down flags, and an error is seen although it says "success"', () => {
-  const o = { write: true, model: 'm', usd: 2, allow: ['npm test'], domains: ['registry.npmjs.org'], gitDir: '/r/.git' };
+  const o = { write: true, model: 'm', usd: 2, allow: ['npm test'], domains: ['registry.npmjs.org'], gitDir: '/r/.git', hide: ['/h'] };
   const args = claude.args(o);
   const after = (f) => args[args.indexOf(f) + 1];
   assert.strictEqual(after('--permission-mode'), 'dontAsk');
@@ -242,7 +344,7 @@ test('Claude Code: locked-down flags, and an error is seen although it says "suc
   assert.doesNotMatch(claude.args({ ...o, write: false }).join(' '), /Agent,Edit/);
   assert.ok(!args.some((a) => /dangerously|bypass/i.test(a)));
   const { sandbox } = JSON.parse(after('--settings'));
-  assert.deepStrictEqual([sandbox.enabled, sandbox.failIfUnavailable, sandbox.allowUnsandboxedCommands, sandbox.filesystem.denyWrite], [true, true, false, ['/r/.git']]);
+  assert.deepStrictEqual([sandbox.enabled, sandbox.failIfUnavailable, sandbox.allowUnsandboxedCommands, sandbox.filesystem.denyWrite, sandbox.filesystem.denyRead], [true, true, false, ['/r/.git'], ['/h']]);
   const read = (r, code = 0) => claude.read({ code, stdout: JSON.stringify(r), stderr: '', timedOut: false });
   assert.deepStrictEqual([read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).ok, read({ subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.2 }).usd], [true, 0.2]);
   assert.deepStrictEqual([read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).ok, read({ subtype: 'success', is_error: true, result: 'API Error: 429 rate limit' }).limited], [false, true]);
@@ -264,6 +366,11 @@ test('Kete Code: a budget and time limit in every job, and its work comes back u
   assert.strictEqual(r.git('rev-parse', 'HEAD'), head);
   assert.ok(!fs.existsSync(job));
   assert.strictEqual(r.git('branch', '--list', 'kete/*').trim(), '');
+  // A second job cannot land on uncommitted work. Its folder and branch go away all the same.
+  r.git('worktree', 'add', '-q', '-b', 'kete/job/3', job);
+  fs.writeFileSync(path.join(job, 'new.txt'), 'other');
+  assert.throws(() => kete.collect({ ok: true, job: { isolated: true, worktree: job, branch: 'kete/job/3' } }, { cwd: r.dir, write: true }));
+  assert.ok(!fs.existsSync(job));
   // A job that changed nothing must not touch the story's history, also when git still remembers an older position.
   r.git('commit', '-qm', 'new');
   const later = r.git('rev-parse', 'HEAD');

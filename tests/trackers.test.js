@@ -181,3 +181,22 @@ test("the project's own checks never see the tracker's token", () => {
   runCommand(['node', '-p', 'String(process.env.JIRA_API_TOKEN)'], path.dirname(log), log, 1);
   assert.match(fs.readFileSync(log, 'utf8'), /^undefined$/m);
 });
+
+test('one item the workflow cannot move does not hide the others, and its labels still change', async () => {
+  const { push } = require('../skills/software-factory/scripts/tracking.js');
+  // No way back to a status of the category "new".
+  const fake = fakeJira({ statuses: [['Doing', 'indeterminate'], ['Done', 'done']] });
+  const tracker = jira(fake);
+  const keys = await tracker.create(ITEMS);
+  const [a, b] = [keys['r1:sign-up'], keys['r1:sign-in']];
+  const story = (id, more) => ({ id, key: id, attempt: 1, ...more });
+  const warning = await push(tracker, () => ({ run: 'r', stories: { [a]: story(a, { state: 'needs_info', reason: 'Which one?' }), [b]: story(b, { state: 'building' }) } }));
+  assert.match(warning, /no step from "Doing" to todo/);
+  assert.match(fake.find(a).fields.labels.join(), /kete:needs-info/);
+  assert.match(fake.find(b).fields.labels.join(), /kete:working/);
+  assert.strictEqual(fake.find(a).comments.length, 1);
+});
+
+test('a token with a line break is refused by name and never shown', () => {
+  assert.throws(() => openAzureBoards({ project: 'Web' }, { env: { AZURE_DEVOPS_ORG: 'contoso', AZURE_DEVOPS_TOKEN: 'hidden\nxyz' } }), (e) => /AZURE_DEVOPS_TOKEN/.test(e.message) && !/hidden/.test(e.message));
+});

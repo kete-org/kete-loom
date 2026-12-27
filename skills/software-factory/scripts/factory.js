@@ -12,7 +12,7 @@ const readline = require('readline/promises');
 const { ACTIVE, RELEASE, REVIEWS, Refused, apply, finishedIn, holder, isTarget, next, passed, settle, spent, wholePassed } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
-const { locate, hasRef, detectChecks } = require('./repo');
+const { git, locate, hasRef, detectChecks } = require('./repo');
 const Gates = require('./gates');
 const { report, decisions } = require('./report');
 const Tracking = require('./tracking');
@@ -34,7 +34,7 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
   heartbeat <story> --owner <id>       keep a claim during long work
   advance <story> <state> --owner <id> [--reason <why>] [--files <a,b/>]
                                        --files: what a planned story will change; needed when stories run in parallel
-  lock-tests <story> <file>... --owner <id> [--reason <why>] -- <command>
+  lock-tests <story> <file>... --owner <id> [--setup <why other files changed>] [--reason <why the tests pass already, or change>] -- <command>
                                        record the acceptance tests; the command must fail for now
   gate <story> checks --owner <id>     the engine runs the project's checks and the locked tests
   gate <story> plan|spec-review|quality-review|security-review --result pass|fail --evidence <file> --owner <id>
@@ -64,7 +64,7 @@ class Usage extends Error {}
 // Commands whose result the tracker shows.
 const SHOWN = ['import', 'fix', 'reconcile', 'claim', 'advance', 'lock-tests', 'integrate', 'park', 'answer'];
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
-const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence', 'files'];
+const OPTIONS = ['run', 'owner', 'reason', 'how', 'story', 'usd', 'result', 'evidence', 'files', 'setup'];
 
 function parse(argv) {
   const opts = { json: false };
@@ -150,6 +150,14 @@ async function preflight(where, state) {
     add('brief and config', false, e.message);
   }
   add('base branch', hasRef(state.base, where.main), state.base);
+  let ignored = true;
+  try {
+    git(['check-ignore', '-q', '.planning/evidence/ST-001/plan.md'], where.main);
+  } catch (e) {
+    if (!/^git check-ignore failed/.test(e.message)) throw e; // It fails when the path is not ignored.
+    ignored = false;
+  }
+  add('evidence', !ignored, ignored ? '.planning/ is ignored by git, but plans and reviews are committed there; take it out of .gitignore' : 'can be committed');
   try {
     const found = now && now.config.checks !== 'detect' ? now.config.checks : detectChecks(where.main);
     add('checks', true, found.join(', ') || 'none found; the first story has to set up tests');
@@ -233,7 +241,13 @@ const COMMANDS = {
       const target = require(path.join(Tracking.SIBLING, 'wiki.js')).openWiki({ kind: wiki.kind, space: wiki.space && wiki.space.slice(slash + 1), project: slash > 0 ? wiki.space.slice(0, slash) : tracker.project });
       const top = await target.put(`Factory run ${state.run}`, `What the factory run "${state.run}" was asked to build, and what it built.`, state.brief);
       pages.push(top.url);
-      for (const { rel, text } of files) pages.push((await target.put(`${state.run}: ${(/^# +(.+)$/m.exec(text) || [])[1] || rel}`, text, rel, top.id)).url);
+      const titles = new Set();
+      for (const { rel, text } of files) {
+        const heading = (/^# +(.+)$/m.exec(text) || [])[1] || rel;
+        const title = titles.has(heading) ? `${heading} (${rel})` : heading;
+        titles.add(title);
+        pages.push((await target.put(`${state.run}: ${title}`, text, rel, top.id)).url);
+      }
     } catch (e) {
       throw new Refused(`wiki: ${e.message}${pages.length ? ` (written before that: ${pages.join(', ')})` : ''}`);
     }
@@ -261,7 +275,7 @@ const COMMANDS = {
   'lock-tests'(ctx) {
     const { args: [story, ...files], opts } = ctx;
     if (!files.length || !opts.command || !opts.command.length) throw new Usage('lock-tests needs a story, the test files, and -- followed by the command that runs them');
-    return view(Gates.lockTests({ store: ctx.store, ...active(ctx), files, command: opts.command, owner: opts.owner, reason: opts.reason }), story);
+    return view(Gates.lockTests({ store: ctx.store, ...active(ctx), files, command: opts.command, owner: opts.owner, reason: opts.reason, setup: opts.setup }), story);
   },
 
   async gate(ctx) {

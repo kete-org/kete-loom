@@ -27,8 +27,8 @@ const WRITES = ['plan', 'tests', 'build', 'integrate'];
 class StepFailed extends Error {}
 class NotReady extends Error {}
 
-const SECRET = /(?:^|_)(?:API_?KEY|KEY|TOKEN|SECRET|PASSWORD|PASSWD|PAT|CREDENTIALS?)$|^AWS_|^GOOGLE_APPLICATION_CREDENTIALS$|^KUBECONFIG$/i;
-const HOST_OWN = /^(?:ANTHROPIC|CLAUDE|KETE|OPENAI|CODEX)_/;
+// By name, and rather too much than too little; --pass-env brings one back.
+const SECRET = /TOKEN|SECRET|PASSW|PASSPHRASE|(?:^|_)PASS(?:_|$)|[^D]_?PWD$|CREDENTIAL|AUTH(?!OR)|API_?KEY|PRIVATE|(?:^|_)KEYS?(?:_|$)|(?:^|_)PAT$|^AWS_|^KUBECONFIG$/i;
 const TRACKER = /^(?:JIRA|CONFLUENCE|AZURE_DEVOPS)_/;
 const CLOUD = ['AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'GOOGLE_APPLICATION_CREDENTIALS', 'AZURE_CLIENT_SECRET', 'KUBECONFIG'];
 
@@ -53,7 +53,8 @@ function parseAnswer(text) {
   }
 }
 
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+// Without the repository's hooks, which a story can change, and without secrets. Signing a commit may need the SSH agent.
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd, env: without(process.env, (n) => n === 'SSH_AUTH_SOCK'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const dirty = (dir) => git(dir, 'status', '--porcelain', '-uall');
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
 function write(file, text) {
@@ -107,7 +108,9 @@ async function run(opts) {
   const where = locate(cwd);
   const keep = (name) => pass.includes(name);
   const engineEnv = without(env, (name) => keep(name) || TRACKER.test(name) || name === 'KETE_LOOM_STATE_DIR');
-  const agentEnv = without(env, (name) => keep(name) || HOST_OWN.test(name));
+  const agentEnv = without(env, (name) => keep(name) || host.ownEnv.test(name));
+  delete agentEnv.KETE_LOOM_STATE_DIR; // It leads to the holdout scenarios.
+  const pause = (ms) => Promise.race([sleep(ms), ...(signal ? [new Promise((r) => signal.addEventListener('abort', r, { once: true }))] : [])]);
 
   // The engine as a separate program, exactly as a person would call it.
   function engine(...args) {
@@ -132,6 +135,10 @@ async function run(opts) {
   opts.run = status.run;
   const state = () => store.load().state;
   const { config, contract } = state();
+  const mayGoOn = () => {
+    const now = state().contract;
+    if (now.signed && (now.at !== contract.at || now.how !== contract.how)) throw new NotReady('the contract was signed again; start the run again to use it');
+  };
   const problems = [];
   const secrets = productionSecrets(env, pass);
   if (!contract.signed) problems.push('the contract is not signed: run "kete-loom factory sign" at a terminal');
@@ -161,6 +168,7 @@ async function run(opts) {
   const unlock = driverLock(store.dir);
 
   const work = (id, name) => path.join(store.dir, 'work', `${id}-a${state().stories[id].attempt}`, name);
+  const { holdout: hidden } = await must('holdout');
   const evidenceDir = path.join(where.main, '.planning', 'factory', status.run, 'evidence');
   const integration = config.git.integration.replace('{run}', status.run);
   let counter = 0;
@@ -174,28 +182,29 @@ async function run(opts) {
       const { usd } = state();
       const model = config.models[MODEL[name]];
       const minutes = config.budget.storyMinutes;
-      // A long session gives no sign of life by itself, so keep the claim for it.
-      const owner = id && state().stories[id].lease && state().stories[id].lease.owner;
-      const beat = owner && setInterval(() => engine('heartbeat', id, '--owner', owner).catch(() => {}), (minutes * 60000) / 3);
-      let out;
-      try {
-        out = await host.run({
-          name, story: id, prompt: text, cwd: dir, env: agentEnv, write: writes, minutes, signal, model: model === 'default' ? null : model, trustProjectConfig: opts.trustProjectConfig,
-          usd: Math.min(config.unattended.sessionUsd, config.budget.spendUsd ? Math.max(0.01, config.budget.spendUsd - usd) : Infinity),
-          allow: allowed(id && state().stories[id]), domains: config.unattended.domains, gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
-        });
-      } finally {
-        clearInterval(beat);
+      const cap = Math.min(config.unattended.sessionUsd, config.budget.spendUsd ? Math.max(0.01, config.budget.spendUsd - usd) : Infinity);
+      // Such a host starts from the last commit, so what an earlier try left must not be in the way.
+      if (host.freshFolder && writes && dirty(dir)) {
+        if (['build', 'integrate'].includes(name)) commit(dir, `wip(${id}): left by an earlier session`);
+        else git(dir, 'stash', 'push', '-q', '-u', '-m', `factory: left before the ${name} session`);
       }
+      const out = await host.run({
+        name, story: id, prompt: text, cwd: dir, env: agentEnv, write: writes, minutes, signal, model: model === 'default' ? null : model, trustProjectConfig: opts.trustProjectConfig,
+        usd: cap, allow: allowed(id && state().stories[id]), domains: config.unattended.domains, hide: [hidden], gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
+      });
+      // A session that was cut off cannot say what it cost, so count all it was allowed to spend.
+      const cost = out.usd ?? (host.countsUsd && !out.limited ? cap : 0);
+      if (cost || !out.limited) await engine('session', '--usd', String(cost), ...(id ? ['--story', id] : []));
       if (signal && signal.aborted) throw new Error('interrupted');
       write(path.join(store.dir, 'logs', 'sessions', `${Date.now()}-${++counter}-${id || 'run'}-${name}.json`), JSON.stringify({ name, story: id, ...out }, null, 2));
       if (out.limited && tries < 6) {
         const wait = Math.min(60 * 2 ** tries, 1800);
         log(`${host.name} is rate limited; trying again in ${wait} seconds`);
-        await sleep(wait * 1000);
+        if ((await engine('status')).spent) throw new StepFailed('the budget is spent');
+        await pause(wait * 1000);
+        if (signal && signal.aborted) throw new Error('interrupted');
         continue;
       }
-      await engine('session', '--usd', String(out.usd || 0), ...(id ? ['--story', id] : []));
       if (out.denied.length) log(`  refused in ${name}: ${[...new Set(out.denied)].slice(0, 5).join('; ')}`);
       if (!out.ok) throw new StepFailed(`the ${name} session stopped: ${out.error}`);
       if (!writes && [git(dir, 'rev-parse', 'HEAD'), dirty(dir)].join() !== before) {
@@ -209,8 +218,12 @@ async function run(opts) {
     }
   }
   function commit(dir, message, only) {
-    git(dir, 'add', '-A', ...(only ? ['--', only] : []));
-    if (git(dir, 'diff', '--cached', '--name-only')) git(dir, 'commit', '-q', '-m', message);
+    try {
+      git(dir, 'add', '-A', ...(only ? ['--', only] : []));
+      if (git(dir, 'diff', '--cached', '--name-only')) git(dir, 'commit', '-q', '-m', message);
+    } catch (e) {
+      throw new StepFailed(`git could not commit: ${String(e.stderr || e.message).trim()}`);
+    }
   }
 
   // Merging and claiming touch the shared branch, so one at a time.
@@ -280,7 +293,11 @@ async function run(opts) {
       }
       fs.rmSync(feedbackFile, { force: true });
       const files = read(work(id, 'files'));
-      const out = await must('advance', id, 'planned', ...me, ...(files ? ['--files', files] : []));
+      const out = await engine('advance', id, 'planned', ...me, ...(files ? ['--files', files] : [])).catch((e) => ({ refused: e.message }));
+      if (out.refused) {
+        fs.rmSync(planFile);
+        return again('plan', out.refused);
+      }
       if (out.waitsFor) log(`${id} waits for ${out.waitsFor}, which changes the same files`);
       return undefined;
     }
@@ -298,8 +315,8 @@ async function run(opts) {
       commit(dir, `test(${id}): acceptance tests`);
       const files = (a.files || []).map(String);
       // After a new plan the code of the first one is still there, so some tests may pass.
-      const reason = disputed || a.setup || (s.history.some((h) => h.to === 'claimed') && 'planned again; the code of the first plan is still there');
-      const out = await engine('lock-tests', id, ...files, ...me, ...(reason ? ['--reason', String(reason)] : []), '--', ...String(a.command || '').trim().split(/\s+/)).catch((e) => ({ refused: e.message }));
+      const reason = disputed || (s.history.some((h) => h.to === 'claimed') && 'planned again; the code of the first plan is still there');
+      const out = await engine('lock-tests', id, ...files, ...me, ...(reason ? ['--reason', String(reason)] : []), ...(a.setup ? ['--setup', String(a.setup)] : []), '--', ...String(a.command || '').trim().split(/\s+/)).catch((e) => ({ refused: e.message }));
       if (out.refused) return again('tests', out.refused);
       if ((a.holdouts || []).length) {
         const { holdout } = await must('holdout');
@@ -316,7 +333,8 @@ async function run(opts) {
     }
 
     if (s.state === 'building') {
-      const meets = /^integration:/.test(s.history.at(-1)?.reason || '');
+      const last = s.history.at(-1);
+      const meets = s.rounds > 0 && last?.to === 'building' && /^integration:/.test(last.reason || '');
       if (meets && !read(work(id, 'merged'))) {
         try {
           git(dir, 'merge', '-q', '--no-edit', integration);
@@ -371,13 +389,18 @@ async function run(opts) {
 
   // A step that throws is tried once more before the story pays for it.
   async function step(id, owner) {
+    // Sessions, checks and waiting for a merge give no sign of life by themselves, so keep the claim.
+    const beat = setInterval(() => engine('heartbeat', id, '--owner', owner).catch(() => {}), (config.budget.storyMinutes * 60000) / 3);
     for (let tries = 0; ; tries++) {
       try {
-        return await advance(id, owner);
+        const out = await advance(id, owner);
+        clearInterval(beat);
+        return out;
       } catch (e) {
+        if (tries || !(e instanceof StepFailed)) clearInterval(beat);
         if (!(e instanceof StepFailed)) throw e;
         log(`  ${id}: ${e.message}`);
-        if (!ACTIVE.includes(state().stories[id].state) || (await engine('status')).spent) return undefined;
+        if (!ACTIVE.includes(state().stories[id].state) || (await engine('status')).spent) return clearInterval(beat);
         if (tries) return engine('advance', id, 'failed', '--owner', owner, '--reason', e.message.slice(0, 1000));
       }
     }
@@ -391,8 +414,13 @@ async function run(opts) {
 
   async function evaluate(target, gate) {
     log(`judging ${target}: ${gate}`);
-    if (gate === 'clean-clone') return must('gate', target, gate);
     const { candidate, commit: commitId } = await must('candidate');
+    const unscanned = (missing) => must('park', target, '--reason', `not checked: ${missing.join('; ')}. Then answer release`);
+    if (gate === 'clean-clone') {
+      // Before the gates that cost money, see whether the security gate can be judged at all.
+      const { missing } = await scanner(candidate, engineEnv);
+      return missing.length ? unscanned(missing) : must('gate', target, gate);
+    }
     if (gate === 'product') {
       const stories = [];
       const { holdout } = await must('holdout');
@@ -409,7 +437,7 @@ async function run(opts) {
     const ctx = { base: git(where.main, 'merge-base', state().base, integration), licences: config.dependencies.licences };
     if (gate === 'security') {
       const found = await scanner(candidate, engineEnv);
-      if (found.missing.length) return must('park', target, '--reason', `not checked: ${found.missing.join('; ')}. Install it and answer, or decide that it is not needed`);
+      if (found.missing.length) return unscanned(found.missing);
       ctx.scan = found.text;
     }
     const a = parseAnswer(await session(gate, candidate, ctx));
@@ -446,6 +474,7 @@ async function run(opts) {
     }
   }
 
+  const refusals = {};
   let busy = 0;
   const waiting = [];
   const changed = () => new Promise((r) => waiting.push(r));
@@ -453,12 +482,19 @@ async function run(opts) {
   async function worker(n) {
     const owner = `driver-${n}`;
     for (;;) {
+      if (signal && signal.aborted) return;
       const next = await alone(async () => {
+        mayGoOn();
         const out = await engine('next', '--owner', owner);
         if (out.action === 'claim') {
           const claimed = await engine('claim', out.story, '--owner', owner);
           if (!claimed.refused) out.action = 'continue';
-          else log(`  ${out.story}: ${claimed.refused}`);
+          else {
+            log(`  ${out.story}: ${claimed.refused}`);
+            // Asking again would give the same answer for ever.
+            refusals[out.story] = (refusals[out.story] || 0) + 1;
+            if (refusals[out.story] > 2) throw new Error(`${out.story} cannot be started: ${claimed.refused}`);
+          }
         } else if (['evaluate', 'fix'].includes(out.action)) {
           await whole(out);
           wakeAll();
@@ -505,9 +541,14 @@ async function run(opts) {
       log(out.refused ? `not published: ${out.refused}` : `published: ${out.pages.join(', ')}`);
     }
     if (!config.git.push) return;
-    git(where.main, 'push', '-u', 'origin', integration);
-    log(`pushed ${integration}`);
-    if (config.git.openFinalPr) log(execFileSync('gh', ['pr', 'create', '--base', state().base, '--head', integration, '--title', `Factory run ${status.run}`, '--body-file', report], { cwd: where.main, encoding: 'utf8' }).trim());
+    // With the user's own sign-in, and still without the repository's hooks.
+    try {
+      execFileSync('git', ['-c', 'core.hooksPath=/dev/null', 'push', '-u', 'origin', integration], { cwd: where.main, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      log(`pushed ${integration}`);
+      if (config.git.openFinalPr) log(execFileSync('gh', ['pr', 'create', '--base', state().base, '--head', integration, '--title', `Factory run ${status.run}`, '--body-file', report], { cwd: where.main, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim());
+    } catch (e) {
+      log(`not delivered, do this yourself: ${String(e.stderr || e.message).trim()}`);
+    }
   }
 }
 

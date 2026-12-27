@@ -25,7 +25,7 @@ function read({ code, stdout, stderr, timedOut }) {
 }
 
 module.exports = {
-  name: 'codex', countsUsd: false, projectConfig: ['.codex'],
+  name: 'codex', countsUsd: false, ownEnv: /^(?:OPENAI|CODEX)_/, projectConfig: ['.codex'],
   check: () => version('codex'),
   run: async (o) => read(await runProcess('codex', args(o), { ...o, input: o.prompt })),
   args, read,

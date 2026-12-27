@@ -40,7 +40,7 @@ If so, `engine park <story> --owner <id> --reason "<numbered questions, each wit
 | State | Do | Moves on with |
 |---|---|---|
 | `claimed` | The `planner` agent writes `.planning/evidence/<story>/plan.md` from the story and the code. The `plan-checker` agent checks it against the criteria; save its answer as `plan-check.md`. | `gate <story> plan --result pass --evidence <plan-check.md>`, then `advance <story> planned` |
-| `planned` | The `acceptance-author` agent writes failing tests. Give it the story and the folder from `engine holdout`. **Never give it the plan.** | `lock-tests <story> <files> -- <command>` with what it returned |
+| `planned` | The `acceptance-author` agent writes failing tests. Give it the story and the folder from `engine holdout`. **Never give it the plan.** | `lock-tests <story> <files> -- <command>` with what it returned; `--setup "<why>"` if other files had to change first |
 | `tests_locked` | Nothing to build yet. | `advance <story> building` |
 | `building` | Build the plan task by task with `subagent-driven-development`: a fresh `task-implementer` for each. Tell it which files are locked. | commit, then `advance <story> verifying` |
 | `verifying` | Let the engine run the checks. | `gate <story> checks`, then `advance <story> reviewing` |

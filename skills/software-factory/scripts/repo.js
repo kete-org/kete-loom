@@ -6,9 +6,14 @@ const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+// Nothing of the project has business in the tracker: not its commands, and not what git may start.
+const withoutTracker = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:JIRA_API_TOKEN|AZURE_DEVOPS_TOKEN|AZURE_DEVOPS_EXT_PAT)$/i.test(k)));
+
+// Without the repository's git hooks: a story can change those, and they would run here with the user's rights. The
+// engine runs the project's checks itself.
 function git(args, cwd, env) {
   try {
-    return execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim();
+    return execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8', env: { ...withoutTracker(process.env), ...env }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim();
   } catch (e) {
     throw new Error(`git ${args[0]} failed: ${String(e.stderr || e.message).trim()}`);
   }
@@ -39,4 +44,4 @@ function detectChecks(dir) {
   return JSON.parse(r.stdout).checks.map((c) => c.command);
 }
 
-module.exports = { git, locate, hasRef, detectChecks };
+module.exports = { withoutTracker, git, locate, hasRef, detectChecks };

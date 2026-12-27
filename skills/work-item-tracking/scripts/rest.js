@@ -10,6 +10,9 @@ const down = (message) => Object.assign(new Error(message), { code: 'TRACKER_DOW
 function need(env, names) {
   const missing = names.filter((n) => !env[n]);
   if (missing.length) throw new Error(`set ${missing.join(' and ')} in your environment`);
+  // A line break in a token would end up in fetch's own error message.
+  const broken = names.filter((n) => /[^\x21-\x7e]/.test(env[n]));
+  if (broken.length) throw new Error(`${broken.join(' and ')} has a space, line break or other character that does not belong there`);
   return names.map((n) => env[n]);
 }
 // These names end up in a URL that receives a token.
@@ -34,7 +37,7 @@ function client({ service, base, auth, sleep = (ms) => new Promise((r) => setTim
           await sleep(WAITS[tries]);
           continue;
         }
-        throw down(`${service} cannot be reached (${(e.cause && e.cause.code) || e.message})`);
+        throw down(`${service} cannot be reached (${(e.cause && e.cause.code) || e.name})`);
       }
       const { status } = res;
       if (status === 429 || status >= 500) {

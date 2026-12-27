@@ -5,11 +5,11 @@
 
 const { runProcess, version, LIMITED } = require('./process');
 
-function args({ write, model, usd, allow, domains, gitDir }) {
+function args({ write, model, usd, allow, domains, gitDir, hide = [] }) {
   const settings = {
     sandbox: {
       enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false, autoAllowBashIfSandboxed: true,
-      filesystem: { denyWrite: [gitDir] },
+      filesystem: { denyWrite: [gitDir], denyRead: hide },
       network: { allowedDomains: domains, strictAllowlist: true, allowLocalBinding: true },
     },
     permissions: { blockWritesOutsideWorkingDirectories: true, blockReadsOutsideWorkingDirectories: true },
@@ -36,7 +36,7 @@ function read({ code, stdout, stderr, timedOut }) {
 }
 
 module.exports = {
-  name: 'claude', countsUsd: true, projectConfig: ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'],
+  name: 'claude', countsUsd: true, ownEnv: /^(?:ANTHROPIC|CLAUDE)_/, projectConfig: ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'],
   check: () => version('claude'),
   run: async (o) => read(await runProcess('claude', args(o), { ...o, input: o.prompt })),
   args, read,

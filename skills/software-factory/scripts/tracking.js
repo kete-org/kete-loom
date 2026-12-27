@@ -144,18 +144,35 @@ async function compare(tracker, load) {
 async function show(tracker, s) {
   const items = new Map((await tracker.list()).map((i) => [i.key, i]));
   if (tracker.away) throw new Error(tracker.away);
+  const problems = [];
   for (const story of Object.values(s.stories)) {
     const item = story.key && items.get(story.key);
     if (!item || CLOSED.includes(item.statusCategory) || story.state === 'released') continue;
     const [statusCategory, label] = look(story, item);
+    const failed = (e) => {
+      // One item that cannot be changed must not hide the rest.
+      if (e.code === 'CONFLICT' || !tracker.remote) throw e;
+      problems.push(`${story.id}: ${e.message}`);
+    };
     const labels = [...item.labels.filter((l) => !OURS.test(l)), ...(label ? [label] : [])];
-    if (item.statusCategory !== statusCategory || [...item.labels].sort().join() !== [...labels].sort().join()) await tracker.update(item.key, { statusCategory, labels }, item.rev);
+    if (item.statusCategory !== statusCategory || [...item.labels].sort().join() !== [...labels].sort().join()) {
+      try {
+        await tracker.update(item.key, { statusCategory, labels }, item.rev);
+      } catch (e) {
+        failed(e);
+      }
+    }
     if (['parked', 'needs_info'].includes(story.state) && story.reason) {
       const id = `${s.run}:${story.id}:${story.attempt}:${crypto.createHash('sha256').update(story.reason).digest('hex').slice(0, 8)}`;
-      await tracker.comment(item.key, `This story needs a person:\n\n${story.reason}\n\n— Kete (agent)`, id);
+      try {
+        await tracker.comment(item.key, `This story needs a person:\n\n${story.reason}\n\n— Kete (agent)`, id);
+      } catch (e) {
+        failed(e);
+      }
     }
   }
   await tracker.refresh();
+  if (problems.length) throw new Error(problems.join('; '));
 }
 
 module.exports = { SIBLING, openTracker, wanted, pull, push };

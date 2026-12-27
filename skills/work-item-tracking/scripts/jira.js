@@ -39,12 +39,12 @@ function openJira({ project, area }, { env = process.env, sleep } = {}) {
     };
   }
 
-  async function list() {
+  async function list({ reconcile = true } = {}) {
     const jql = `project = ${quote(project)} AND labels = ${Labels.SCOPE}${area ? ` AND component = ${quote(area)}` : ''} ORDER BY key ASC`;
     const found = [];
     let nextPageToken;
     do {
-      const page = await api('POST', '/search/jql', { jql, fields: FIELDS, maxResults: 100, ...(touched.size ? { reconcileIssues: [...touched].slice(-50).map(Number) } : {}), ...(nextPageToken ? { nextPageToken } : {}) }, { again: true });
+      const page = await api('POST', '/search/jql', { jql, fields: FIELDS, maxResults: 100, ...(reconcile && touched.size ? { reconcileIssues: [...touched].slice(-50).map(Number) } : {}), ...(nextPageToken ? { nextPageToken } : {}) }, { again: true });
       found.push(...page.issues);
       nextPageToken = page.isLast ? null : page.nextPageToken;
     } while (nextPageToken);
@@ -90,6 +90,12 @@ function openJira({ project, area }, { env = process.env, sleep } = {}) {
     });
     // Also for items that were there: a run that was cut off may not have got this far.
     for (const w of wanted) for (const d of w.dependsOn || []) await link(keys[w.externalKey], resolve(d));
+    // The next program that looks does not know these ids, so wait until a plain search finds them.
+    for (let tries = 0; touched.size && tries < 10; tries++) {
+      const seen = new Set((await list({ reconcile: false })).map((i) => i.key));
+      if (Object.values(keys).every((k) => seen.has(k))) break;
+      await (sleep || ((ms) => new Promise((r) => setTimeout(r, ms))))(3000);
+    }
     return keys;
   }
 
@@ -100,6 +106,7 @@ function openJira({ project, area }, { env = process.env, sleep } = {}) {
     // shortcut: Jira has no conditional write, so a change made in the moment between this check and the write is not seen
     if (fields.updated !== rev) throw Object.assign(new Error(`${key} changed since it was read`), { code: 'CONFLICT' });
     let review = false;
+    let missing = null;
     if (statusCategory && statusOf(fields) !== statusCategory) {
       const { transitions } = await api('GET', `/issue/${key}/transitions`);
       const to = (test) => transitions.find((t) => test(t.to.statusCategory.key, t.to.name));
@@ -111,12 +118,14 @@ function openJira({ project, area }, { env = process.env, sleep } = {}) {
         cancelled: () => to((c, n) => c === 'done' && GAVE_UP.test(n)),
       }[statusCategory]();
       const stay = statusCategory.startsWith('in_') && fields.status.statusCategory.key === 'indeterminate' && (!target || REVIEW.test(target.to.name) === REVIEW.test(fields.status.name));
-      if (!target && !stay) throw new Error(`the workflow of ${key} has no step from "${fields.status.name}" to ${statusCategory.replace('_', ' ')}`);
-      if (!stay) await api('POST', `/issue/${key}/transitions`, { transition: { id: target.id } });
-      review = statusCategory === 'in_review' && !REVIEW.test(stay ? fields.status.name : target.to.name);
+      // The labels still tell people where the story is.
+      if (!target && !stay) missing = `the workflow of ${key} has no step from "${fields.status.name}" to ${statusCategory.replace('_', ' ')}`;
+      else if (!stay) await api('POST', `/issue/${key}/transitions`, { transition: { id: target.id } });
+      review = !missing && statusCategory === 'in_review' && !REVIEW.test(stay ? fields.status.name : target.to.name);
     } else review = fields.labels.includes(Labels.REVIEW);
     const next = Labels.change(fields.labels, labels, review);
     if (next.join() !== fields.labels.join()) await api('PUT', `/issue/${key}`, { fields: { labels: next } });
+    if (missing) throw new Error(missing);
   }
 
   async function comments(key) {

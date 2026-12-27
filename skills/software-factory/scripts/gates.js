@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { Refused, REVIEWS, FINISHED, RELEASE, apply, finishedIn, passed, settle } = require('./state');
-const { git, hasRef, detectChecks } = require('./repo');
+const { git, hasRef, detectChecks, withoutTracker } = require('./repo');
 
 const short = (state) => `factory/${state.run}/`;
 const integrationBranch = (state) => state.config.git.integration.replace('{run}', state.run);
@@ -30,9 +30,6 @@ function windowsProgram(program, cwd, env) {
 
 // Runs one command without a shell and appends its output to the log.
 // shortcut: a timeout ends the command but not programs it left running, use process groups if that bites
-// The project's own commands have no business in the tracker.
-const withoutTracker = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:JIRA_API_TOKEN|AZURE_DEVOPS_TOKEN|AZURE_DEVOPS_EXT_PAT)$/i.test(k)));
-
 function runCommand(command, cwd, log, minutes) {
   const argv = Array.isArray(command) ? command : command.trim().split(/\s+/);
   const label = argv.join(' ');
@@ -145,7 +142,7 @@ function openWorktree({ store, where, state, story }) {
   return { branch, worktree: dir };
 }
 
-function lockTests({ store, state, story, dir, files, command, owner, reason }) {
+function lockTests({ store, state, story, dir, files, command, owner, reason, setup }) {
   requireClean(dir);
   const blobs = {};
   for (const f of files) {
@@ -155,11 +152,11 @@ function lockTests({ store, state, story, dir, files, command, owner, reason }) 
   const { exit } = runCommand(command, dir, logFile(store, `${story.id}-lock`), state.config.budget.storyMinutes);
   if ([126, 127].includes(exit)) throw new Refused(`${command[0]} could not run the tests (exit ${exit})`);
   // Code written before its tests are locked was not driven by them. Setting up a new project may need some, so ask why.
-  if (exit !== 0 && story.state === 'planned' && !reason) {
+  if (exit !== 0 && story.state === 'planned' && !reason && !setup) {
     const changed = git(['diff', '--name-only', `${integrationBranch(state)}...HEAD`, '--', '.', ...NOTES.map((n) => `:!${n}`)], dir).split('\n').filter((f) => f && !files.includes(f));
-    if (changed.length) throw new Refused(`other files changed before the tests were locked: ${changed.join(', ')}. Lock them too if they belong to the tests, take them out, or say why with --reason`);
+    if (changed.length) throw new Refused(`other files changed before the tests were locked: ${changed.join(', ')}. Lock them too if they belong to the tests, take them out, or say why with --setup`);
   }
-  return store.transact(() => [{ type: 'locked', by: 'engine', story: story.id, owner, files: blobs, command, exit, commit: git(['rev-parse', 'HEAD'], dir), reason }]).state;
+  return store.transact(() => [{ type: 'locked', by: 'engine', story: story.id, owner, files: blobs, command, exit, commit: git(['rev-parse', 'HEAD'], dir), reason, setup }]).state;
 }
 
 // Locked tests, the project's checks and the story's own tests, on the code in dir.

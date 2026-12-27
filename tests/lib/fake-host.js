@@ -38,7 +38,7 @@ function fakeHost({ overrides = {}, usd = 0.1 } = {}) {
     fix: () => json({ status: 'ok', stories: [{ epic: 'EPIC-01', title: 'Repair the sum', description: 'It is wrong.', acceptanceCriteria: ['Given 1, when I add, then I see 1.'], size: 'S' }] }),
   };
   return {
-    name: 'fake', countsUsd: true, projectConfig: ['.claude/settings.json'], calls, check: () => '1.0',
+    name: 'fake', countsUsd: true, ownEnv: /^FAKE_/, projectConfig: ['.claude/settings.json'], calls, check: () => '1.0',
     async run(o) {
       calls.push(o);
       const act = overrides[o.name] || ACTS[o.name];

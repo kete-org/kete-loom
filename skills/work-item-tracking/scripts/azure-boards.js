@@ -29,7 +29,7 @@ const tags = (s) => String(s || '').split(';').map((t) => t.trim()).filter(Boole
 function azureClient({ project, env, sleep }) {
   if (!project || /[\\/?#%:*"<>|]/.test(project) || /^\.+$/.test(project)) throw new Error('the Azure DevOps project name is missing or not valid');
   const [org] = need(env, ['AZURE_DEVOPS_ORG']);
-  const auth = env.AZURE_DEVOPS_TOKEN ? `Bearer ${env.AZURE_DEVOPS_TOKEN}` : basic('', need(env, ['AZURE_DEVOPS_EXT_PAT'])[0]);
+  const auth = env.AZURE_DEVOPS_TOKEN ? `Bearer ${need(env, ['AZURE_DEVOPS_TOKEN'])[0]}` : basic('', need(env, ['AZURE_DEVOPS_EXT_PAT'])[0]);
   const base = `https://dev.azure.com/${name(org, 'AZURE_DEVOPS_ORG')}`;
   return { base, api: client({ service: 'Azure DevOps', base: `${base}/${encodeURIComponent(project)}/_apis`, auth, sleep }) };
 }
@@ -116,18 +116,21 @@ function openAzureBoards({ project, area }, { env = process.env, sleep } = {}) {
     const known = states[f['System.WorkItemType']];
     const old = tags(f['System.Tags']);
     let state = f['System.State'];
+    let missing = null;
     let review = old.includes(Labels.REVIEW);
     if (statusCategory && statusOf(known, state, old) !== statusCategory) {
       const find = (category, test = () => true) => known.find((s) => s.category === category && test(s.name));
       const target = statusCategory === 'in_review' ? find('Resolved') || find('InProgress', (n) => REVIEW.test(n)) || find('InProgress') : find(CATEGORY[statusCategory], (n) => statusCategory !== 'in_progress' || !REVIEW.test(n));
-      if (!target) throw new Error(`the ${f['System.WorkItemType']} type has no state for ${statusCategory.replace('_', ' ')}`);
-      state = target.name;
-      review = statusCategory === 'in_review' && target.category === 'InProgress' && !REVIEW.test(state);
+      // The tags still tell people where the story is.
+      if (!target) missing = `the ${f['System.WorkItemType']} type has no state for ${statusCategory.replace('_', ' ')}`;
+      else state = target.name;
+      review = Boolean(target) && statusCategory === 'in_review' && target.category === 'InProgress' && !REVIEW.test(state);
     }
     const next = Labels.change(old, labels, review);
     const changes = [...(state === f['System.State'] ? [] : [field('System.State', state)]), ...(next.join() === old.join() ? [] : [{ ...field('System.Tags', next.join('; ')), op: 'replace' }])];
     // The first line makes Azure refuse the change if someone was faster.
     if (changes.length) await api('PATCH', `/wit/workitems/${idOf(key)}?${V}`, [{ op: 'test', path: '/rev', value: now }, ...changes], patch);
+    if (missing) throw new Error(missing);
   }
 
   async function comments(key) {

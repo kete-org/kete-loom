@@ -43,7 +43,7 @@ Set this in `.planning/factory.json` before you sign.
 | Jira Cloud | `"tracker": { "kind": "jira", "project": "ABC" }` | `JIRA_SITE`, `JIRA_EMAIL`, `JIRA_API_TOKEN` |
 | Azure Boards | `"tracker": { "kind": "azure-boards", "project": "Web Shop" }` | `AZURE_DEVOPS_ORG`, and `AZURE_DEVOPS_TOKEN` or `AZURE_DEVOPS_EXT_PAT` |
 
-Tokens come from your environment and are never written down. In an unattended run the agents that build don't get them, and neither do your project's own checks. In an open session the agent works in your shell, so it can read whatever that shell holds.
+Tokens come from your environment and are never written down. In an unattended run the agents that build don't get them, and neither do your project's own checks. Those agents get no variable that looks like a secret, except their own sign-in; `--pass-env NAME` adds one. In an open session the agent works in your shell, so it can read whatever that shell holds.
 
 The factory only sees Jira and Azure items with the label `kete`. More in [`cloud.md`](../skills/work-item-tracking/references/cloud.md). To publish the brief and the report, name a Confluence space or an Azure wiki under `wiki`.
 
@@ -64,7 +64,7 @@ The factory builds what the brief says, so vague words cost money. Cover:
 
 ## The contract
 
-One page: scope, tracker, checks, budget, limits, and what the factory may do by itself. Signing covers the brief, the settings and every must story. If one of them changes, work stops until you sign again.
+One page: scope, tracker, checks, budget, limits, and what the factory may do by itself. Signing covers the brief, the settings and every must story. If one of them changes, work stops until you sign again. An unattended run that is going stops too; start it again to use the new terms.
 
 An approval in the chat is enough for a run you watch. An unattended run needs `factory sign` at a terminal, because a model could claim that you said yes.
 
@@ -116,7 +116,8 @@ Without subagents, one agent does the reviews too. They are then not independent
 
 - **It writes code that needs a human review.** A release candidate is a claim with evidence, not a finished product.
 - **The gates are as good as the tests.** The engine proves that tests ran and were not changed. Whether they test the right thing is a reviewer's judgement.
-- **Hidden scenarios are a matter of discipline.** The evaluator also tries scenarios the builder never hears of. They are outside the repository but on the same disk, so an agent that goes looking could read them. Keeping them apart needs [separate machines](platform-issues/platform-cloud-runner.md).
-- **Generated code runs on your computer.** Claude Code's sessions are set to run in its sandbox and to stop if there is none. The engine runs your checks outside it, with your user's rights. Use a container or a spare machine for a brief you don't trust.
+- **Hidden scenarios are a matter of discipline.** The evaluator also tries scenarios the builder never hears of. They are outside the repository but on the same disk. Claude Code's sandbox is told to hide them in an unattended run; anywhere else, an agent that goes looking could read them. Keeping them apart needs [separate machines](platform-issues/platform-cloud-runner.md).
+- **Generated code runs on your computer.** Claude Code's sessions are set to run in its sandbox, without write access to the git folder, and to stop if there is none. We set this up from its documentation and haven't tried to break out of it. The engine runs your checks outside it, with your user's rights. Use a container or a spare machine for a brief you don't trust.
 - **An agent in your own session has your shell.** It could get around the gates. The unattended runner is stricter: it does every commit and every gate itself.
+- **Your git hooks don't run on the factory's commits and merges.** A story could change them, and they would run with your rights. The project's checks run instead. If a hook does something the checks don't, add that command to `checks`.
 - **Not in scope:** merging to `main`, deploying, changing tracker workflows, the server editions of Jira and Azure DevOps, and GitHub Issues, Linear or Trello as the tracker.
