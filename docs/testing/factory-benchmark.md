@@ -1,6 +1,8 @@
 # Benchmark: the software factory
 
-Status, 2026-12-27: **not run.** It needs real model runs and waits for a budget. What the tests prove without a model is listed at the end.
+Status, 2026-12-27: **one trial of brief 1, stopped by its budget; the rest is not run** and waits for a budget. What the tests prove without a model is listed at the end.
+
+The trial used Claude Code 2.1.358 with its default model, a $9 limit and the code of commit `181904a`. It integrated two of three stories ($3.19 and $3.59) in about 15 minutes and 14 sessions, both in their first attempt, and stopped in the third. No epic or release check was reached. A separate check by hand, by the agent that set up the trial, found that the first two stories met their criteria, and that an amount of `0` is accepted although the brief asks for positive amounts; no test or review had noticed. There was no plain session to compare with, so this says nothing about what the factory adds.
 
 ## The three briefs
 
@@ -18,7 +20,7 @@ Run each brief at least once, and publish failures the same way as successes. Co
 
 | Brief | Date, version, model, host | Finished | Hours | Cost | **Cost per integrated story** | Passed first time | Times a person was needed | Problems a person found afterwards |
 |---|---|---|---|---|---|---|---|---|
-| 1 | | not run | | | | | | |
+| 1, trial | 2026-12-27, `181904a`, Claude Code's default model | no: 2 of 3 stories, budget spent | 0.2 | $9.03 | $4.51 | 2 of 2 | 0 | 1 |
 | 1, plain session | | not run | | | | | | |
 | 2 | | not run | | | | | | |
 | 2, plain session | | not run | | | | | | |

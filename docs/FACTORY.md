@@ -105,7 +105,7 @@ In our first real run, two small stories for a command-line tool cost $3.19 and 
 
 | | In a session | Unattended (`factory run --host`) |
 |---|---|---|
-| Claude Code | yes | `claude` (default): written from its documentation, not run live |
+| Claude Code | yes | `claude` (default): one live run on macOS built two small stories; the epic and release checks have not been reached live |
 | Kete Code | yes | `kete`: written against its job format, not run live |
 | Codex | yes | `codex`: untested |
 | Others | yes, if they can run shell commands | no |
