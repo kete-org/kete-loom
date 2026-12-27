@@ -49,6 +49,8 @@ function spent(s, now) {
   if (hours && now - s.startedAt - s.pausedMs - pausedNow >= hours * 3600000) return `${hours} hours`;
   if (sessions && s.sessions >= sessions) return `${sessions} sessions`;
   if (spendUsd && s.usd >= spendUsd) return `$${spendUsd}`;
+  // A session that starts with less than one usually costs is paid for and cut off before it is done.
+  if (spendUsd && s.sessions && s.usd + s.usd / s.sessions > spendUsd) return `$${spendUsd}, but for less than one more session costs`;
   return null;
 }
 

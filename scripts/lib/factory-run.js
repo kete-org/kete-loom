@@ -177,7 +177,8 @@ async function run(opts) {
   async function session(name, dir, ctx, id) {
     const writes = WRITES.includes(name);
     const before = writes ? null : [git(dir, 'rev-parse', 'HEAD'), dirty(dir)].join();
-    const text = prompt(name, { fresh: host.freshFolder, setup: config.setup, checks: state().checks, ...ctx });
+    const may = allowed(id && state().stories[id]);
+    const text = prompt(name, { may, fresh: host.freshFolder, setup: config.setup, checks: state().checks, ...ctx });
     for (let tries = 0; ; tries++) {
       const { usd } = state();
       const model = config.models[MODEL[name]];
@@ -190,7 +191,7 @@ async function run(opts) {
       }
       const out = await host.run({
         name, story: id, prompt: text, cwd: dir, env: agentEnv, write: writes, minutes, signal, model: model === 'default' ? null : model, trustProjectConfig: opts.trustProjectConfig,
-        usd: cap, allow: allowed(id && state().stories[id]), domains: config.unattended.domains, hide: [hidden], gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
+        usd: cap, allow: may, domains: config.unattended.domains, hide: [hidden], gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
       });
       // A session that was cut off cannot say what it cost, so count all it was allowed to spend.
       const cost = out.usd ?? (host.countsUsd && !out.limited ? cap : 0);

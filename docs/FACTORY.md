@@ -99,7 +99,7 @@ Exit codes of `factory run`: 0 release candidate ready, 2 only parked work is le
 
 A story that goes well takes five agent sessions: plan, plan check, tests, build and review. Every retry adds one or two, each epic at least one, and the release three.
 
-We have no measured price per story yet. Start with `budget.spendUsd`, and `unattended.sessionUsd` for each session. Both only work where the agent reports its cost: Claude Code and Kete Code do, Codex doesn't. A session that is running when the budget ends is not cut off, except by its own limit. Up to three stories can run at once with `parallel`; that saves time, not money.
+In our first real run, two small stories for a command-line tool cost $3.19 and $3.59 with Claude Code. Epic and release checks come on top; we haven't measured those yet. Set `budget.spendUsd`, and `unattended.sessionUsd` for each session. Both only work where the agent reports its cost: Claude Code and Kete Code do, Codex doesn't. The run stops when less is left than a session has cost on average so far. A session that is running when the budget ends is not cut off, except by its own limit. Up to three stories can run at once with `parallel`; that saves time, not money.
 
 ## Which agents can run it
 

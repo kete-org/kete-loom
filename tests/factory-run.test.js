@@ -283,6 +283,22 @@ describe('unattended run, when things go wrong', { concurrency: 4 }, () => {
     assert.strictEqual(usd, sessions * 2);
   });
 
+  test('no session starts with less money than one usually costs, and the story keeps its place', async () => {
+    const r = await ready(['One'], { budget: { spendUsd: 2.5 } });
+    const host = fakeHost({ usd: 1 });
+    assert.strictEqual(await r.go(host), 3, r.lines.join('\n'));
+    assert.strictEqual(host.calls.length, 2);
+    assert.deepStrictEqual(await r.states(), { 'ST-001': 'planned' });
+  });
+
+  test('every session is told what it may run', async () => {
+    const r = await ready(['One'], { unattended: { allow: ['node tool.js'] } });
+    const host = fakeHost();
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.ok(host.calls.some((c) => c.name === 'evaluate'));
+    for (const c of host.calls) assert.match(c.prompt, /You may run: .*`node tool\.js`/, c.name);
+  });
+
   test('a plan with a glob costs the story an attempt, not the run', async () => {
     const r = await ready(['One', 'Two']);
     const host = fakeHost({ overrides: { plan: ({ usual, ...o }) => (usual(o), json({ status: 'ok', files: o.story === 'ST-001' ? ['src/*.js'] : ['src/ST-002.js'] })) } });
