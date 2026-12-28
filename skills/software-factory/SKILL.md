@@ -4,7 +4,7 @@ description: Takes a product brief or a whole backlog to a release candidate - o
 license: MIT
 compatibility: Any Agent Skills host that can run shell commands. Needs git 2.31 or later and Node.js 18 or later.
 metadata:
-  kete-loom/version: "0.3.0"
+  kete-loom/version: "0.4.0"
   kete-loom/category: coding
   kete-loom/risk: runs-commands
   kete-loom/requires: "git, node"
@@ -84,14 +84,13 @@ The engine shows each story's status, its `kete:*` label and its open questions 
 | Plan | `gate <story> plan --result pass --evidence <file>` | a reviewer who did not write the plan |
 | Tests locked | `lock-tests <story> <files> -- <command>` | the engine: the tests are committed and fail, and nothing else was changed before them without a reason |
 | Checks | `gate <story> checks` | the engine: it runs the project's checks and the locked tests, and compares the tests with what was locked |
-| Reviews | `gate <story> spec-review`, `quality-review`, `security-review` | a reviewer who did not build the story |
-| Integration | `integrate <story>` | the engine: it merges in a scratch worktree, checks the result and moves the integration branch only when green |
+| Integration | `integrate <story>` | the engine: it merges in a scratch worktree, checks the result and moves the integration branch only when green. If the merge gives exactly the code that was just checked, it isn't checked twice |
 
-The engine cannot tell whether a test fails for the right reason, or whether code is a stub or a hard-coded answer. That is the reviewers' job, so write what you checked in the evidence file.
+The engine cannot tell whether a test fails for the right reason, or whether code is a stub or a hard-coded answer. That is the job of the plan's checker and of the epic's reviewers, so write what you checked in the evidence file.
 
 A locked test that turns out wrong goes back to its author: `unlock-tests` with `--reason`, then `lock-tests` again. The builder never edits it.
 
-Epics and the release have gates of their own, judged on the integrated code. `references/epics.md` has them.
+Epics and the release have gates of their own, judged on the integrated code. **Reviews are not done story by story:** the code is reviewed once for each epic, and security once for the release. `references/epics.md` has them.
 
 A step is refused until its gate has passed on exactly the code being moved. A pass on other code does not count.
 

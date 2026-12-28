@@ -2363,7 +2363,7 @@
     },
     {
       "name": "software-factory",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
@@ -2406,14 +2406,14 @@
     },
     {
       "name": "story-delivery",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
         "git",
         "node"
       ],
-      "description": "Delivers one tracked story from ready to integrated under the software factory's gates - checks the story is clear enough, plans it, has a separate agent write and lock failing acceptance tests, builds it task by task, runs the project's checks, gets three independent reviews and merges it to the integration branch, or parks it with a question for a person. Use when asked to work on, build or finish a specific story or ticket by its ID from the backlog or tracker, to resume one that a stopped session left half done, or for the next story in a factory run.",
+      "description": "Delivers one tracked story from ready to integrated under the software factory's gates - checks the story is clear enough, plans it, has a separate agent write and lock failing acceptance tests, builds it task by task, runs the project's checks and merges it to the integration branch, with the independent reviews once at the end, or parks it with a question for a person. Use when asked to work on, build or finish a specific story or ticket by its ID from the backlog or tracker, to resume one that a stopped session left half done, or for the next story in a factory run.",
       "path": "skills/story-delivery"
     },
     {
@@ -4651,14 +4651,14 @@
     },
     {
       "name": "work-on",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "coding",
       "risk": "runs-commands",
       "requires": [
         "git",
         "node"
       ],
-      "description": "Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, independent reviews and integration - and park what needs a person.",
+      "description": "Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, integration and independent reviews at the end - and park what needs a person.",
       "path": "commands/work-on.md"
     }
   ],

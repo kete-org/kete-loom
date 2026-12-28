@@ -77,9 +77,9 @@ The settings are in [`config.md`](../skills/software-factory/references/config.m
 | Each story | plan | an agent that did not write it |
 | | acceptance tests exist, fail first, and are locked | the engine |
 | | build, lint, your tests and the locked tests | the engine, by running them |
-| | does it meet the story, is the code sound, is it safe | an agent that did not build it |
-| | everything again after the merge, before the branch moves | the engine |
+| | everything again after the merge, before the branch moves, unless the merge changed nothing | the engine |
 | Each epic | every criterion, by using the product | an agent that did not build it |
+| | do the stories do what was asked, is the code sound | another agent that did not build it |
 | Release | a clean clone sets up and passes everything, no TODOs left | the engine |
 | | the whole product, security, documents | agents that did not build it, plus scanners |
 
@@ -95,11 +95,22 @@ A failed epic becomes new small stories, up to three rounds. Then it waits for y
 
 Exit codes of `factory run`: 0 release candidate ready, 2 only parked work is left, 3 the budget is spent, 4 failed or not ready, 130 interrupted.
 
+## How long it takes
+
+Nearly all the time goes to agents: in our first real run the engine itself took about three seconds a story. So what counts is how much happens at once.
+
+- **In a story,** the tests are written while the plan is made and checked. Their author may not see the plan anyway.
+- **Reviews wait** until an epic's stories are in. Then one agent uses the product while another reads all the code. Security is read once, at the end.
+- **No code is checked twice.** If nothing else came in while a story was built, the merge gives the code that just passed, and the checks and the setup don't run again.
+- **Between stories,** `parallel` builds up to three at once, if they don't change the same files. The default is 1. Raise it unless your tests need a fixed port or one shared database.
+- **At the end,** the product, the security and the documents are judged at the same time, and one round of repairs gets everything they found. If there is only one epic, its verdict also counts for the release, as long as the code is the same.
+- **Money decides too.** Sessions only run side by side while `budget.spendUsd` covers `unattended.sessionUsd` for each of them. Near the end of the budget they run one after the other. Set `sessionUsd` to about twice what a session costs you, not far above.
+
 ## What it costs
 
-A story that goes well takes five agent sessions: plan, plan check, tests, build and review. Every retry adds one or two, each epic at least one, and the release three.
+A story that goes well takes four agent sessions: plan, plan check, tests and build. Every retry adds one or two, each epic two, and the release two or three.
 
-In our first real run, two small stories for a command-line tool cost $3.19 and $3.59 with Claude Code. Epic and release checks come on top; we haven't measured those yet. Set `budget.spendUsd`, and `unattended.sessionUsd` for each session. Both only work where the agent reports its cost: Claude Code and Kete Code do, Codex doesn't. The run stops when less is left than a session has cost on average so far. A session that is running when the budget ends is not cut off, except by its own limit. Up to three stories can run at once with `parallel`; that saves time, not money.
+In our first real run, two small stories for a command-line tool cost $3.19 and $3.59 with Claude Code, about $0.57 of it for a review of each story that is now done once for the epic. Epic and release checks come on top; we haven't measured those yet. Set `budget.spendUsd`, and `unattended.sessionUsd` for each session. Both only work where the agent reports its cost: Claude Code and Kete Code do, Codex doesn't. The run stops when less is left than a session has cost on average so far. A session that is running when the budget ends is not cut off, except by its own limit. Up to three stories can run at once with `parallel`; that saves time, not money.
 
 ## Which agents can run it
 
@@ -115,6 +126,7 @@ Without subagents, one agent does the reviews too. They are then not independent
 ## Limits you should know
 
 - **It writes code that needs a human review.** A release candidate is a claim with evidence, not a finished product.
+- **Reviews come late, to save time.** Stories are integrated on their tests and checks alone. The code is reviewed once an epic is complete, and security once at the end. A run that stops early, for example because the budget is spent, has code nobody reviewed, and the report names it. A flaw can also be copied by the next stories before anyone sees it, and then costs more to repair.
 - **The gates are as good as the tests.** The engine proves that tests ran and were not changed. Whether they test the right thing is a reviewer's judgement.
 - **Hidden scenarios are a matter of discipline.** The evaluator also tries scenarios the builder never hears of. They are outside the repository but on the same disk. Claude Code's sandbox is told to hide them in an unattended run; anywhere else, an agent that goes looking could read them. Keeping them apart needs [separate machines](platform-issues/platform-cloud-runner.md).
 - **Generated code runs on your computer.** Claude Code's sessions are set to run in its sandbox, without write access to the git folder, and to stop if there is none. We set this up from its documentation and haven't tried to break out of it. The sandbox hides your home folder except for the project and the Node that runs the factory, so other tools installed there (pyenv, rustup) can't be found yet. The engine runs your checks outside it, with your user's rights. Use a container or a spare machine for a brief you don't trust.

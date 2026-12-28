@@ -4,6 +4,21 @@ Status, 2026-12-27: **one trial of brief 1, stopped by its budget; the rest is n
 
 The trial used Claude Code 2.1.358 with its default model, a $9 limit and the code of commit `181904a`. It integrated two of three stories ($3.19 and $3.59) in about 15 minutes and 14 sessions, both in their first attempt, and stopped in the third. No epic or release check was reached. A separate check by hand, by the agent that set up the trial, found that the first two stories met their criteria, and that an amount of `0` is accepted although the brief asks for positive amounts; no test or review had noticed. There was no plain session to compare with, so this says nothing about what the factory adds.
 
+## After the trial: more at the same time
+
+On 2026-12-28 the factory was rearranged: a story's tests are written while it is planned, its code is reviewed with its epic instead of by itself, security is reviewed once at the end, and code that a merge doesn't change isn't checked again. **No model has run the new order yet.** A scripted agent that takes as long as the trial's sessions did was sent through the old and the new driver:
+
+| | Old | New |
+|---|---|---|
+| Two stories, one at a time (the trial took 599 s) | 600 s | 404 s |
+| The same, up to a release candidate | 844 s | 535 s |
+| Three independent stories, `parallel: 3` | 339 s | 214 s |
+| The same, up to a release candidate | 584 s | 379 s |
+
+The epic's review counts as long as the story reviews it replaces. The checks of the epic and the release were never timed, so 60 seconds each is a guess. All stories in the replay pass at once; a refused plan or a repair adds time to both columns.
+
+Version 0.12.0 has a mistake that the replay doesn't show, because its stories finish together: with `parallel` above 1, a story failed its checks as soon as another one was integrated before it.
+
 ## The three briefs
 
 | | Brief | What it shows |

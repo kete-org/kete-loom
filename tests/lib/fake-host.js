@@ -31,7 +31,7 @@ function fakeHost({ overrides = {}, usd = 0.1 } = {}) {
       return json({ status: 'ok' });
     },
     integrate: () => json({ status: 'ok' }),
-    review: () => json(Object.fromEntries(['spec', 'quality', 'security'].map((k) => [k, { result: 'pass', findings: 'read src and test' }]))),
+    review: () => json(Object.fromEntries(['spec', 'quality'].map((k) => [k, { result: 'pass', findings: 'read src and test' }]))),
     evaluate: ({ prompt }) => `Commit: ${/clean checkout of commit (\w+)/.exec(prompt)[1]}\n\n${[...prompt.matchAll(/^- (ST-\d+) (AC\d+):/gm)].map((m) => `| ${m[1]} ${m[2]} | PASS | ran it -> 1 |`).join('\n')}\n${[...prompt.matchAll(/^Holdout scenarios of (ST-\d+):/gm)].map((m) => `| ${m[1]} H1 | PASS | held |`).join('\n')}`,
     security: () => json({ result: 'pass', findings: 'read the whole change' }),
     docs: () => json({ result: 'pass', findings: 'read README' }),

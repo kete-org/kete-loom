@@ -133,7 +133,7 @@ describe('factory commands', { concurrency: 4 }, () => {
   test('the contract names the scope, budget, checks and what never happens', async () => {
     const r = await signedRepo({ budget: { sessions: 12, hours: 3 } });
     const text = fs.readFileSync(path.join(r.dir, '.planning/factory/clinic/contract.md'), 'utf8');
-    for (const want of [/docs\/brief\.md @ [0-9a-f]{12}/, /ST-002 Sign up/, /12 sessions/, /3 hours/, /npm test/, /merge to `main`/i, /approved in chat/i]) assert.match(text, want);
+    for (const want of [/docs\/brief\.md @ [0-9a-f]{12}/, /ST-002 Sign up/, /12 sessions/, /3 hours/, /npm test/, /Security:\*\* checked once, at the end/, /merge to `main`/i, /approved in chat/i]) assert.match(text, want);
   });
 
   test('decisions made without the user are kept and listed', async () => {

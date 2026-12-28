@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline/promises');
-const { ACTIVE, RELEASE, REVIEWS, Refused, apply, finishedIn, holder, isTarget, next, passed, settle, spent, wholePassed } = require('./state');
+const { ACTIVE, RELEASE, Refused, apply, finishedIn, holder, isTarget, next, settle, spent, wholePassed } = require('./state');
 const { openStore, writeAtomic } = require('./store');
 const { loadConfig, contractHash, render } = require('./contract');
 const { git, locate, hasRef, detectChecks } = require('./repo');
@@ -37,12 +37,13 @@ const USAGE = `Usage: factory.js <command> [--run <id>] [--json]
   lock-tests <story> <file>... --owner <id> [--setup <why other files changed>] [--reason <why the tests pass already, or change>] -- <command>
                                        record the acceptance tests; the command must fail for now
   gate <story> checks --owner <id>     the engine runs the project's checks and the locked tests
-  gate <story> plan|spec-review|quality-review|security-review --result pass|fail --evidence <file> --owner <id>
+  gate <story> plan --result pass|fail --evidence <file> --owner <id>
+                                       spec-review, quality-review and security-review are extra for a story
   unlock-tests <story> --reason <why> --owner <id>
                                        let their author correct them; lock-tests again afterwards
   integrate <story> --owner <id>       merge, check the result, and move the integration branch if it is green
   candidate                            a fresh clone of the integrated work, to judge it as a user would get it
-  gate <epic> product --result pass|fail --evidence <file> [--reason <what failed>]
+  gate <epic> product|review --result pass|fail --evidence <file> [--reason <what failed>]
   gate release clean-clone             the engine sets up a fresh clone and runs every check and locked test
   gate release product|security|docs --result pass|fail --evidence <file> [--reason <what failed>]
   fix <epic|release> [stories.json] [--story <id,id>]
@@ -309,11 +310,9 @@ const COMMANDS = {
     const item = tracker && (await tracker.list()).find((i) => i.key === key);
     const { description, acceptanceCriteria, outOfScope } = item || {};
     const worktree = ACTIVE.includes(at) ? Gates.worktreeOf(where, state, state.stories[id]) : null;
-    // The reviews that hold for the code as it is now.
-    const tree = at === 'reviewing' && fs.existsSync(worktree) ? Gates.codeTree(worktree) : null;
     return {
       run: state.run, story: id, title, epic, state: at, attempt, rounds, sessions, requirements, dependsOn, description, acceptanceCriteria, outOfScope,
-      worktree, passed: tree ? REVIEWS.filter((g) => passed(state.stories[id], g, tree)) : [],
+      worktree,
       integration: Gates.integrationBranch(state), checks: state.checks, gates, locks,
       // Why it stopped or went back before, and what a person answered. A new attempt must not repeat either.
       history: events.filter((e) => e.story === id && e.reason).map((e) => ({ by: e.by, to: e.to || e.type, reason: e.reason })),

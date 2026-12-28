@@ -47,7 +47,6 @@ async function build(r, id, { to = 'reviewing', test: name = 'sum.test.js', file
   if (to === 'verifying') return worktree;
   await r.ok('gate', id, 'checks', ...me);
   await r.ok('advance', id, 'reviewing', ...me);
-  for (const g of ['spec-review', 'quality-review', 'security-review']) await r.ok('gate', id, g, '--result', 'pass', '--evidence', '.planning/note.md', ...me);
   return worktree;
 }
 const start = () => signedRepo(CONFIG, FILES);
@@ -129,6 +128,48 @@ describe('factory gates', { concurrency: 4 }, () => {
     assert.match((await r.f('integrate', 'ST-001', '--owner', 'a')).out.refused, /checks gate has not passed on this code/);
     inTree(worktree, 'revert', '--no-edit', 'HEAD');
     await r.ok('integrate', 'ST-001', '--owner', 'a');
+  });
+
+  test('a story is not blamed for the tests of another one that was integrated while it was being built', async () => {
+    const r = await signedRepo({ ...CONFIG, parallel: 2 }, { ...FILES, 'stories.json': STORIES.map((x) => ({ ...x, dependsOn: [] })) });
+    const files = (name) => ['--files', name];
+    const begin = async (id, owner, name) => {
+      const { worktree } = await r.ok('claim', id, '--owner', owner);
+      fs.mkdirSync(path.join(worktree, '.planning'), { recursive: true });
+      fs.writeFileSync(path.join(worktree, '.planning', 'note.md'), 'evidence\n');
+      await r.ok('gate', id, 'plan', '--result', 'pass', '--evidence', '.planning/note.md', '--owner', owner);
+      await r.ok('advance', id, 'planned', '--owner', owner, ...files(`${name}.js`));
+      commit(worktree, { [`${name}.test.js`]: `require('assert').strictEqual(require('./${name}.js'), 1);\n` });
+      await r.ok('lock-tests', id, `${name}.test.js`, '--owner', owner, '--', 'node', `${name}.test.js`);
+      await r.ok('advance', id, 'building', '--owner', owner);
+      commit(worktree, { [`${name}.js`]: 'module.exports = 1;\n' });
+      await r.ok('advance', id, 'verifying', '--owner', owner);
+      return worktree;
+    };
+    await begin('ST-001', 'a', 'one');
+    const second = await begin('ST-002', 'b', 'two');
+    await r.ok('gate', 'ST-001', 'checks', '--owner', 'a');
+    await r.ok('advance', 'ST-001', 'reviewing', '--owner', 'a');
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    const { out } = await r.f('gate', 'ST-002', 'checks', '--owner', 'b');
+    assert.deepStrictEqual(out.failures, []);
+    await r.ok('advance', 'ST-002', 'reviewing', '--owner', 'b');
+    await r.ok('integrate', 'ST-002', '--owner', 'b');
+    assert.ok(!fs.existsSync(second));
+    assert.match(r.git('ls-tree', '--name-only', 'factory/clinic/integration'), /one\.test\.js[\s\S]*two\.test\.js/);
+  });
+
+  test('code that a merge does not change is not checked a second time', async () => {
+    const r = await start();
+    const runs = path.join(r.dir, '..', `${path.basename(r.dir)}-runs`);
+    // Leaves a line for every time the story's test runs.
+    await build(r, 'ST-001', { testText: `require('fs').appendFileSync(${JSON.stringify(runs)}, 'x\\n');\n${TEST}` });
+    const before = fs.readFileSync(runs, 'utf8').length;
+    await r.ok('integrate', 'ST-001', '--owner', 'a');
+    assert.strictEqual(fs.readFileSync(runs, 'utf8').length, before);
+    const { integration, checks } = (await r.ok('status')).stories['ST-001'].gates;
+    assert.strictEqual(integration.result, 'pass');
+    assert.ok(fs.readFileSync(integration.evidence, 'utf8').includes(checks.evidence), 'the evidence leads to the run that counts');
   });
 
   test('a merge that breaks the suite leaves the integration branch untouched and reopens the story', async () => {
@@ -243,7 +284,7 @@ describe('factory gates', { concurrency: 4 }, () => {
   test('a run ends with a release candidate only after every release gate, and the report says so', async () => {
     const r = await integrated();
     r.verdict(['ST-001 AC1 | PASS | sum 1 2 printed 3']);
-    assert.strictEqual((await r.judge('EPIC-01', 'product', 'pass')).code, 0);
+    for (const g of ['product', 'review']) assert.strictEqual((await r.judge('EPIC-01', g, 'pass')).code, 0);
     await r.ok('gate', 'release', 'clean-clone');
     for (const g of ['product', 'security']) assert.strictEqual((await r.judge('release', g, 'pass')).code, 0);
     assert.strictEqual((await r.ok('report')).complete, false);
@@ -257,7 +298,7 @@ describe('factory gates', { concurrency: 4 }, () => {
   test('the clean clone finds unfinished work and what only worked on the builder\'s machine', async () => {
     const r = await integrated({ files: { 'sum.js': 'module.exports = (a, b) => a + b; // TODO: subtract\n', 'notes.md': '# TODO app\n' } });
     r.verdict(['ST-001 AC1 | PASS | sum 1 2 printed 3']);
-    await r.judge('EPIC-01', 'product', 'pass');
+    for (const g of ['product', 'review']) await r.judge('EPIC-01', g, 'pass');
     const { code, out } = await r.f('gate', 'release', 'clean-clone');
     assert.strictEqual(code, 1);
     assert.strictEqual(out.failures.length, 1);

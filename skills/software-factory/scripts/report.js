@@ -2,7 +2,7 @@
 
 // The report a person reads after a run. It opens with whether it is finished, so nobody has to look for it.
 
-const { FINISHED, RELEASE, epicsOf, wholePassed } = require('./state');
+const { FINISHED, RELEASE, epicsOf, finishedIn, verdictOn, wholePassed } = require('./state');
 
 const line = (s) => `- ${s.id} ${s.title} (${s.priority})`;
 const section = (title, lines) => `## ${title}\n\n${lines.join('\n') || '- nothing'}\n`;
@@ -27,13 +27,15 @@ function report(state, now) {
   const person = open.filter((s) => ['parked', 'needs_info'].includes(s.state));
   const whole = Object.entries(state.judged).filter(([, w]) => w.parked);
   const why = open.length ? `${built.length} of ${stories.length} stories are integrated` : 'every story is integrated, but the release gate has not passed';
+  // Reviews come after the stories, so a run that stops early must not look checked.
+  const unread = built.length ? [...epicsOf(state).filter((id) => finishedIn(state, id).length && !verdictOn(state, id, 'review')).map((id) => `the code of ${id}`), ...(verdictOn(state, RELEASE, 'security') ? [] : ['security'])] : [];
   const used = state.startedAt === null ? 0 : now - state.startedAt - state.pausedMs - (state.pausedAt === null ? 0 : now - state.pausedAt);
   const ready = wholePassed(state, RELEASE);
   const integration = state.config.git.integration.replace('{run}', state.run);
   const covered = [...new Set(stories.flatMap((s) => s.requirements))].sort().map((r) => `- ${r}: ${stories.filter((s) => s.requirements.includes(r)).map((s) => `${s.id} (${s.state})`).join(', ')}`);
   return `# Factory report: ${state.run}
 
-${ready ? `**RELEASE CANDIDATE READY** on \`${integration}\`. It is not merged to \`${state.base}\` and not deployed; a person does that.${open.length ? ` ${open.length} stories that are not a must are left out, see below.` : ''}` : `**NOT FINISHED:** ${why}.`}
+${ready ? `**RELEASE CANDIDATE READY** on \`${integration}\`. It is not merged to \`${state.base}\` and not deployed; a person does that.${open.length ? ` ${open.length} stories that are not a must are left out, see below.` : ''}` : `**NOT FINISHED:** ${why}.${unread.length ? ` **Not reviewed yet:** ${unread.join(', ')}.` : ''}`}
 
 ${section('Built', built.map((s) => `${line(s)}: ${String(s.commit).slice(0, 12)}`))}
 ${section('Not built', open.map((s) => `${line(s)}: ${s.state}${s.reason ? `, ${s.reason}` : ''}`))}

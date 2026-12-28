@@ -111,7 +111,10 @@ Contract: ${contract.hash.slice(0, 12)}
 - **May install:** ${c.dependencies.allowNew ? `new packages under ${c.dependencies.licences.join(', ')}` : 'no new packages'}
 - **Repository:** push: ${yes(c.git.push)}; open the final pull request: ${yes(c.git.openFinalPr)}; integrates on \`${integration}\`, from \`${c.git.base}\`
 - **Budget:** ${c.budget.sessions} sessions, ${minutes(c.budget.hours * 60)}, ${c.budget.spendUsd ? `$${c.budget.spendUsd}` : 'no spend limit (sessions and time are the budget)'}; per story ${c.budget.storySessions} sessions, ${minutes(c.budget.storyMinutes)}
+- **Stories at a time:** ${c.parallel}
 - **Checks:** ${checks.length ? checks.map((x) => `\`${x}\``).join(', ') : 'none found yet; fixed when the first story sets them up'}
+- **Code review:** once for each epic, when its stories are in
+- **Security:** checked once, at the end, on everything the run built; a run that stops before that has not been checked
 - **Setup:** ${c.setup.map((x) => `\`${x}\``).join(', ') || 'none'}
 - **Unattended sessions** may also run: ${c.unattended.allow.map((x) => `\`${x}\``).join(', ') || 'nothing else'}; may reach: ${c.unattended.domains.join(', ') || 'no outside hosts'}; at most $${c.unattended.sessionUsd} each, where the host counts dollars
 - **Stops when:** the release gate passes, the budget is spent, only parked work is left, or ${c.caps.sameError} stories in a row stop for the same reason

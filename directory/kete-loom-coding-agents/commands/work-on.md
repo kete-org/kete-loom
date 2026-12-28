@@ -1,5 +1,5 @@
 ---
-description: "Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, independent reviews and integration - and park what needs a person."
+description: "Build one story, or the next few from a list, through every gate - plan, locked acceptance tests, build, checks, integration and independent reviews at the end - and park what needs a person."
 argument-hint: "<story id, or a description of which stories> [--max <n>]"
 ---
 
@@ -11,6 +11,8 @@ Deliver the work named below with the `story-delivery` skill. If that skill or `
 
 Integrated means merged to the run's own integration branch. Never merge to the default branch, push, or set an item to done.
 
-After the last story, give one line per story (integrated, parked or failed, with the reason), then the questions that wait for the user.
+After the last story, have `spec-reviewer`, `code-reviewer` and `security-reviewer` check everything these stories changed, once and at the same time. In an active factory run leave that out: the run reviews each epic, and security before its release. Say which of the two it was.
+
+Then give one line per story (integrated, parked or failed, with the reason), then the questions that wait for the user.
 
 Work on: $ARGUMENTS

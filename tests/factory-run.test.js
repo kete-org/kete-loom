@@ -91,23 +91,23 @@ describe('unattended factory run', { concurrency: 4 }, () => {
     assert.match(said('evaluate'), /do it twice/);
   });
 
-  test('a review that fails sends the story back with the findings; a review that edits files does not count', async () => {
-    const r = await ready(['One']);
+  test('one review reads all stories of an epic, and what it finds is repaired by a new story', async () => {
+    const r = await ready(['One', 'Two']);
     const host = fakeHost({
       overrides: {
-        review({ nth, usual, ...o }) {
-          if (nth === 1) fs.writeFileSync(path.join(o.cwd, 'src', 'ST-001.js'), 'module.exports = 1; // helped\n');
-          return nth === 2 ? json({ spec: { result: 'pass', findings: 'ok' }, quality: { result: 'fail', findings: 'src/ST-001.js:1 is a stub' }, security: { result: 'pass', findings: 'ok' } }) : usual(o);
-        },
-        build: ({ nth, usual, ...o }) => {
-          const out = usual(o);
-          if (nth === 2) fs.appendFileSync(path.join(o.cwd, 'src', 'ST-001.js'), '// real now\n');
-          return out;
+        review: ({ nth, usual, ...o }) => {
+          // What a reviewer changes stays in a clone nobody uses.
+          fs.writeFileSync(path.join(o.cwd, 'src', 'ST-001.js'), 'module.exports = 1; // helped\n');
+          return nth === 1 ? json({ spec: { result: 'pass', findings: 'ok' }, quality: { result: 'fail', findings: 'src/ST-001.js:1 is a stub' } }) : usual(o);
         },
       },
     });
     assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
-    assert.match(host.calls.filter((c) => c.name === 'build')[1].prompt, /src\/ST-001\.js:1 is a stub/);
+    const [first, second, ...more] = host.calls.filter((c) => c.name === 'review').map((c) => c.prompt);
+    assert.strictEqual(more.length, 0);
+    for (const id of ['ST-001', 'ST-002']) assert.match(first, new RegExp(`### ${id} [\\s\\S]*git diff [0-9a-f]{40}\\^1 [0-9a-f]{40}[\\s\\S]*test/${id}\\.js`));
+    assert.match(second, /### ST-003 Repair the sum/);
+    assert.match(host.calls.find((c) => c.name === 'fix').prompt, /src\/ST-001\.js:1 is a stub/);
     assert.doesNotMatch(r.git('show', 'factory/app/integration:src/ST-001.js'), /helped/);
   });
 
@@ -144,6 +144,126 @@ describe('unattended factory run', { concurrency: 4 }, () => {
     assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
     assert.match(markers, /<<<<<<< /);
     assert.strictEqual(r.git('show', 'factory/app/integration:shared.txt'), 'ST-001\nST-002\n');
+  });
+
+  // Resolves when all of them are there at once; a session that is left alone fails the test.
+  const meeting = (n) => {
+    let here = 0;
+    let all;
+    const together = new Promise((resolve) => (all = resolve));
+    return async () => {
+      if (++here === n) all('together');
+      assert.strictEqual(await Promise.race([together, new Promise((res) => setTimeout(res, 30000, 'alone').unref())]), 'together');
+    };
+  };
+
+  test('the tests are written while the plan is made, in another folder', async () => {
+    const r = await ready(['One']);
+    const meet = meeting(2);
+    const host = fakeHost({
+      overrides: {
+        plan: async ({ usual, ...o }) => (await meet(), usual(o)),
+        tests: async ({ usual, ...o }) => (await meet(), usual(o)),
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    const at = (name) => host.calls.find((c) => c.name === name).cwd;
+    assert.notStrictEqual(at('plan'), at('tests'));
+    assert.strictEqual(at('build'), at('tests'));
+    assert.ok(!fs.existsSync(at('plan')), 'the folder of the plan is cleared away');
+    assert.strictEqual(host.calls.filter((c) => c.name === 'tests').length, 1);
+  });
+
+  test('a refused plan is made again without paying for the tests again', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({ overrides: { 'plan-check': ({ nth, usual, ...o }) => (nth === 1 ? json({ result: 'fail', findings: 'AC1 has no task' }) : usual(o)) } });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    const named = (name) => host.calls.filter((c) => c.name === name);
+    assert.deepStrictEqual([named('plan').length, named('tests').length], [2, 1]);
+    assert.match(named('plan')[1].prompt, /AC1 has no task/);
+  });
+
+  test('tests that could not be written beside the plan are written after it', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost({ overrides: { tests: ({ nth, usual, ...o }) => (nth === 1 ? { ok: false, error: 'it crashed' } : usual(o)) } });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.deepStrictEqual(host.calls.slice(0, 5).map((c) => c.name).sort(), ['build', 'plan', 'plan-check', 'tests', 'tests']);
+  });
+
+  test('a story that waits for a file keeps its tests for its next turn', async () => {
+    const r = await ready(['One', 'Two'], { parallel: 2 });
+    const host = fakeHost({ overrides: { plan: ({ usual, ...o }) => (usual(o), json({ status: 'ok', files: ['src/routes.js'] })) } });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.match(r.lines.join('\n'), /waits for ST-00/);
+    assert.deepStrictEqual(host.calls.filter((c) => c.name === 'tests').map((c) => c.story).sort(), ['ST-001', 'ST-002']);
+  });
+
+  test('kept tests that no longer fit the integrated work are written again', async () => {
+    const r = await ready(['One', 'Two'], { parallel: 2 });
+    const host = fakeHost({
+      overrides: {
+        plan: ({ usual, ...o }) => (usual(o), json({ status: 'ok', files: ['shared.txt'] })),
+        tests: ({ usual, ...o }) => {
+          fs.writeFileSync(path.join(o.cwd, 'shared.txt'), `${o.story}\n`);
+          return usual(o).replace('"status":"ok"', '"status":"ok","setup":"they need shared.txt"');
+        },
+      },
+    });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    assert.match(r.lines.join('\n'), /no longer fit and are written again/);
+    assert.strictEqual(host.calls.filter((c) => c.name === 'tests').length, 3);
+  });
+
+  test('sessions that run together never get more money than is left', async () => {
+    const r = await ready(['One', 'Two'], { parallel: 2, budget: { spendUsd: 5 }, unattended: { sessionUsd: 2 } });
+    let promised = 0;
+    let most = 0;
+    let spentUsd = 0;
+    const host = fakeHost({ usd: 0.5 });
+    const { run: usual } = host;
+    host.run = async (o) => {
+      promised += o.usd;
+      most = Math.max(most, spentUsd + promised);
+      await new Promise((res) => setTimeout(res, 100));
+      const out = await usual(o);
+      promised -= o.usd;
+      spentUsd += out.usd;
+      return out;
+    };
+    await r.go(host);
+    assert.ok(most <= 5 + 1e-9, `${most} was promised`);
+  });
+
+  test('the release is judged by three sessions at the same time, each in its own clone', async () => {
+    const r = await ready(['One', 'Two']);
+    const e = r.tracker.create([{ type: 'epic', externalKey: 'e2', title: 'Second', description: 'x', priority: 'must' }, { type: 'story', externalKey: 'z', parentKey: 'e2', title: 'Three', description: 'x', acceptanceCriteria: ['Given 1, when I run it, then I see 1.'], priority: 'must', size: 'S', requirementIds: ['R-9'], dependsOn: [] }]);
+    await r.ok('import');
+    r.store.transact((s) => [{ type: 'signed', by: 'person', how: 'terminal', contract: s.contract.hash, config: s.config, checks: s.checks }]);
+    const meet = meeting(3);
+    const late = async ({ usual, ...o }) => (await meet(), usual(o));
+    const host = fakeHost({ overrides: { security: late, docs: late, evaluate: ({ nth, usual, ...o }) => (nth === 3 ? late({ usual, ...o }) : usual(o)) } });
+    assert.strictEqual(await r.go(host), 0, `${JSON.stringify(e)}\n${r.lines.join('\n')}`);
+    assert.strictEqual(new Set(host.calls.slice(-3).map((c) => c.cwd)).size, 3);
+  });
+
+  test('no story gets a security review; the release session is told that it is the only one', async () => {
+    const r = await ready(['One']);
+    const host = fakeHost();
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    const said = (name) => host.calls.filter((c) => c.name === name).map((c) => c.prompt);
+    assert.doesNotMatch(said('review')[0], /security-review/);
+    assert.strictEqual(said('security').length, 1);
+    assert.match(said('security')[0], /only security review/);
+  });
+
+  test('everything the release checks find is repaired in one round', async () => {
+    const r = await ready(['One']);
+    const bad = (what) => ({ nth, usual, ...o }) => (nth === 1 ? json({ result: 'fail', findings: what }) : usual(o));
+    const host = fakeHost({ overrides: { security: bad('a secret in the log'), docs: bad('no start command') } });
+    assert.strictEqual(await r.go(host), 0, r.lines.join('\n'));
+    const fixes = host.calls.filter((c) => c.name === 'fix');
+    assert.strictEqual(fixes.length, 1);
+    assert.match(fixes[0].prompt, /a secret in the log[\s\S]*no start command/);
   });
 
   test('two independent stories are built at the same time', async () => {
@@ -276,9 +396,10 @@ describe('unattended run, when things go wrong', { concurrency: 4 }, () => {
     const r = await ready(['One'], { budget: { spendUsd: 3 }, unattended: { sessionUsd: 1 } });
     const limited = fakeHost({ overrides: { plan: () => ({ ok: false, limited: true, error: '429', usd: 1 }) } });
     assert.strictEqual(await r.go(limited), 3, r.lines.join('\n'));
-    assert.strictEqual(limited.calls.length, 3);
+    assert.strictEqual(limited.calls.filter((c) => c.name === 'plan').length, 3);
     const s = await ready(['One'], { unattended: { sessionUsd: 2 } });
-    await s.go(fakeHost({ overrides: { plan: () => ({ ok: false, error: 'it ran out of time', usd: null }) } }));
+    const cutOff = () => ({ ok: false, error: 'it ran out of time', usd: null });
+    await s.go(fakeHost({ overrides: { plan: cutOff, tests: cutOff } }));
     const { usd, sessions } = await s.ok('status');
     assert.strictEqual(usd, sessions * 2);
   });
@@ -320,8 +441,17 @@ describe('unattended run, when things go wrong', { concurrency: 4 }, () => {
     r.write('check.js', "const { existsSync } = require('fs'); if (existsSync('bad') && /merge-/.test(process.cwd())) process.exit(1);\n");
     r.git('add', 'check.js');
     r.git('commit', '-qm', 'check');
+    const other = `${r.dir}-other`;
     const host = fakeHost({ overrides: { build: ({ usual, nth, ...o }) => {
       if (!/-a2/.test(o.cwd)) fs.writeFileSync(path.join(o.cwd, 'bad'), '');
+      // Something else is integrated meanwhile, or the merged code would not be checked again.
+      if (!fs.existsSync(other)) {
+        r.git('worktree', 'add', '-q', other, 'factory/app/integration');
+        fs.writeFileSync(path.join(other, 'other.txt'), '');
+        r.git('-C', other, 'add', 'other.txt');
+        r.git('-C', other, 'commit', '-qm', 'other');
+        r.git('-C', other, 'checkout', '-q', '--detach');
+      }
       return usual(o);
     } } });
     assert.strictEqual(await r.go(host), 0, `${r.lines.join('\n')}\n${host.calls.map((c) => `${c.name} ${c.cwd}`).join('\n')}`);

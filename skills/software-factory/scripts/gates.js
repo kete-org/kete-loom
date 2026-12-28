@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { Refused, REVIEWS, FINISHED, RELEASE, apply, finishedIn, passed, settle } = require('./state');
+const { Refused, FINISHED, RELEASE, apply, finishedIn, passed, settle } = require('./state');
 const { git, hasRef, detectChecks, withoutTracker } = require('./repo');
 
 const short = (state) => `factory/${state.run}/`;
@@ -90,10 +90,21 @@ function blobAt(dir, file) {
   }
 }
 
-// Locked tests that are not what they were when locked, for this story and every story already integrated.
+// Whether the code in dir was built on this commit.
+function builtOn(dir, commit) {
+  try {
+    git(['merge-base', '--is-ancestor', commit, 'HEAD'], dir);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Locked tests that are not what they were when locked, for this story and every integrated story this code was built
+// on. One that was integrated meanwhile is not in it yet; its tests come in with the merge and are compared there.
 function lockProblems(state, dir, story) {
   const want = {};
-  const done = Object.values(state.stories).filter((s) => FINISHED.includes(s.state)).sort((a, b) => a.gates.integration.at - b.gates.integration.at);
+  const done = Object.values(state.stories).filter((s) => FINISHED.includes(s.state) && builtOn(dir, s.commit)).sort((a, b) => a.gates.integration.at - b.gates.integration.at);
   for (const s of [...done, ...(story ? [story] : [])]) for (const [file, blob] of Object.entries(s.locks.files)) want[file] = { blob, by: s.id };
   return Object.entries(want)
     .filter(([file, w]) => blobAt(dir, file) !== w.blob)
@@ -203,8 +214,8 @@ function integrate({ store, where, state, story, dir, owner, contractNow }) {
   // From here on this commit is meant, not whatever the branch name points at later.
   const reviewed = git(['rev-parse', 'HEAD'], dir);
   const tree = codeTree(dir, reviewed);
-  if (story.state !== 'reviewing') throw new Refused(`${story.id} is ${story.state}; it is integrated after its reviews`);
-  for (const g of ['checks', ...REVIEWS]) if (!passed(story, g, tree)) throw new Refused(`${story.id}: the ${g} gate has not passed on this code`);
+  if (story.state !== 'reviewing') throw new Refused(`${story.id} is ${story.state}; it is integrated after its checks`);
+  if (!passed(story, 'checks', tree)) throw new Refused(`${story.id}: the checks gate has not passed on this code`);
   requireIntegrated(where, state);
   const branch = integrationBranch(state);
   const ref = `refs/heads/${branch}`;
@@ -225,8 +236,17 @@ function integrate({ store, where, state, story, dir, owner, contractNow }) {
     }
     if (!failures) {
       commit = git(['rev-parse', 'HEAD'], scratch);
-      failures = runAll(state.config.setup, scratch, log, state.config.budget.storyMinutes);
-      if (!failures.length) failures = judge(state, story, scratch, log);
+      const { integration: earlier } = story.gates;
+      if (codeTree(scratch, commit) === tree && !(earlier && earlier.result === 'fail')) {
+        // Nothing else came in meanwhile, so this is the code the checks just passed on. What only works in the story's
+        // own folder comes out in the release's clean clone. A story that failed here once has to pass here.
+        failures = [];
+        fs.mkdirSync(path.dirname(log), { recursive: true });
+        fs.writeFileSync(log, `The merge gives the code that was checked before, ${tree}. See ${story.gates.checks.evidence}\n`);
+      } else {
+        failures = runAll(state.config.setup, scratch, log, state.config.budget.storyMinutes);
+        if (!failures.length) failures = judge(state, story, scratch, log);
+      }
       const dirty = dirtyFiles(scratch);
       if (dirty) failures.push(`the checks changed files, so they passed on code that is not committed: ${dirty.replace(/\s*\n\s*/g, ', ')}`);
     }

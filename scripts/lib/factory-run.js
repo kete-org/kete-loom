@@ -173,6 +173,13 @@ async function run(opts) {
   const integration = config.git.integration.replace('{run}', status.run);
   let counter = 0;
 
+  // What sessions that are running may still spend. Several at once must not be promised the same money.
+  let reserved = 0;
+  const forMoney = [];
+  const left = () => (config.budget.spendUsd ? config.budget.spendUsd - state().usd - reserved : Infinity);
+  // Whether n sessions may start side by side. If not, they run one after the other, so a budget buys the same work.
+  const roomFor = (n) => left() >= n * config.unattended.sessionUsd && state().sessions + n <= config.budget.sessions;
+
   // One fresh agent session, counted against the budget. Rate limits are waited out and cost no attempt.
   async function session(name, dir, ctx, id) {
     const writes = WRITES.includes(name);
@@ -180,22 +187,34 @@ async function run(opts) {
     const may = allowed(id && state().stories[id]);
     const text = prompt(name, { may, fresh: host.freshFolder, setup: config.setup, checks: state().checks, ...ctx });
     for (let tries = 0; ; tries++) {
-      const { usd } = state();
       const model = config.models[MODEL[name]];
       const minutes = config.budget.storyMinutes;
-      const cap = Math.min(config.unattended.sessionUsd, config.budget.spendUsd ? Math.max(0.01, config.budget.spendUsd - usd) : Infinity);
       // Such a host starts from the last commit, so what an earlier try left must not be in the way.
       if (host.freshFolder && writes && dirty(dir)) {
         if (['build', 'integrate'].includes(name)) commit(dir, `wip(${id}): left by an earlier session`);
         else git(dir, 'stash', 'push', '-q', '-u', '-m', `factory: left before the ${name} session`);
       }
-      const out = await host.run({
-        name, story: id, prompt: text, cwd: dir, env: agentEnv, write: writes, minutes, signal, model: model === 'default' ? null : model, trustProjectConfig: opts.trustProjectConfig,
-        usd: cap, allow: may, domains: config.unattended.domains, hide: [hidden], gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
-      });
-      // A session that was cut off cannot say what it cost, so count all it was allowed to spend.
-      const cost = out.usd ?? (host.countsUsd && !out.limited ? cap : 0);
-      if (cost || !out.limited) await engine('session', '--usd', String(cost), ...(id ? ['--story', id] : []));
+      // Nothing may be awaited between the last look at the money and reserving it.
+      while (reserved && left() < config.unattended.sessionUsd) {
+        await new Promise((r) => forMoney.push(r));
+        if ((await engine('status')).spent) throw new StepFailed('the budget is spent');
+      }
+      const cap = Math.min(config.unattended.sessionUsd, Math.max(0.01, left()));
+      reserved += cap;
+      let out;
+      try {
+        out = await host.run({
+          name, story: id, prompt: text, cwd: dir, env: agentEnv, write: writes, minutes, signal, model: model === 'default' ? null : model, trustProjectConfig: opts.trustProjectConfig,
+          usd: cap, allow: may, domains: config.unattended.domains, hide: [hidden], gitDir: git(dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'),
+        });
+        // A session that was cut off cannot say what it cost, so count all it was allowed to spend.
+        const cost = out.usd ?? (host.countsUsd && !out.limited ? cap : 0);
+        if (cost || !out.limited) await engine('session', '--usd', String(cost), ...(id ? ['--story', id] : []));
+      } finally {
+        reserved -= cap;
+        if (reserved < 1e-9) reserved = 0; // Fractions of a cent that adding and taking away leaves.
+        forMoney.splice(0).forEach((r) => r());
+      }
       if (signal && signal.aborted) throw new Error('interrupted');
       write(path.join(store.dir, 'logs', 'sessions', `${Date.now()}-${++counter}-${id || 'run'}-${name}.json`), JSON.stringify({ name, story: id, ...out }, null, 2));
       if (out.limited && tries < 6) {
@@ -245,7 +264,11 @@ async function run(opts) {
     const feedbackFile = work(id, 'feedback.md');
     const planFile = work(id, 'plan.md');
     const ctx = { story: s, feedback: read(feedbackFile), locked, base: integration, planFile: `.planning/evidence/${id}/plan.md`, plan: read(planFile), packages: config.dependencies.allowNew ? `allowed under ${config.dependencies.licences.join(', ')}` : 'none' };
-    const park = (reason) => must('park', id, ...me, '--reason', reason);
+    const testsFile = path.join(store.dir, 'work', `${id}-tests.json`);
+    const park = (reason) => {
+      fs.rmSync(testsFile, { force: true }); // The answer may change what has to be tested.
+      return must('park', id, ...me, '--reason', reason);
+    };
     const fail = (reason) => must('advance', id, 'failed', ...me, '--reason', reason.slice(0, 1000));
     if (s.sessions >= config.budget.storySessions) return park(`it used its ${s.sessions} sessions; last problem: ${ctx.feedback.split('\n')[0] || 'none noted'}`);
 
@@ -268,23 +291,73 @@ async function run(opts) {
       write(feedbackFile, reason);
     }
 
+    // The acceptance tests, committed, and what their author said about them. They depend on the story alone, so they
+    // are kept until they are locked, also when the plan is refused or the story has to wait for its turn.
+    async function acceptance(feedback, disputed) {
+      const { spec, attempt } = state().stories[id];
+      const kept = JSON.parse(read(testsFile) || 'null');
+      if (kept && kept.spec === spec && !disputed) {
+        if (kept.attempt === attempt) return kept.answer;
+        const from = git(dir, 'rev-parse', 'HEAD');
+        try {
+          if (kept.from !== kept.to) git(dir, 'cherry-pick', `${kept.from}..${kept.to}`);
+          write(testsFile, JSON.stringify({ ...kept, attempt, from, to: git(dir, 'rev-parse', 'HEAD') }));
+          return kept.answer;
+        } catch (e) {
+          log(`  ${id}: its tests no longer fit and are written again (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+          git(dir, 'reset', '-q', '--hard', from); // The folder of a new attempt; nobody has worked in it yet.
+        }
+      }
+      fs.rmSync(testsFile, { force: true });
+      fs.rmSync(path.join(dir, ctx.planFile), { force: true }); // It comes back once the tests are locked.
+      const from = git(dir, 'rev-parse', 'HEAD');
+      const answer = parseAnswer(await session('tests', dir, { ...ctx, plan: undefined, feedback, disputed }, id));
+      if (answer.status === 'needs_person' || (disputed && answer.status === 'refused')) return answer;
+      commit(dir, `test(${id}): acceptance tests`);
+      write(testsFile, JSON.stringify({ spec, attempt, from, to: git(dir, 'rev-parse', 'HEAD'), answer }));
+      return answer;
+    }
+
+    // A plan, and what another session thinks of it. Both work in a folder of their own, so the tests can be written at
+    // the same time by someone who cannot see it.
+    // shortcut: that folder has no installed packages; run the setup there if planners turn out to need them.
+    async function planning() {
+      const desk = path.join(path.dirname(dir), `plan-${path.basename(dir)}`);
+      fs.rmSync(desk, { recursive: true, force: true });
+      git(where.main, 'worktree', 'add', '-q', '-f', '--detach', desk, git(dir, 'rev-parse', 'HEAD'));
+      try {
+        if (!ctx.plan) {
+          const a = parseAnswer(await session('plan', desk, ctx, id));
+          if (a.status === 'needs_person') return { question: String(a.question) };
+          const text = read(path.join(desk, ctx.planFile));
+          if (!text.trim()) return { refused: `there was no plan in ${ctx.planFile}` };
+          write(work(id, 'files'), (a.files || []).map(String).join(','));
+          write(planFile, text);
+          ctx.plan = text;
+        }
+        return parseAnswer(await session('plan-check', desk, ctx, id));
+      } finally {
+        git(where.main, 'worktree', 'remove', '--force', desk);
+      }
+    }
+
     log(`${id} ${s.state}${s.rounds ? ` (round ${s.rounds})` : ''}`);
     if (['verifying', 'reviewing'].includes(s.state) && dirty(dir)) git(dir, 'stash', 'push', '-q', '-u', '-m', 'factory: left by a session that was cut off');
 
     if (s.state === 'claimed') {
-      if (!ctx.plan) {
-        const a = parseAnswer(await session('plan', dir, ctx, id));
-        if (a.status === 'needs_person') return park(String(a.question));
-        const text = read(path.join(dir, ctx.planFile));
-        // The plan leaves the folder, because the tests' author works there next and must not see it.
-        fs.rmSync(path.join(dir, ctx.planFile), { force: true });
-        if (dirty(dir)) git(dir, 'stash', 'push', '-q', '-u', '-m', 'factory: more than a plan');
-        if (!text.trim()) return again('plan', `there was no plan in ${ctx.planFile}`);
-        write(work(id, 'files'), (a.files || []).map(String).join(','));
-        write(planFile, text);
-        ctx.plan = text;
-      }
-      const a = parseAnswer(await session('plan-check', dir, ctx, id));
+      // The tests' author never sees the plan, so nothing is gained by waiting for it. If this goes wrong, the tests are
+      // written in the next step, as they are when there is no money for two sessions at once.
+      const early = read(testsFile) || roomFor(2) ? acceptance().catch((e) => {
+        if (!(e instanceof StepFailed)) throw e;
+        log(`  ${id}: ${e.message}`);
+        return {};
+      }) : {};
+      const [planned, tests] = await Promise.allSettled([planning(), early]);
+      for (const p of [tests, planned]) if (p.status === 'rejected') throw p.reason;
+      const a = planned.value;
+      const questions = [a.question, tests.value.status === 'needs_person' && tests.value.question].filter(Boolean);
+      if (questions.length) return park(questions.join('\n\n'));
+      if (a.refused) return again('plan', a.refused);
       const file = work(id, 'plan-check.md');
       write(file, `Gate: plan   Story: ${id}\nJudged by: ${host.name}, a session that did not write it\nResult: ${a.result}\n\n${a.findings}\n`);
       await must('gate', id, 'plan', '--result', a.result === 'pass' ? 'pass' : 'fail', '--evidence', file, ...me);
@@ -305,19 +378,18 @@ async function run(opts) {
 
     if (s.state === 'planned' || s.locks?.open) {
       const disputed = s.locks?.open;
-      fs.rmSync(path.join(dir, ctx.planFile), { force: true }); // It comes back once the tests are locked.
-      const a = parseAnswer(await session('tests', dir, { ...ctx, plan: undefined, disputed }, id));
+      const a = await acceptance(ctx.feedback, disputed);
       if (a.status === 'needs_person') return park(String(a.question));
       if (disputed && a.status === 'refused') {
         commit(dir, `test(${id}): the locked tests stay`);
         write(feedbackFile, `The author of the tests looked again. The test is right: ${a.reason}`);
         return must('lock-tests', id, ...locked, ...me, '--reason', `their author kept them: ${a.reason}`.slice(0, 1000), '--', ...s.locks.command);
       }
-      commit(dir, `test(${id}): acceptance tests`);
       const files = (a.files || []).map(String);
       // After a new plan the code of the first one is still there, so some tests may pass.
       const reason = disputed || (s.history.some((h) => h.to === 'claimed') && 'planned again; the code of the first plan is still there');
       const out = await engine('lock-tests', id, ...files, ...me, ...(reason ? ['--reason', String(reason)] : []), ...(a.setup ? ['--setup', String(a.setup)] : []), '--', ...String(a.command || '').trim().split(/\s+/)).catch((e) => ({ refused: e.message }));
+      fs.rmSync(testsFile, { force: true });
       if (out.refused) return again('tests', out.refused);
       if ((a.holdouts || []).length) {
         const { holdout } = await must('holdout');
@@ -365,23 +437,7 @@ async function run(opts) {
       return must('advance', id, 'reviewing', ...me);
     }
 
-    // Reviewing. Gates that already passed on this code are kept, so a cut-off run does not pay for them again.
-    const gates = { spec: 'spec-review', quality: 'quality-review', security: 'security-review' };
-    if (!Object.values(gates).every((g) => s.passed.includes(g))) {
-      const a = parseAnswer(await session('review', dir, ctx, id));
-      const head = git(dir, 'rev-parse', 'HEAD');
-      const bad = [];
-      for (const [key, gate] of Object.entries(gates)) {
-        const { result, findings } = a[key] || {};
-        const ok = result === 'pass' && Boolean(String(findings || '').trim());
-        const file = `.planning/evidence/${id}/${gate}.md`;
-        write(path.join(dir, file), `Gate: ${gate}   Story: ${id}   Code: ${head}\nJudged by: ${host.name}, a session that did not build it\nResult: ${ok ? 'pass' : 'fail'}\n\n${findings || 'no findings given'}\n`);
-        await must('gate', id, gate, '--result', ok ? 'pass' : 'fail', '--evidence', file, ...me);
-        if (!ok) bad.push([gate, findings || 'the reviewer gave no findings']);
-      }
-      commit(dir, `docs(planning): ${id} reviews`, '.planning');
-      if (bad.length) return rework(`failed ${bad.map(([g]) => g).join(', ')}`, bad.map(([g, f]) => `${g}:\n${f}`).join('\n\n'));
-    }
+    // Reviewing: the code is reviewed with its epic, so all that is left is the merge.
     const out = await alone(() => must('integrate', id, ...me));
     if (out.ok) log(`${id} integrated`);
     else write(work(id, 'feedback.md'), `${out.failures.join('\n')}\n\nThe end of the output:\n\n${tail(out.evidence)}`);
@@ -413,19 +469,50 @@ async function run(opts) {
     return engine('gate', target, gate, '--result', result, '--evidence', path.relative(where.main, file), ...(result === 'fail' && gate !== 'product' ? ['--reason', 'see the evidence'] : []));
   };
 
-  async function evaluate(target, gate) {
-    log(`judging ${target}: ${gate}`);
+  // What the scanners say about a commit, asked once: they can take minutes, and the answer stays the same.
+  const scans = new Map();
+  const scanned = async (dir, commitId) => {
+    if (!scans.has(commitId)) scans.set(commitId, await scanner(dir, engineEnv));
+    return scans.get(commitId);
+  };
+
+  // The clean clone comes first, because it is free. The rest is judged side by side, each in a clone of its own, so
+  // one repair round gets everything that was found. `judged` keeps what a second try need not ask again.
+  async function evaluate(target, gates, judged) {
     const { candidate, commit: commitId } = await must('candidate');
+    const open = gates.filter((g) => !judged.has(g));
+    const now = open[0] === 'clean-clone' || !roomFor(open.length) ? open.slice(0, 1) : open;
+    const dirs = now.map((gate, i) => {
+      if (!i) return candidate;
+      git(where.main, 'clone', '-q', '--no-hardlinks', candidate, `${candidate}-${gate}`);
+      git(`${candidate}-${gate}`, 'remote', 'remove', 'origin');
+      return `${candidate}-${gate}`;
+    });
+    // Recorded in order: when the product's verdict parks the target, the others are not asked again.
+    let before = Promise.resolve();
+    const ended = await Promise.allSettled(now.map((gate, i) => {
+      const inTurn = before;
+      const done = judge(target, gate, dirs[i], commitId, () => inTurn).then(() => judged.add(gate));
+      before = done.catch(() => {});
+      return done;
+    }));
+    const broken = ended.filter((e) => e.status === 'rejected').map((e) => e.reason);
+    if (broken.length) throw broken.find((e) => !(e instanceof StepFailed)) || broken[0];
+  }
+
+  async function judge(target, gate, candidate, commitId, turn) {
+    log(`judging ${target}: ${gate}`);
     const unscanned = (missing) => must('park', target, '--reason', `not checked: ${missing.join('; ')}. Then answer release`);
     if (gate === 'clean-clone') {
       // Before the gates that cost money, see whether the security gate can be judged at all.
-      const { missing } = await scanner(candidate, engineEnv);
+      const { missing } = await scanned(candidate, commitId);
       return missing.length ? unscanned(missing) : must('gate', target, gate);
     }
+    const stories = [];
+    if (target !== 'release' || gate === 'product') for (const id of finishedIn(state(), target)) stories.push({ ...(await must('story', id)), commit: state().stories[id].commit });
     if (gate === 'product') {
-      const stories = [];
       const { holdout } = await must('holdout');
-      for (const id of finishedIn(state(), target)) stories.push({ ...(await must('story', id)), holdouts: read(path.join(holdout, `${id}.md`)) });
+      for (const s of stories) s.holdouts = read(path.join(holdout, `${s.story}.md`));
       let feedback;
       for (let tries = 0; tries < 2; tries++) {
         const text = await session('evaluate', candidate, { stories, commit: commitId, feedback });
@@ -437,12 +524,18 @@ async function run(opts) {
     }
     const ctx = { base: git(where.main, 'merge-base', state().base, integration), licences: config.dependencies.licences };
     if (gate === 'security') {
-      const found = await scanner(candidate, engineEnv);
+      const found = await scanned(candidate, commitId);
       if (found.missing.length) return unscanned(found.missing);
       ctx.scan = found.text;
     }
-    const a = parseAnswer(await session(gate, candidate, ctx));
+    if (gate === 'review') Object.assign(ctx, { stories, commit: commitId });
+    let a = parseAnswer(await session(gate, candidate, ctx));
+    if (gate === 'review') {
+      const parts = ['spec', 'quality'].map((name) => ({ name, result: 'fail', ...a[name] }));
+      a = { result: parts.every((p) => p.result === 'pass' && p.findings) ? 'pass' : 'fail', findings: parts.map((p) => `## ${p.name}: ${p.result}\n\n${p.findings || 'no findings given'}`).join('\n\n') };
+    }
     const ok = a.result === 'pass' && Boolean(String(a.findings || '').trim());
+    await turn();
     return verdict(target, gate, commitId, ok ? 'pass' : 'fail', `Commit: ${commitId}\nJudged by: ${host.name}, a session that did not build it\nResult: ${ok ? 'pass' : 'fail'}\n\n${a.findings || 'no findings given'}\n${ctx.scan ? `\n## Scanners\n\n${ctx.scan.slice(0, 4000)}\n` : ''}`);
   }
 
@@ -463,9 +556,10 @@ async function run(opts) {
 
   // Judging needs the integration branch to stand still, so it is done alone too.
   async function whole({ action, target, gates }) {
+    const judged = new Set();
     for (let tries = 0; ; tries++) {
       try {
-        return await (action === 'fix' ? fix(target, gates) : evaluate(target, gates[0]));
+        return await (action === 'fix' ? fix(target, gates) : evaluate(target, gates, judged));
       } catch (e) {
         if (!(e instanceof StepFailed)) throw e;
         log(`  ${target}: ${e.message}`);
